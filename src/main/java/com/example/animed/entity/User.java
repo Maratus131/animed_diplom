@@ -20,7 +20,7 @@ public class User {
     @Column(unique = true, nullable = false)
     private String login;
 
-    @Column(nullable = false, name = "password_hash")
+    @Column(nullable = false)
     private String passwordHash;
 
     @OneToOne(mappedBy = "user")

@@ -15,10 +15,10 @@ public class Doctor {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID doctorId;
 
-    @Column(name = "first_name", nullable = false)
+    @Column(nullable = false)
     private String firstName;
 
-    @Column(name = "last_name", nullable = false)
+    @Column(nullable = false)
     private String lastName;
 
     @OneToOne(fetch = FetchType.LAZY)

@@ -17,13 +17,13 @@ public class Client {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID clientId;
 
-    @Column(nullable = false, name = "last_name")
+    @Column(nullable = false)
     private String lastName;
 
-    @Column(nullable = false, name = "first_name")
+    @Column(nullable = false)
     private String firstName;
 
-    @Column(nullable = false, name = "phone_number", unique = true, length = 11)
+    @Column(nullable = false, unique = true, length = 11)
     private String phoneNumber;
 
     @OneToOne(fetch = FetchType.LAZY)
