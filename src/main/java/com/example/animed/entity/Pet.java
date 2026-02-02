@@ -29,4 +29,8 @@ public class Pet {
     private double weight;
 
     private boolean sterilized;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "breed_id", nullable = false)
+    private Breed breed;
 }

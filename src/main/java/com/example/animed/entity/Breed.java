@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table
 @Getter
@@ -16,4 +19,7 @@ public class Breed {
     @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "species_id")
     private Species species;
+
+    @OneToMany(mappedBy = "breed", fetch = FetchType.LAZY)
+    private List<Pet> pets =  new ArrayList<>();
 }
