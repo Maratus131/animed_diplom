@@ -16,6 +16,9 @@ public class Breed {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long breedId;
 
+    @Column(nullable = false, unique = true)
+    private String name;
+
     @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "species_id")
     private Species species;

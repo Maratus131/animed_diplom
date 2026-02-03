@@ -1,0 +1,16 @@
+package com.example.animed.dto;
+
+
+import lombok.Data;
+
+import java.util.UUID;
+
+@Data
+public class RegisterClientDtoResponse {
+    UUID clientId;
+    String firstName;
+    String lastName;
+    String phoneNumber;
+    UUID userId;
+    String login;
+}

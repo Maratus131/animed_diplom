@@ -2,11 +2,19 @@ package com.example.animed.repository;
 
 import com.example.animed.entity.Client;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
 @Repository
 public interface ClientRepository extends JpaRepository<Client, UUID> {
-
+    @Query(
+            value = """
+                    SELECT p.client FROM Pet p
+                    WHERE p.petId = :petId
+                    """
+    )
+    Client findClientByPetId(@Param("petId") UUID petId);
 }

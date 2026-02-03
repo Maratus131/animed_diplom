@@ -1,0 +1,31 @@
+package com.example.animed.controller;
+
+import com.example.animed.dto.ClientDtoResponse;
+import com.example.animed.dto.RegisterClientDto;
+import com.example.animed.dto.RegisterClientDtoResponse;
+import com.example.animed.service.ClientService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/clients")
+@RequiredArgsConstructor
+public class ClientController {
+
+    private final ClientService clientService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ClientDtoResponse> getClientById(@PathVariable UUID id){
+        ClientDtoResponse cdr = clientService.getClientById(id);
+        return ResponseEntity.ok(cdr);
+    }
+
+    @PostMapping
+    public ResponseEntity<RegisterClientDtoResponse> registerClient(@RequestBody RegisterClientDto request){
+        RegisterClientDtoResponse crr = clientService.registerClient(request);
+        return ResponseEntity.ok(crr);
+    }
+}

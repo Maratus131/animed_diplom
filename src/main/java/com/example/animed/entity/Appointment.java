@@ -3,14 +3,14 @@ package com.example.animed.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Date;
 import java.util.UUID;
 
 @Entity
 @Table
-@Getter
-@Setter
+@Getter @Setter
 public class Appointment {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
