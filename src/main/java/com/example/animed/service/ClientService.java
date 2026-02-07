@@ -25,9 +25,6 @@ public class ClientService {
     @Autowired
     ClientRepository clientRepository;
 
-//    @Autowired
-//    PasswordEncoder passwordEncoder;
-
     @Autowired
     RoleRepository roleRepository;
 
