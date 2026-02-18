@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "pet")
@@ -13,7 +15,7 @@ import java.time.LocalDate;
 public class Pet {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private String petId;
+    private UUID petId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
@@ -21,6 +23,9 @@ public class Pet {
 
     @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
+    private String gender;
 
     @Column(nullable = false)
     private LocalDate birthday;
@@ -33,4 +38,8 @@ public class Pet {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "breed_id", nullable = false)
     private Breed breed;
+
+    private String avatar;
+
+    private List<String> photos;
 }

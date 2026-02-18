@@ -29,4 +29,5 @@ public class Doctor {
     @JoinColumn(name = "specialization_id", nullable = false)
     private Specialization specialization;
 
+    private String avatar;
 }

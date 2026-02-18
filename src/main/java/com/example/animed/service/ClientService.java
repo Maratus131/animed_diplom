@@ -6,36 +6,32 @@ import com.example.animed.dto.RegisterClientDtoResponse;
 import com.example.animed.entity.Client;
 import com.example.animed.entity.Role;
 import com.example.animed.entity.User;
+import com.example.animed.exception.ClientNotFoundException;
 import com.example.animed.repository.ClientRepository;
 import com.example.animed.repository.RoleRepository;
 import com.example.animed.repository.UserRepository;
 import jakarta.transaction.Transactional;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class ClientService {
-
-    @Autowired
-    ClientRepository clientRepository;
-
-    @Autowired
-    RoleRepository roleRepository;
-
-    @Autowired
-    UserRepository userRepository;
+    private final ClientRepository clientRepository;
+    private final RoleRepository roleRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public RegisterClientDtoResponse registerClient(RegisterClientDto request) {
         User user = new User();
         user.setLogin(request.getLogin());
-        user.setPasswordHash(request.getPassword());
+        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
 
         Role role = roleRepository.findByName("Client");
         user.getRoles().add(role);
@@ -53,8 +49,12 @@ public class ClientService {
         return mapToRegisterClientDtoResponse(client, user);
     }
 
+    public List<ClientDtoResponse> getAllClients() {
+        return clientRepository.findAll().stream().map(this::mapToClientDtoResponse).toList();
+    }
+
     public ClientDtoResponse getClientById(UUID clientId) {
-        Client client = clientRepository.findById(clientId).orElse(null);
+        Client client = clientRepository.findById(clientId).orElseThrow(() -> new ClientNotFoundException(clientId));
         return mapToClientDtoResponse(client);
     }
 
@@ -77,6 +77,7 @@ public class ClientService {
         response.setFirstName(client.getFirstName());
         response.setLastName(client.getLastName());
         response.setPhoneNumber(client.getPhoneNumber());
+        response.setLogin(client.getUser().getLogin());
 
         return response;
     }

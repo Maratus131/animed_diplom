@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -16,6 +17,12 @@ import java.util.UUID;
 public class ClientController {
 
     private final ClientService clientService;
+
+    @GetMapping
+    public ResponseEntity<List<ClientDtoResponse>> getAllClients() {
+        List<ClientDtoResponse> allClients = clientService.getAllClients();
+        return ResponseEntity.ok(allClients);
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ClientDtoResponse> getClientById(@PathVariable UUID id){
