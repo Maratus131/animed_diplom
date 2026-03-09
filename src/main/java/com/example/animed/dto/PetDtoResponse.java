@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Data
-public class AddPetDtoResponse {
+public class PetDtoResponse {
     private UUID id;
     private String petName;
     private LocalDate birthday;

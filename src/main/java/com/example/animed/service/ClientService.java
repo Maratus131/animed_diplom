@@ -81,6 +81,10 @@ public class ClientService {
 
         return response;
     }
+
+    public ClientDtoResponse getClientByPetId(UUID petId) {
+        return mapToClientDtoResponse(clientRepository.findClientByPetId(petId));
+    }
 }
 
 

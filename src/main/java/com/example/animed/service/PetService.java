@@ -1,12 +1,14 @@
 package com.example.animed.service;
 
 import com.example.animed.dto.AddPetDtoRequest;
-import com.example.animed.dto.AddPetDtoResponse;
+import com.example.animed.dto.PetDtoResponse;
 import com.example.animed.entity.Breed;
+import com.example.animed.entity.Client;
 import com.example.animed.entity.Pet;
 import com.example.animed.exception.BreedNotFoundException;
 import com.example.animed.exception.ClientNotFoundException;
 import com.example.animed.repository.BreedRepository;
+import com.example.animed.repository.ClientRepository;
 import com.example.animed.repository.PetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,18 +17,20 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class PetService {
-    private final PetRepository peopleRepository;
+    private final PetRepository petRepository;
     private final BreedRepository breedRepository;
     private final FileStorageService fileStorageService;
+    private final ClientRepository clientRepository;
 
     @Value("${app.base-url}")
     private String baseUrl;
 
-    public AddPetDtoResponse addPet(
+    public PetDtoResponse addPet(
             AddPetDtoRequest request,
             MultipartFile avatar,
             List<MultipartFile> photos) throws IOException {
@@ -40,7 +44,9 @@ public class PetService {
         pet.setGender(request.getGender());
         pet.setWeight(request.getWeight());
         pet.setSterilized(request.isSterilized());
+        Client owner = clientRepository.findById(request.getOwnerId()).orElseThrow(() -> new ClientNotFoundException(request.getOwnerId()));
 
+        pet.setClient(owner);
         String savedAvatar = fileStorageService.saveImage(avatar, "pets/avatars");
         pet.setAvatar(savedAvatar != null ? savedAvatar : avatar.getOriginalFilename());
 
@@ -49,15 +55,16 @@ public class PetService {
                     .filter(file -> file != null && !file.isEmpty())
                     .map(file -> fileStorageService.saveImage(file, "pets/photos"))
                     .toList();
+            pet.setPhotos(photoPaths);
         }
 
-        peopleRepository.save(pet);
+        petRepository.save(pet);
 
-        return mapToAddPetDtoResponse(pet);
+        return mapToPetDtoResponse(pet);
     }
 
-    private AddPetDtoResponse mapToAddPetDtoResponse(Pet pet) {
-        AddPetDtoResponse response = new AddPetDtoResponse();
+    private PetDtoResponse mapToPetDtoResponse(Pet pet) {
+        PetDtoResponse response = new PetDtoResponse();
         response.setId(pet.getPetId());
         response.setGender(pet.getGender());
         response.setPetName(pet.getName());
@@ -77,5 +84,9 @@ public class PetService {
         }
 
         return response;
+    }
+
+    public List<PetDtoResponse> getAllPetByClientId(UUID clientId) {
+        return petRepository.getAllPetByClientId(clientId);
     }
 }
