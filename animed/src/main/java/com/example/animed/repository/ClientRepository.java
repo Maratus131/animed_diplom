@@ -10,6 +10,8 @@ import java.util.UUID;
 
 @Repository
 public interface ClientRepository extends JpaRepository<Client, UUID> {
+    boolean existsByPhoneNumber(String phoneNumber);
+
     @Query(
             value = """
                     SELECT p.client FROM Pet p

@@ -3,6 +3,7 @@ package com.example.animed.service;
 import com.example.animed.dto.ClientDtoResponse;
 import com.example.animed.dto.RegisterClientDto;
 import com.example.animed.dto.RegisterClientDtoResponse;
+import com.example.animed.dto.UpdateClientDtoRequest;
 import com.example.animed.entity.Client;
 import com.example.animed.entity.Role;
 import com.example.animed.entity.User;
@@ -29,11 +30,21 @@ public class ClientService {
 
     @Transactional
     public RegisterClientDtoResponse registerClient(RegisterClientDto request) {
+        if (userRepository.existsByLogin(request.getLogin())) {
+            throw new IllegalArgumentException("Login is already in use");
+        }
+        if (clientRepository.existsByPhoneNumber(request.getPhoneNumber())) {
+            throw new IllegalArgumentException("Phone number is already in use");
+        }
+
         User user = new User();
         user.setLogin(request.getLogin());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
 
         Role role = roleRepository.findByName("Client");
+        if (role == null) {
+            throw new IllegalStateException("Role Client is not configured");
+        }
         user.getRoles().add(role);
 
         userRepository.save(user);
@@ -56,6 +67,24 @@ public class ClientService {
     public ClientDtoResponse getClientById(UUID clientId) {
         Client client = clientRepository.findById(clientId).orElseThrow(() -> new ClientNotFoundException(clientId));
         return mapToClientDtoResponse(client);
+    }
+
+    @Transactional
+    public ClientDtoResponse updateClient(UUID clientId, UpdateClientDtoRequest request) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ClientNotFoundException(clientId));
+
+        boolean phoneNumberInUse = clientRepository.existsByPhoneNumber(request.getPhoneNumber())
+                && !client.getPhoneNumber().equals(request.getPhoneNumber());
+        if (phoneNumberInUse) {
+            throw new IllegalArgumentException("Phone number is already in use");
+        }
+
+        client.setFirstName(request.getFirstName().trim());
+        client.setLastName(request.getLastName().trim());
+        client.setPhoneNumber(request.getPhoneNumber().trim());
+
+        return mapToClientDtoResponse(clientRepository.save(client));
     }
 
     public RegisterClientDtoResponse mapToRegisterClientDtoResponse(Client client, User user) {
@@ -86,5 +115,3 @@ public class ClientService {
         return mapToClientDtoResponse(clientRepository.findClientByPetId(petId));
     }
 }
-
-

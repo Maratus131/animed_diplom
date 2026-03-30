@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "Client")
+@Table(name = "client")
 @Getter
 @Setter
 public class Client {

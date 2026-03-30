@@ -1,0 +1,35 @@
+package com.example.animed.dto;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Data
+public class AppointmentCardDtoResponse {
+    private UUID cardId;
+    private UUID appointmentId;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    private UUID doctorId;
+    private String doctorFirstName;
+    private String doctorLastName;
+    private String specialization;
+
+    private UUID clientId;
+    private String clientFirstName;
+    private String clientLastName;
+    private String clientPhoneNumber;
+
+    private UUID petId;
+    private String petName;
+    private String petGender;
+    private Double petWeight;
+    private Boolean sterilized;
+    private Long breedId;
+    private LocalDateTime appointmentDatetime;
+    private String appointmentType;
+    private String appointmentStatus;
+    private String appointmentNotes;
+}

@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,5 +42,8 @@ public class Pet {
 
     private String avatar;
 
-    private List<String> photos;
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "pet_photo", joinColumns = @JoinColumn(name = "pet_id"))
+    @Column(name = "photo_path", nullable = false)
+    private List<String> photos = new ArrayList<>();
 }

@@ -16,6 +16,7 @@ public class Species {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long speciesId;
 
+    @Column(nullable = false, unique = true)
     private String name;
 
     @OneToMany(mappedBy = "species", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

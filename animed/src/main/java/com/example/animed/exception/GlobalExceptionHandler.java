@@ -1,8 +1,98 @@
 package com.example.animed.exception;
 
-import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(ClientNotFoundException.class)
+    public ProblemDetail handleClientNotFound(ClientNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(BreedNotFoundException.class)
+    public ProblemDetail handleBreedNotFound(BreedNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(PetNotFoundException.class)
+    public ProblemDetail handlePetNotFound(PetNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(DoctorNotFoundException.class)
+    public ProblemDetail handleDoctorNotFound(DoctorNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(AppointmentNotFoundException.class)
+    public ProblemDetail handleAppointmentNotFound(AppointmentNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(AppointmentCardNotFoundException.class)
+    public ProblemDetail handleAppointmentCardNotFound(AppointmentCardNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(SpecializationNotFoundException.class)
+    public ProblemDetail handleSpecializationNotFound(SpecializationNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ProblemDetail handleUserNotFound(UserNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(DoctorSlotNotAvailableException.class)
+    public ProblemDetail handleDoctorSlotNotAvailable(DoctorSlotNotAvailableException exception) {
+        return buildProblemDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(PetOwnershipMismatchException.class)
+    public ProblemDetail handlePetOwnershipMismatch(PetOwnershipMismatchException exception) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(DoctorScheduleValidationException.class)
+    public ProblemDetail handleDoctorScheduleValidation(DoctorScheduleValidationException exception) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgument(IllegalArgumentException exception) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ProblemDetail handleBadCredentials(BadCredentialsException exception) {
+        return buildProblemDetail(HttpStatus.UNAUTHORIZED, "Invalid login or password");
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ProblemDetail handleIllegalState(IllegalStateException exception) {
+        return buildProblemDetail(HttpStatus.INTERNAL_SERVER_ERROR, exception.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException exception) {
+        String message = exception.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .orElse("Validation failed");
+
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, message);
+    }
+
+    private ProblemDetail buildProblemDetail(HttpStatus status, String detail) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
+        problemDetail.setTitle(status.getReasonPhrase());
+        return problemDetail;
+    }
 }

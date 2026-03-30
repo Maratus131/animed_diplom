@@ -7,6 +7,7 @@ import lombok.Setter;
 import java.util.List;
 
 @Entity
+@Table(name = "status")
 @Getter
 @Setter
 public class Status {
@@ -14,7 +15,7 @@ public class Status {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int statusId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String statusName;
 
     @OneToMany(mappedBy = "status")

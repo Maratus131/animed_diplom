@@ -3,7 +3,9 @@ package com.example.animed.controller;
 import com.example.animed.dto.ClientDtoResponse;
 import com.example.animed.dto.RegisterClientDto;
 import com.example.animed.dto.RegisterClientDtoResponse;
+import com.example.animed.dto.UpdateClientDtoRequest;
 import com.example.animed.service.ClientService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,8 +33,15 @@ public class ClientController {
     }
 
     @PostMapping
-    public ResponseEntity<RegisterClientDtoResponse> registerClient(@RequestBody RegisterClientDto request){
+    public ResponseEntity<RegisterClientDtoResponse> registerClient(@Valid @RequestBody RegisterClientDto request){
         RegisterClientDtoResponse crr = clientService.registerClient(request);
         return ResponseEntity.ok(crr);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ClientDtoResponse> updateClient(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateClientDtoRequest request) {
+        return ResponseEntity.ok(clientService.updateClient(id, request));
     }
 }

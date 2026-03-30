@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table
+@Table(name = "breed")
 @Getter
 @Setter
 public class Breed {
@@ -19,8 +19,8 @@ public class Breed {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "species_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "species_id", nullable = false)
     private Species species;
 
     @OneToMany(mappedBy = "breed", fetch = FetchType.LAZY)
