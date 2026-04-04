@@ -28,8 +28,16 @@ public class AppointmentCardDtoResponse {
     private Double petWeight;
     private Boolean sterilized;
     private Long breedId;
+
     private LocalDateTime appointmentDatetime;
-    private String appointmentType;
     private String appointmentStatus;
-    private String appointmentNotes;
+    private String appointmentVisitReason;
+
+    private String botSummary;
+    private String complaints;
+    private String inspectionResult;
+    private String diagnosis;
+    private String recommendations;
+    private String treatment;
+    private String doctorNotes;
 }

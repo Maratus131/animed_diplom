@@ -22,6 +22,27 @@ public class AppointmentCard {
     @JoinColumn(name = "appointment_id", nullable = false, unique = true)
     private Appointment appointment;
 
+    @Column(name = "bot_summary", length = 2000)
+    private String botSummary;
+
+    @Column(length = 2000)
+    private String complaints;
+
+    @Column(name = "inspection_result", length = 4000)
+    private String inspectionResult;
+
+    @Column(length = 2000)
+    private String diagnosis;
+
+    @Column(length = 4000)
+    private String recommendations;
+
+    @Column(length = 4000)
+    private String treatment;
+
+    @Column(name = "doctor_notes", length = 4000)
+    private String doctorNotes;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

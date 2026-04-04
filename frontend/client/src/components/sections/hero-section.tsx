@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom"
+import "./hero-section.css"
+
 function HeroSection() {
 	return (
 		<section className="hero" aria-labelledby="hero-title">
@@ -19,9 +22,9 @@ function HeroSection() {
 					<a href="#contact" className="hero__button-primary">
 						Зарегистрироваться
 					</a>
-					<a href="#" className="hero__button-secondary">
+					<Link to="/login" className="hero__button-secondary">
 						Войти
-					</a>
+					</Link>
 				</div>
 			</div>
 

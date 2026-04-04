@@ -15,7 +15,7 @@ public class AppointmentDtoResponse {
     private UUID petId;
     private String petName;
     private LocalDateTime datetime;
-    private String notes;
-    private String type;
+    private String visitReason;
     private String status;
+    private LocalDateTime createdAt;
 }

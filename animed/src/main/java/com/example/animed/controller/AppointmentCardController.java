@@ -1,7 +1,9 @@
 package com.example.animed.controller;
 
 import com.example.animed.dto.AppointmentCardDtoResponse;
+import com.example.animed.dto.UpdateAppointmentCardRequest;
 import com.example.animed.service.AppointmentCardService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,5 +26,12 @@ public class AppointmentCardController {
     @GetMapping("/{appointmentId}/card")
     public ResponseEntity<AppointmentCardDtoResponse> getCard(@PathVariable UUID appointmentId) {
         return ResponseEntity.ok(appointmentCardService.getCardByAppointmentId(appointmentId));
+    }
+
+    @PutMapping("/{appointmentId}/card")
+    public ResponseEntity<AppointmentCardDtoResponse> updateCard(
+            @PathVariable UUID appointmentId,
+            @Valid @RequestBody UpdateAppointmentCardRequest request) {
+        return ResponseEntity.ok(appointmentCardService.updateCard(appointmentId, request));
     }
 }

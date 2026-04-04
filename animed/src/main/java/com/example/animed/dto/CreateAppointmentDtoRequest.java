@@ -22,8 +22,7 @@ public class CreateAppointmentDtoRequest {
     private UUID slotId;
 
     @NotBlank
-    private String notes;
+    private String visitReason;
 
-    @NotBlank
-    private String type;
+    private String botSummary;
 }

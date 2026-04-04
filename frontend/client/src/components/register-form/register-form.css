@@ -1,0 +1,36 @@
+.auth-form--register .auth-form__fields {
+	gap: 16px;
+}
+
+.auth-form__label--compact {
+	font-size: 17px;
+}
+
+.auth-form__error {
+	margin: 14px 0 0;
+	font-size: 16px;
+	line-height: 1.3;
+	color: #d34f2b;
+}
+
+.auth-form__submit--register {
+	width: min(100%, 290px);
+	min-height: 46px;
+	margin-top: 24px;
+	font-size: 26px;
+	line-height: 1;
+}
+
+.auth-form__footer--register {
+	margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+	.auth-form__label--compact {
+		font-size: 16px;
+	}
+
+	.auth-form__submit--register {
+		font-size: 24px;
+	}
+}

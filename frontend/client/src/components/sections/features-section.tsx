@@ -1,3 +1,6 @@
+import "./features-section.css"
+
+
 const features = [
 	{
 		id: 1,

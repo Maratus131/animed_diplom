@@ -3,6 +3,7 @@ package com.example.animed.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.util.Date;
 import java.util.UUID;
@@ -31,16 +32,17 @@ public class Appointment {
     private Date datetime;
 
     @Column(nullable = false)
-    private String notes;
+    private String visitReason;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String type;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "status_id")
-    private Status status;
+    private AppointmentStatus status;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "slot_id", unique = true)
     private DoctorSlot slot;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Date createdAt;
 }

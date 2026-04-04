@@ -3,11 +3,11 @@ package com.example.animed.service;
 import com.example.animed.dto.AppointmentDtoResponse;
 import com.example.animed.dto.CreateAppointmentDtoRequest;
 import com.example.animed.entity.Appointment;
+import com.example.animed.entity.AppointmentStatus;
 import com.example.animed.entity.Client;
 import com.example.animed.entity.Doctor;
 import com.example.animed.entity.DoctorSlot;
 import com.example.animed.entity.Pet;
-import com.example.animed.entity.Status;
 import com.example.animed.exception.AppointmentNotFoundException;
 import com.example.animed.exception.ClientNotFoundException;
 import com.example.animed.exception.DoctorNotFoundException;
@@ -17,7 +17,6 @@ import com.example.animed.repository.AppointmentRepository;
 import com.example.animed.repository.ClientRepository;
 import com.example.animed.repository.DoctorRepository;
 import com.example.animed.repository.PetRepository;
-import com.example.animed.repository.StatusRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,14 +30,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AppointmentService {
 
-    private static final String DEFAULT_STATUS = "NEW";
-
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
     private final ClientRepository clientRepository;
     private final PetRepository petRepository;
-    private final StatusRepository statusRepository;
     private final DoctorSlotService doctorSlotService;
+    private final AppointmentCardService appointmentCardService;
 
     @Transactional
     public AppointmentDtoResponse createAppointment(CreateAppointmentDtoRequest request) {
@@ -75,15 +72,15 @@ public class AppointmentService {
         appointment.setDatetime(Timestamp.valueOf(slot != null
                 ? slot.getDate().atTime(slot.getStartTime())
                 : request.getDatetime()));
-        appointment.setNotes(request.getNotes().trim());
-        appointment.setType(request.getType().trim());
-        appointment.setStatus(getOrCreateDefaultStatus());
+        appointment.setVisitReason(request.getVisitReason().trim());
+        appointment.setStatus(AppointmentStatus.NEW);
         appointment.setSlot(slot);
 
         appointmentRepository.save(appointment);
         if (slot != null) {
             doctorSlotService.markAsBooked(slot);
         }
+        appointmentCardService.createCardForAppointment(appointment, request.getBotSummary());
 
         return mapToAppointmentDtoResponse(appointment);
     }
@@ -109,15 +106,6 @@ public class AppointmentService {
                 .orElseThrow(() -> new AppointmentNotFoundException(appointmentId));
     }
 
-    private Status getOrCreateDefaultStatus() {
-        return statusRepository.findByStatusName(DEFAULT_STATUS)
-                .orElseGet(() -> {
-                    Status status = new Status();
-                    status.setStatusName(DEFAULT_STATUS);
-                    return statusRepository.save(status);
-                });
-    }
-
     private AppointmentDtoResponse mapToAppointmentDtoResponse(Appointment appointment) {
         AppointmentDtoResponse response = new AppointmentDtoResponse();
         response.setId(appointment.getId());
@@ -128,9 +116,9 @@ public class AppointmentService {
         response.setPetId(appointment.getPet().getPetId());
         response.setPetName(appointment.getPet().getName());
         response.setDatetime(toLocalDateTime(appointment));
-        response.setNotes(appointment.getNotes());
-        response.setType(appointment.getType());
-        response.setStatus(appointment.getStatus().getStatusName());
+        response.setVisitReason(appointment.getVisitReason());
+        response.setStatus(appointment.getStatus().name());
+        response.setCreatedAt(new Timestamp(appointment.getCreatedAt().getTime()).toLocalDateTime());
         return response;
     }
 

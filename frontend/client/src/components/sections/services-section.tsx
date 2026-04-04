@@ -1,3 +1,5 @@
+import "./services-section.css"
+
 const services = [
 	{
 		id: 1,
