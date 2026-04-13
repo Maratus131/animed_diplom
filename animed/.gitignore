@@ -37,3 +37,7 @@ build/
 
 ### Enviroment ###
 .env
+
+*.jar
+*.license
+*.dll

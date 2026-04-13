@@ -37,8 +37,13 @@ public class ClientService {
             throw new IllegalArgumentException("Phone number is already in use");
         }
 
+        if (userRepository.existsByEmail(request.getEmail().trim())) {
+            throw new IllegalArgumentException("Email is already in use");
+        }
+
         User user = new User();
         user.setLogin(request.getLogin());
+        user.setEmail(request.getEmail().trim());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
 
         Role role = roleRepository.findByName("Client");
@@ -69,6 +74,12 @@ public class ClientService {
         return mapToClientDtoResponse(client);
     }
 
+    public ClientDtoResponse getClientByUserId(UUID userId) {
+        Client client = clientRepository.findByUser_UserId(userId)
+                .orElseThrow(() -> new ClientNotFoundException(userId));
+        return mapToClientDtoResponse(client);
+    }
+
     @Transactional
     public ClientDtoResponse updateClient(UUID clientId, UpdateClientDtoRequest request) {
         Client client = clientRepository.findById(clientId)
@@ -96,6 +107,7 @@ public class ClientService {
         response.setPhoneNumber(client.getPhoneNumber());
         response.setUserId(user.getUserId());
         response.setLogin(user.getLogin());
+        response.setEmail(user.getEmail());
 
         return response;
     }
@@ -106,9 +118,26 @@ public class ClientService {
         response.setFirstName(client.getFirstName());
         response.setLastName(client.getLastName());
         response.setPhoneNumber(client.getPhoneNumber());
-        response.setLogin(client.getUser().getLogin());
+        response.setLogin(getClientLogin(client));
+        response.setEmail(getClientEmail(client));
 
         return response;
+    }
+
+    private String getClientEmail(Client client) {
+        if (client.getUser() == null) {
+            return null;
+        }
+
+        return client.getUser().getEmail();
+    }
+
+    private String getClientLogin(Client client) {
+        if (client.getUser() == null) {
+            return null;
+        }
+
+        return client.getUser().getLogin();
     }
 
     public ClientDtoResponse getClientByPetId(UUID petId) {

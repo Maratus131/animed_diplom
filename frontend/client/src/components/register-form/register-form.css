@@ -13,12 +13,24 @@
 	color: #d34f2b;
 }
 
+.auth-form__success {
+	margin: 14px 0 0;
+	font-size: 15px;
+	line-height: 1.35;
+	color: #2f7d4a;
+}
+
 .auth-form__submit--register {
 	width: min(100%, 290px);
 	min-height: 46px;
 	margin-top: 24px;
 	font-size: 26px;
 	line-height: 1;
+}
+
+.auth-form__submit--register:disabled {
+	cursor: progress;
+	opacity: 0.75;
 }
 
 .auth-form__footer--register {

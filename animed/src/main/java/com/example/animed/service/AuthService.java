@@ -1,9 +1,12 @@
 package com.example.animed.service;
 
 import com.example.animed.dto.AuthResponse;
+import com.example.animed.dto.CurrentUserResponse;
 import com.example.animed.dto.LoginRequest;
 import com.example.animed.dto.RefreshTokenRequest;
+import com.example.animed.entity.Role;
 import com.example.animed.entity.User;
+import com.example.animed.exception.UserNotFoundException;
 import com.example.animed.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -49,13 +52,9 @@ public class AuthService {
 
     private AuthResponse buildAuthResponse(User user, UserDetails userDetails) {
         AuthResponse response = new AuthResponse();
-        response.setToken(jwtService.generateToken(userDetails));
+        response.setAccessToken(jwtService.generateToken(userDetails));
         response.setRefreshToken(jwtService.generateRefreshToken(userDetails));
-        response.setUserId(user.getUserId());
         response.setLogin(user.getLogin());
-        response.setRoles(user.getRoles().stream()
-                .map(role -> role.getName())
-                .collect(java.util.stream.Collectors.toSet()));
         return response;
     }
 
@@ -67,5 +66,30 @@ public class AuthService {
                         .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getName().toUpperCase()))
                         .toList())
                 .build();
+    }
+
+    public CurrentUserResponse getCurrentUser(String login) {
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new UserNotFoundException(null));
+
+        CurrentUserResponse response = new CurrentUserResponse();
+        response.setUserId(user.getUserId());
+        response.setLogin(user.getLogin());
+        response.setEmail(user.getEmail());
+        response.setRoles(
+                user.getRoles().stream()
+                        .map(Role::getName)
+                        .collect(java.util.stream.Collectors.toSet())
+        );
+
+        if (user.getClient() != null) {
+            response.setClientId(user.getClient().getClientId());
+        }
+
+        if (user.getDoctor() != null) {
+            response.setDoctorId(user.getDoctor().getDoctorId());
+        }
+
+        return response;
     }
 }

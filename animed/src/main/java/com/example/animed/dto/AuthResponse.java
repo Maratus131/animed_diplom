@@ -7,10 +7,7 @@ import java.util.UUID;
 
 @Data
 public class AuthResponse {
-    private String token;
-    private String tokenType = "Bearer";
+    private String accessToken;
     private String refreshToken;
-    private UUID userId;
     private String login;
-    private Set<String> roles;
 }
