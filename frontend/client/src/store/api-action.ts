@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { store } from '../store';
-import { setAuthorizationStatus, setError, setUserData } from '../store/action';
+import { setAuthorizationStatus, setClientInfo, setClientInfoLoading, setError, setUserData } from '../store/action';
 import { APIRoute, TIMEOUT_SHOW_ERROR } from '../const';
 import { LoginRequest, LoginResponse, RegisterClientRequest, RegisterClientResponse } from "../types/auth";
 import { AxiosInstance } from "axios";
@@ -8,6 +8,7 @@ import { AppDispatch, State } from "../types/state";
 import { dropAuthData, saveRefreshToken, saveToken } from "../services/token";
 import { AuthorizationStatus } from "../const";
 import { UserData } from "../types/user-data";
+import { ClientInfo } from "../types/client-info";
 
 const clearErrorAction = createAsyncThunk(
     'clearError',
@@ -138,5 +139,24 @@ const checkAuthAction = createAsyncThunk<
     },
 );
 
+const fetchClientInfoAction = createAsyncThunk<
+  void,
+  string,
+  { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+  'client/fetchClientInfo',
+  async (clientId, { dispatch, extra: api, rejectWithValue }) => {
+    dispatch(setClientInfoLoading(true));
+    try {
+      const { data } = await api.get<ClientInfo>(`${APIRoute.Clients}/${clientId}`);
+      dispatch(setClientInfo(data));
+    } catch (error) {
+      dispatch(setClientInfo(null));
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch client info');
+    } finally {
+      dispatch(setClientInfoLoading(false));
+    }
+  }
+);
 
-export { checkAuthAction, clearErrorAction, loginAction, logoutAction, registerClientAction }
+export { checkAuthAction, clearErrorAction, loginAction, logoutAction, registerClientAction, fetchClientInfoAction }

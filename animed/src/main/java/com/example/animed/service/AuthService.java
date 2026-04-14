@@ -74,8 +74,6 @@ public class AuthService {
 
         CurrentUserResponse response = new CurrentUserResponse();
         response.setUserId(user.getUserId());
-        response.setLogin(user.getLogin());
-        response.setEmail(user.getEmail());
         response.setRoles(
                 user.getRoles().stream()
                         .map(Role::getName)

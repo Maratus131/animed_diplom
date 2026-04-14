@@ -71,7 +71,7 @@ function AuthorizedNavigation() {
 					Записаться на прием
 				</Link>
 
-				<NavLink className="header__profile-button" to={AppRoute.Profile} aria-label="Профиль пользователя">
+				{/* <NavLink className="header__profile-button" to={AppRoute.Profile} aria-label="Профиль пользователя">
 					<span className="header__profile-icon">
 						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
 							<path
@@ -90,7 +90,7 @@ function AuthorizedNavigation() {
 							/>
 						</svg>
 					</span>
-				</NavLink>
+				</NavLink> */}
 
 				<button className="header__logout-button" type="button" onClick={handleLogout}>
 					Выйти

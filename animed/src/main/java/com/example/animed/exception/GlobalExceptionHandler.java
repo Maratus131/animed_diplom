@@ -50,6 +50,21 @@ public class GlobalExceptionHandler {
         return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
+    @ExceptionHandler(LoginAlreadyExistsException.class)
+    public ProblemDetail handleLoginAlreadyExists(LoginAlreadyExistsException exception) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(PhoneNumberAlreadyExistsException.class)
+    public ProblemDetail handlePhoneNumberAlreadyExists(PhoneNumberAlreadyExistsException exception) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ProblemDetail handleEmailAlreadyExists(EmailAlreadyExistsException exception) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
     @ExceptionHandler(DoctorSlotNotAvailableException.class)
     public ProblemDetail handleDoctorSlotNotAvailable(DoctorSlotNotAvailableException exception) {
         return buildProblemDetail(HttpStatus.CONFLICT, exception.getMessage());

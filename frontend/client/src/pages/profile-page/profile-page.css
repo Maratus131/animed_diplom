@@ -197,7 +197,17 @@
     color: #314863;
 }
 
-.base-info__fields,
+.base-info__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 44px;
+    row-gap: 18px;
+}
+
+.base-info__fields .info-field:nth-child(n + 3) {
+    grid-column: 1 / -1;
+}
+
 .address-info__fields {
     display: grid;
     gap: 18px;
@@ -279,5 +289,9 @@
 
     .profile-page__title {
         font-size: 28px;
+    }
+
+    .base-info__fields {
+        grid-template-columns: 1fr;
     }
 }

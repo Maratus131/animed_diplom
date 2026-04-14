@@ -1,12 +1,13 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect } from 'react'
 import AppFooter from '../../components/app-footer/app-footer'
 import AppHeader from '../../components/app-header/app-header'
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
-import { APIRoute } from '../../const'
-import { useAppSelector } from '../../hooks'
-import { api } from '../../services/api'
+import { useAppDispatch, useAppSelector } from '../../hooks'
 import { getUserData } from '../../store/selectors'
 import './profile-page.css'
+import { fetchClientInfoAction } from '../../store/api-action'
+import { useState } from 'react'
+import EditClientInfoModal from '../../components/edit-client-info-modal/edit-client-info-modal'
 
 const ROLE_LABELS: Record<string, string> = {
     Client: 'Клиент',
@@ -18,17 +19,6 @@ function formatRoles(roles: string[]): string {
     return roles.map((r) => ROLE_LABELS[r] ?? r).join(', ')
 }
 
-type ClientProfileResponse = {
-    id?: string
-    first_name?: string | null
-    last_name?: string | null
-    email?: string | null
-    login?: string | null
-    phone_number?: string | null
-    firstName?: string | null
-    lastName?: string | null
-    phoneNumber?: string | null
-}
 
 const DASH = '—'
 
@@ -42,74 +32,32 @@ function valueOrDash(value: string | null | undefined): string {
 }
 
 function ProfilePage() {
+    const dispatch = useAppDispatch()
     const user = useAppSelector(getUserData)
-    const [clientProfile, setClientProfile] = useState<ClientProfileResponse | null>(null)
-    const [isLoadingProfile, setIsLoadingProfile] = useState(true)
+
+    const clientProfile = useAppSelector((state) => state.clientInfo)
+    const isLoadingProfile = useAppSelector((state) => state.isClientInfoLoading)
 
     useEffect(() => {
-        if (!user) {
-            return
-        }
+        const clientId = user?.client_id
+        if (!clientId) return
 
-        const userId = user.user_id
+        if (clientProfile?.id === clientId) return
+        if (isLoadingProfile) return
 
-        if (!userId) {
-            setClientProfile(null)
-            setIsLoadingProfile(false)
-            return
-        }
+        dispatch(fetchClientInfoAction(clientId))
+    }, [dispatch, user?.client_id, clientProfile?.id, isLoadingProfile])
 
-        let isMounted = true
-        setIsLoadingProfile(true)
-
-        api.get<ClientProfileResponse>(`${APIRoute.Clients}/by-user/${userId}`)
-            .then(({ data }) => {
-                if (isMounted) {
-                    setClientProfile(data)
-                }
-            })
-            .catch(() => {
-                if (isMounted) {
-                    setClientProfile(null)
-                }
-            })
-            .finally(() => {
-                if (isMounted) {
-                    setIsLoadingProfile(false)
-                }
-            })
-
-        return () => {
-            isMounted = false
-        }
-    }, [user])
 
     if (!user || isLoadingProfile) {
         return <LoadingSpinner />
     }
 
-    const firstName = valueOrDash(
-        clientProfile?.first_name ??
-        clientProfile?.firstName ??
-        user.first_name ??
-        user.firstName,
-    )
-
-    const lastName = valueOrDash(
-        clientProfile?.last_name ??
-        clientProfile?.lastName ??
-        user.last_name ??
-        user.lastName,
-    )
-
-    const email = valueOrDash(clientProfile?.email ?? user.email)
-    const login = valueOrDash(clientProfile?.login ?? user.login)
-    const phone = valueOrDash(
-        clientProfile?.phone_number ??
-        clientProfile?.phoneNumber ??
-        user.phone_number ??
-        user.phoneNumber,
-    )
+    const firstName = valueOrDash(clientProfile?.first_name)
+    const lastName = valueOrDash(clientProfile?.last_name)
+    const email = valueOrDash(clientProfile?.email)
+    const login = valueOrDash(clientProfile?.login)
+    const phone = valueOrDash(clientProfile?.phone_number)
 
     const fullNameParts = [lastName, firstName].filter((part) => part !== DASH)
     const fullName = fullNameParts.length > 0 ? fullNameParts.join(' ') : DASH
@@ -172,7 +120,7 @@ function ProfilePage() {
                                 </div>
 
                                 <div className="profile-card__name">{fullName}</div>
-                                <div className="profile-card__email">{email}</div>
+                                <div className="profile-card__email">{login}</div>
 
                                 <div className="profile-card__status">
                                     <span className="profile-card__status-dot" aria-hidden="true" />
@@ -182,11 +130,6 @@ function ProfilePage() {
 
                             <section className="account-info" aria-label="Информация об аккаунте">
                                 <h2 className="account-info__title">Информация об аккаунте</h2>
-
-                                <div className="account-info__row">
-                                    <div className="account-info__label">Зарегистрирован</div>
-                                    <div className="account-info__value">{DASH}</div>
-                                </div>
 
                                 <div className="account-info__row">
                                     <div className="account-info__label">Количество питомцев</div>
@@ -234,20 +177,6 @@ function ProfilePage() {
                                     <div className="info-field">
                                         <div className="info-field__icon" aria-hidden="true">
                                             <svg viewBox="0 0 24 24" fill="none">
-                                                <path d="M4 6h16" />
-                                                <path d="M4 12h16" />
-                                                <path d="M4 18h16" />
-                                            </svg>
-                                        </div>
-                                        <div className="info-field__meta">
-                                            <div className="info-field__label">Логин</div>
-                                            <div className="info-field__value">{login}</div>
-                                        </div>
-                                    </div>
-
-                                    <div className="info-field">
-                                        <div className="info-field__icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" fill="none">
                                                 <rect x="3" y="5" width="18" height="14" rx="3" />
                                                 <path d="M4.5 7.5L12 13l7.5-5.5" />
                                             </svg>
@@ -260,8 +189,14 @@ function ProfilePage() {
 
                                     <div className="info-field">
                                         <div className="info-field__icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" fill="none">
-                                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3 5.18 2 2 0 0 1 5.11 3h3a2 2 0 0 1 2 1.72c.12.86.31 1.7.57 2.5a2 2 0 0 1-.45 2.11L9.09 10.91a16 16 0 0 0 4 4l1.58-1.14a2 2 0 0 1 2.11-.45c.8.26 1.64.45 2.5.57A2 2 0 0 1 22 16.92Z" />
+                                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                <path
+                                                    d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3 5.18 2 2 0 0 1 5.11 3h3a2 2 0 0 1 2 1.72c.12.86.31 1.7.57 2.5a2 2 0 0 1-.45 2.11L9.09 10.91a16 16 0 0 0 4 4l1.58-1.14a2 2 0 0 1 2.11-.45c.8.26 1.64.45 2.5.57A2 2 0 0 1 22 16.92Z"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                />
                                             </svg>
                                         </div>
                                         <div className="info-field__meta">

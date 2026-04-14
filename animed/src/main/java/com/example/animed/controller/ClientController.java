@@ -32,11 +32,6 @@ public class ClientController {
         return ResponseEntity.ok(cdr);
     }
 
-    @GetMapping("/by-user/{userId}")
-    public ResponseEntity<ClientDtoResponse> getClientByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(clientService.getClientByUserId(userId));
-    }
-
     @PostMapping("/register")
     public ResponseEntity<RegisterClientDtoResponse> registerClient(@Valid @RequestBody RegisterClientDto request){
         RegisterClientDtoResponse crr = clientService.registerClient(request);

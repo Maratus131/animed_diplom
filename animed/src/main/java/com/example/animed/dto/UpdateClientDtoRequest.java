@@ -13,4 +13,7 @@ public class UpdateClientDtoRequest {
 
     @NotBlank
     private String phoneNumber;
+
+    @NotBlank
+    private String email;
 }
