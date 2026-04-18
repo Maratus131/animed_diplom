@@ -8,7 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "breed")
+@Table(
+        name = "breed",
+        uniqueConstraints = @UniqueConstraint(name = "uk_breed_name_species", columnNames = {"name", "species_id"})
+)
 @Getter
 @Setter
 public class Breed {
@@ -16,7 +19,7 @@ public class Breed {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long breedId;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)

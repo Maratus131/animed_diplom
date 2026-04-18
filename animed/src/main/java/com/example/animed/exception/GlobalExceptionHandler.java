@@ -20,6 +20,11 @@ public class GlobalExceptionHandler {
         return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
+    @ExceptionHandler(SpeciesNotFoundException.class)
+    public ProblemDetail handleSpeciesNotFound(SpeciesNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
     @ExceptionHandler(PetNotFoundException.class)
     public ProblemDetail handlePetNotFound(PetNotFoundException exception) {
         return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());

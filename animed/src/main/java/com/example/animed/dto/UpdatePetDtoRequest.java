@@ -21,8 +21,11 @@ public class UpdatePetDtoRequest {
     @Positive
     private double weight;
 
-    @NotNull
-    private Long breedId;
+    @NotBlank
+    private String breed;
+
+    @NotBlank
+    private String species;
 
     @NotNull
     private UUID ownerId;

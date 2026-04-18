@@ -6,12 +6,14 @@ import com.example.animed.dto.UpdatePetDtoRequest;
 import com.example.animed.entity.Breed;
 import com.example.animed.entity.Client;
 import com.example.animed.entity.Pet;
-import com.example.animed.exception.BreedNotFoundException;
+import com.example.animed.entity.Species;
 import com.example.animed.exception.ClientNotFoundException;
 import com.example.animed.exception.PetNotFoundException;
+import com.example.animed.exception.SpeciesNotFoundException;
 import com.example.animed.repository.BreedRepository;
 import com.example.animed.repository.ClientRepository;
 import com.example.animed.repository.PetRepository;
+import com.example.animed.repository.SpeciesRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,7 @@ import java.util.UUID;
 public class PetService {
     private final PetRepository petRepository;
     private final BreedRepository breedRepository;
+    private final SpeciesRepository speciesRepository;
     private final FileStorageService fileStorageService;
     private final ClientRepository clientRepository;
 
@@ -42,7 +45,7 @@ public class PetService {
         pet.setGender(request.getGender());
         pet.setName(request.getPetName());
         pet.setBirthday(request.getBirthday());
-        Breed breed = breedRepository.findById(request.getBreedId()).orElseThrow(() -> new BreedNotFoundException(request.getBreedId()));
+        Breed breed = resolveOrCreateBreed(request.getBreed(), request.getSpecies());
         pet.setBreed(breed);
         pet.setGender(request.getGender());
         pet.setWeight(request.getWeight());
@@ -73,6 +76,7 @@ public class PetService {
         response.setPetName(pet.getName());
         response.setBirthday(pet.getBirthday());
         response.setBreedId(pet.getBreed().getBreedId());
+        response.setSpeciesId(pet.getBreed().getSpecies().getSpeciesId());
         response.setOwnerId(pet.getClient().getClientId());
         response.setWeight(pet.getWeight());
         response.setSterilized(pet.isSterilized());
@@ -111,8 +115,7 @@ public class PetService {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
 
-        Breed breed = breedRepository.findById(request.getBreedId())
-                .orElseThrow(() -> new BreedNotFoundException(request.getBreedId()));
+        Breed breed = resolveOrCreateBreed(request.getBreed(), request.getSpecies());
         Client owner = clientRepository.findById(request.getOwnerId())
                 .orElseThrow(() -> new ClientNotFoundException(request.getOwnerId()));
 
@@ -144,5 +147,29 @@ public class PetService {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
         petRepository.delete(pet);
+    }
+
+    private Breed resolveOrCreateBreed(String breedName, String speciesName) {
+        Species species = speciesRepository.findByNameIgnoreCase(speciesName)
+                .orElseThrow(() -> new SpeciesNotFoundException(speciesName));
+
+        String normalizedBreedName = normalizeBreedName(breedName);
+
+        return breedRepository.findByNameIgnoreCaseAndSpeciesSpeciesId(normalizedBreedName, species.getSpeciesId())
+                .orElseGet(() -> {
+                    Breed breed = new Breed();
+                    breed.setName(normalizedBreedName);
+                    breed.setSpecies(species);
+                    return breedRepository.save(breed);
+                });
+    }
+
+    private String normalizeBreedName(String value) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("Reference value must not be blank");
+        }
+
+        return value.trim()
+                .replaceAll("\\s+", " ");
     }
 }

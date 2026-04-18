@@ -14,6 +14,7 @@ public class PetDtoResponse {
     private boolean sterilized;
     private double weight;
     private Long breedId;
+    private Long speciesId;
     private UUID ownerId;
     private String avatarUrl;
     private List<String> photosUrl;

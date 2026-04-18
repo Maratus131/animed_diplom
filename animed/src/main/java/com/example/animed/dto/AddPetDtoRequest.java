@@ -22,7 +22,10 @@ public class AddPetDtoRequest {
     private double weight;
 
     @NotNull
-    private Long breedId;
+    private String breed;
+
+    @NotBlank
+    private String species;
 
     @NotNull
     private UUID ownerId;
