@@ -12,6 +12,8 @@ spring:
     enabled: true
 
 app:
+  security:
+    cookie-secure: false
   base-url: http://localhost:8080
   jwt:
     secret: animed-secret-key-animed-secret-key-2026

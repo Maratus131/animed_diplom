@@ -1,6 +1,7 @@
 package com.example.animed.controller;
 
 import com.example.animed.dto.AddPetDtoRequest;
+import com.example.animed.dto.DeletePetPhotoDtoRequest;
 import com.example.animed.dto.PetDtoResponse;
 import com.example.animed.dto.UpdatePetDtoRequest;
 import com.example.animed.service.PetService;
@@ -54,4 +55,21 @@ public class PetController {
         petService.deletePet(petId);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping(value = "/{petId}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<List<String>> addPetPhotos(
+            @PathVariable UUID petId,
+            @RequestPart("photos") List<MultipartFile> photos
+    ) throws IOException {
+        return ResponseEntity.ok(petService.addPetPhotos(petId, photos));
+    }
+
+    @DeleteMapping("/{petId}/photos")
+    public ResponseEntity<List<String>> deletePetPhoto(
+            @PathVariable UUID petId,
+            @RequestParam String photoUrl
+    ){
+        return ResponseEntity.ok(petService.deletePetPhoto(petId, photoUrl));
+    }
+
 }

@@ -12,9 +12,10 @@ public class PetDtoResponse {
     private String petName;
     private LocalDate birthday;
     private boolean sterilized;
+    private boolean chipped;
     private double weight;
     private Long breedId;
-    private Long speciesId;
+    private String breedName;
     private UUID ownerId;
     private String avatarUrl;
     private List<String> photosUrl;

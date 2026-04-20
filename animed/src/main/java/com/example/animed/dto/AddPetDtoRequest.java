@@ -1,5 +1,6 @@
 package com.example.animed.dto;
 
+import com.example.animed.entity.Gender;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -18,6 +19,8 @@ public class AddPetDtoRequest {
 
     private boolean sterilized;
 
+    private boolean chipped;
+
     @Positive
     private double weight;
 
@@ -30,6 +33,6 @@ public class AddPetDtoRequest {
     @NotNull
     private UUID ownerId;
 
-    @NotBlank
-    private String gender;
+    @NotNull
+    private Gender gender;
 }

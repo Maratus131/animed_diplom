@@ -1,6 +1,7 @@
 package com.example.animed.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.Constraint;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,7 +28,7 @@ public class Pet {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String gender;
+    private Gender gender;
 
     @Column(nullable = false)
     private LocalDate birthday;
@@ -36,6 +37,8 @@ public class Pet {
     private double weight;
 
     private boolean sterilized;
+
+    private boolean chipped;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "breed_id", nullable = false)
@@ -47,4 +50,7 @@ public class Pet {
     @CollectionTable(name = "pet_photo", joinColumns = @JoinColumn(name = "pet_id"))
     @Column(name = "photo_path", nullable = false)
     private List<String> photos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "pet", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DiaryEntry> diaryEntries = new ArrayList<>();
 }

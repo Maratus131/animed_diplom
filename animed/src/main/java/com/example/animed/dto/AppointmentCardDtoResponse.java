@@ -1,5 +1,6 @@
 package com.example.animed.dto;
 
+import com.example.animed.entity.Gender;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -24,13 +25,11 @@ public class AppointmentCardDtoResponse {
 
     private UUID petId;
     private String petName;
-    private String petGender;
+    private Gender petGender;
     private Double petWeight;
     private Boolean sterilized;
     private Long breedId;
-    private String breed;
     private Long speciesId;
-    private String species;
 
     private LocalDateTime appointmentDatetime;
     private String appointmentStatus;

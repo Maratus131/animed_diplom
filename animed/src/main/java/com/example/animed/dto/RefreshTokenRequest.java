@@ -1,10 +1,9 @@
 package com.example.animed.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
 public class RefreshTokenRequest {
-    @NotBlank
+    /** Опционально: при cookie-аутентификации не передаётся. */
     private String refreshToken;
 }

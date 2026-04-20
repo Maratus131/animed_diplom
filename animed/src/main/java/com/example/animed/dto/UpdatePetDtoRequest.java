@@ -1,5 +1,6 @@
 package com.example.animed.dto;
 
+import com.example.animed.entity.Gender;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -21,15 +22,5 @@ public class UpdatePetDtoRequest {
     @Positive
     private double weight;
 
-    @NotBlank
-    private String breed;
-
-    @NotBlank
-    private String species;
-
-    @NotNull
-    private UUID ownerId;
-
-    @NotBlank
-    private String gender;
+    private boolean chipped;
 }

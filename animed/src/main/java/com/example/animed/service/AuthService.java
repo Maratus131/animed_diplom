@@ -3,7 +3,6 @@ package com.example.animed.service;
 import com.example.animed.dto.AuthResponse;
 import com.example.animed.dto.CurrentUserResponse;
 import com.example.animed.dto.LoginRequest;
-import com.example.animed.dto.RefreshTokenRequest;
 import com.example.animed.entity.Role;
 import com.example.animed.entity.User;
 import com.example.animed.exception.UserNotFoundException;
@@ -37,13 +36,13 @@ public class AuthService {
         return buildAuthResponse(user, userDetails);
     }
 
-    public AuthResponse refresh(RefreshTokenRequest request) {
-        String username = jwtService.extractUsername(request.getRefreshToken());
+    public AuthResponse refresh(String refreshToken) {
+        String username = jwtService.extractUsername(refreshToken);
         User user = userRepository.findByLogin(username)
                 .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
         UserDetails userDetails = buildUserDetails(user);
 
-        if (!jwtService.isRefreshTokenValid(request.getRefreshToken(), userDetails)) {
+        if (!jwtService.isRefreshTokenValid(refreshToken, userDetails)) {
             throw new BadCredentialsException("Invalid refresh token");
         }
 

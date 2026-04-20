@@ -98,9 +98,7 @@ public class AppointmentCardService {
         response.setPetWeight(appointment.getPet().getWeight());
         response.setSterilized(appointment.getPet().isSterilized());
         response.setBreedId(appointment.getPet().getBreed().getBreedId());
-        response.setBreed(appointment.getPet().getBreed().getName());
         response.setSpeciesId(appointment.getPet().getBreed().getSpecies().getSpeciesId());
-        response.setSpecies(appointment.getPet().getBreed().getSpecies().getName());
         response.setAppointmentDatetime(new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime());
         response.setAppointmentStatus(appointment.getStatus().name());
         response.setAppointmentVisitReason(appointment.getVisitReason());
