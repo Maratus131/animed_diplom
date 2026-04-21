@@ -8,6 +8,7 @@ import { PrivateRoute } from '../private-route/private-route'
 import { useAppSelector } from '../../hooks'
 import ProfilePage from '../../pages/profile-page/profile-page'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
+import PetsPage from '../../pages/pets-page/pets-page'
 
 function App(): JSX.Element {
 	const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
@@ -30,6 +31,16 @@ function App(): JSX.Element {
 							authorizationStatus={authorizationStatus}
 						>
 							<ProfilePage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.Pets}
+					element={
+						<PrivateRoute
+							authorizationStatus={authorizationStatus}
+						>
+							<PetsPage />
 						</PrivateRoute>
 					}
 				/>

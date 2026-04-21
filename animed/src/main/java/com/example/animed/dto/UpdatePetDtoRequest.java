@@ -23,4 +23,11 @@ public class UpdatePetDtoRequest {
     private double weight;
 
     private boolean chipped;
+
+    private String breed;
+
+    private String species;
+
+    @NotNull
+    private Gender gender;
 }

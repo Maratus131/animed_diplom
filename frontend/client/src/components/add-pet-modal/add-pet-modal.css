@@ -1,0 +1,164 @@
+.add-pet-modal__overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+	backdrop-filter: blur(2px);
+	z-index: 9998;
+}
+
+.add-pet-modal__content {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: min(420px, calc(100vw - 32px));
+	max-height: calc(100vh - 24px);
+	overflow-y: auto;
+	background: #fdf9f3;
+	border-radius: 16px;
+	box-shadow: 0 20px 60px rgba(2, 6, 23, 0.28);
+	padding: 16px 24px 20px;
+	z-index: 9999;
+	outline: none;
+}
+
+.add-pet-modal__title {
+	margin: 0;
+	text-align: center;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: #1e3b57;
+}
+
+.add-pet-modal__form {
+	margin-top: 10px;
+	display: grid;
+	gap: 12px;
+}
+
+.add-pet-modal__photo {
+	display: grid;
+	grid-template-columns: 70px 1fr;
+	gap: 14px;
+	align-items: center;
+	cursor: pointer;
+}
+
+.add-pet-modal__photo-input {
+	display: none;
+}
+
+.add-pet-modal__photo-preview {
+	width: 70px;
+	height: 70px;
+	object-fit: cover;
+	border-radius: 10px;
+	border: 1px dashed rgba(0, 0, 0, 0.35);
+}
+
+.add-pet-modal__photo span {
+	display: grid;
+	gap: 2px;
+}
+
+.add-pet-modal__photo b {
+	font-size: 20px;
+	font-weight: 600;
+	color: #1e3b57;
+}
+
+.add-pet-modal__photo small {
+	font-size: 14px;
+	font-weight: 600;
+	color: rgba(0, 0, 0, 0.55);
+}
+
+.add-pet-modal__grid {
+	display: grid;
+	gap: 8px;
+}
+
+.add-pet-modal__grid label {
+	display: grid;
+	grid-template-columns: 1fr 1.4fr;
+	gap: 10px;
+	align-items: center;
+}
+
+.add-pet-modal__breed-group {
+	display: grid;
+	gap: 6px;
+}
+
+.add-pet-modal__grid span {
+	font-size: 16px;
+	font-weight: 600;
+	color: rgba(0, 0, 0, 0.65);
+}
+
+.add-pet-modal__grid input,
+.add-pet-modal__grid select {
+	height: 34px;
+	border: 1px solid rgba(0, 0, 0, 0.35);
+	border-radius: 6px;
+	background: #ffffff;
+	padding: 0 10px;
+	font-size: 14px;
+	color: #314863;
+}
+
+.add-pet-modal__grid input:focus,
+.add-pet-modal__grid select:focus {
+	outline: none;
+	border-color: #314863;
+	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.15);
+}
+
+.add-pet-modal__actions {
+	margin-top: 4px;
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.add-pet-modal__button {
+	height: 40px;
+	border-radius: 10px;
+	padding: 0 14px;
+	border: 1px solid transparent;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.add-pet-modal__button--ghost {
+	background: #fff;
+	color: rgb(49, 72, 99);
+	border-color: rgb(49, 72, 99);
+}
+
+.add-pet-modal__button--primary {
+	background: #ee7d3c;
+	color: #fff;
+}
+
+.add-pet-modal__button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.add-pet-modal__close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	width: 32px;
+	height: 32px;
+	border: none;
+	border-radius: 8px;
+	background: #f0ece6;
+	color: #0f172a;
+	cursor: pointer;
+	font-size: 22px;
+	line-height: 1;
+}

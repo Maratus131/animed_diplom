@@ -1,0 +1,60 @@
+.pets-page__container {
+	overflow: hidden;
+}
+
+.pets-page__main {
+	padding: 32px 40px 28px;
+}
+
+.pets-page__layout {
+	display: grid;
+	grid-template-columns: 276px 1fr;
+	gap: 58px;
+	align-items: start;
+}
+
+.pets-page__content {
+	display: grid;
+	gap: 30px;
+}
+
+.pets-page__bottom {
+	display: grid;
+	grid-template-columns: 1fr 346px;
+	gap: 24px;
+	align-items: start;
+}
+
+.pets-page__empty {
+	background: #f0ece6;
+	border-radius: 16px;
+	padding: 24px;
+}
+
+.pets-page__empty h1 {
+	margin: 0;
+	font-size: 32px;
+	color: #1e3b57;
+}
+
+.pets-page__empty p {
+	margin: 8px 0 0;
+	font-size: 16px;
+	color: rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 1200px) {
+	.pets-page__layout {
+		grid-template-columns: 1fr;
+	}
+
+	.pets-page__bottom {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 760px) {
+	.pets-page__main {
+		padding: 24px;
+	}
+}

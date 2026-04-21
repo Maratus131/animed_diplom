@@ -1,7 +1,6 @@
 package com.example.animed.service;
 
 import com.example.animed.dto.AddPetDtoRequest;
-import com.example.animed.dto.DiaryNoteDto;
 import com.example.animed.dto.PetDtoResponse;
 import com.example.animed.dto.UpdatePetDtoRequest;
 import com.example.animed.entity.*;
@@ -105,8 +104,7 @@ public class PetService {
     public PetDtoResponse updatePet(
             UUID petId,
             UpdatePetDtoRequest request,
-            MultipartFile avatar,
-            List<MultipartFile> photos) throws IOException {
+            MultipartFile avatar) throws IOException {
 
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
@@ -116,18 +114,13 @@ public class PetService {
         pet.setSterilized(request.isSterilized());
         pet.setWeight(request.getWeight());
         pet.setChipped(request.isChipped());
+        Breed breed = resolveOrCreateBreed(request.getBreed(), request.getSpecies());
+        pet.setBreed(breed);
+        pet.setGender(request.getGender());
 
         String savedAvatar = fileStorageService.saveImage(avatar, "pets/avatars");
         if (savedAvatar != null) {
             pet.setAvatar(savedAvatar);
-        }
-
-        if (photos != null) {
-            List<String> photoPaths = photos.stream()
-                    .filter(file -> file != null && !file.isEmpty())
-                    .map(file -> fileStorageService.saveImage(file, "pets/photos"))
-                    .toList();
-            pet.setPhotos(new ArrayList<>(photoPaths));
         }
 
         return mapToPetDtoResponse(petRepository.save(pet));

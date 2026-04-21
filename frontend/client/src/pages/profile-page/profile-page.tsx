@@ -1,13 +1,13 @@
-﻿import { useEffect } from 'react'
+﻿import { useEffect, useState } from 'react'
 import AppFooter from '../../components/app-footer/app-footer'
 import AppHeader from '../../components/app-header/app-header'
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { getUserData } from '../../store/selectors'
+import { getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
 import './profile-page.css'
-import { fetchClientInfoAction } from '../../store/api-action'
-import { useState } from 'react'
-import EditClientInfoModal from '../../components/edit-client-info-modal/edit-client-info-modal'
+import { fetchClientInfoAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-action'
+import EditProfileModal from '../../components/edit-profile-modal/edit-profile-modal'
+import { EditClientFormData } from '../../types/edit-info'
 
 const ROLE_LABELS: Record<string, string> = {
     Client: 'Клиент',
@@ -18,7 +18,6 @@ const ROLE_LABELS: Record<string, string> = {
 function formatRoles(roles: string[]): string {
     return roles.map((r) => ROLE_LABELS[r] ?? r).join(', ')
 }
-
 
 const DASH = '—'
 
@@ -33,10 +32,15 @@ function valueOrDash(value: string | null | undefined): string {
 
 function ProfilePage() {
     const dispatch = useAppDispatch()
+
     const user = useAppSelector(getUserData)
+    const pets = useAppSelector(getPetsInfo)
+    const isPetsLoading = useAppSelector(getPetsInfoLoading)
 
     const clientProfile = useAppSelector((state) => state.clientInfo)
     const isLoadingProfile = useAppSelector((state) => state.isClientInfoLoading)
+
+    const [isEditOpen, setIsEditOpen] = useState(false)
 
     useEffect(() => {
         const clientId = user?.client_id
@@ -48,22 +52,45 @@ function ProfilePage() {
         dispatch(fetchClientInfoAction(clientId))
     }, [dispatch, user?.client_id, clientProfile?.id, isLoadingProfile])
 
+    useEffect(() => {
+        const clientId = user?.client_id
+        if (!clientId) return
+
+        dispatch(fetchPetsInfoAction(clientId))
+    }, [dispatch, user?.client_id])
+
 
     if (!user || isLoadingProfile) {
         return <LoadingSpinner />
     }
 
-    const firstName = valueOrDash(clientProfile?.first_name)
-    const lastName = valueOrDash(clientProfile?.last_name)
+    const first_name = valueOrDash(clientProfile?.first_name)
+    const last_name = valueOrDash(clientProfile?.last_name)
     const email = valueOrDash(clientProfile?.email)
     const login = valueOrDash(clientProfile?.login)
     const phone = valueOrDash(clientProfile?.phone_number)
 
-    const fullNameParts = [lastName, firstName].filter((part) => part !== DASH)
+    const fullNameParts = [last_name, first_name].filter((part) => part !== DASH)
     const fullName = fullNameParts.length > 0 ? fullNameParts.join(' ') : DASH
 
     const rolesText = formatRoles(user.roles)
+    const petsCount = isPetsLoading ? DASH : String(pets.length)
 
+    const handleEditSubmit = async (formData: EditClientFormData) => {
+        const clientId = user?.client_id
+        if (!clientId) return
+
+        const resultAction = await dispatch(
+            updateClientAction({
+                clientId,
+                payload: formData,
+            })
+        )
+
+        if (updateClientAction.fulfilled.match(resultAction)) {
+            setIsEditOpen(false)
+        }
+    }
     return (
         <div className="page profile-page">
             <div className="page__container profile-page__container">
@@ -73,7 +100,11 @@ function ProfilePage() {
                     <div className="profile-page__toolbar">
                         <h1 className="profile-page__title">Мой профиль</h1>
 
-                        <button className="profile-page__edit-button" type="button">
+                        <button
+                            className="profile-page__edit-button"
+                            type="button"
+                            onClick={() => setIsEditOpen(true)}
+                        >
                             <svg
                                 className="profile-page__edit-icon"
                                 xmlns="http://www.w3.org/2000/svg"
@@ -83,13 +114,6 @@ function ProfilePage() {
                                 fill="none"
                                 aria-hidden="true"
                             >
-                                <path
-                                    d="M12 20h9"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
                                 <path
                                     d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
                                     stroke="currentColor"
@@ -113,8 +137,8 @@ function ProfilePage() {
                                             fill="none"
                                             xmlns="http://www.w3.org/2000/svg"
                                         >
-                                            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-                                            <path d="M5 20a7 7 0 0 1 14 0" />
+                                            <path d="M12 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+                                            <path d="M5 19a7 7 0 0 1 14 0" />
                                         </svg>
                                     </div>
                                 </div>
@@ -133,7 +157,7 @@ function ProfilePage() {
 
                                 <div className="account-info__row">
                                     <div className="account-info__label">Количество питомцев</div>
-                                    <div className="account-info__value">{DASH}</div>
+                                    <div className="account-info__value">{petsCount}</div>
                                 </div>
 
                                 <div className="account-info__row">
@@ -151,26 +175,26 @@ function ProfilePage() {
                                     <div className="info-field">
                                         <div className="info-field__icon" aria-hidden="true">
                                             <svg viewBox="0 0 24 24" fill="none">
-                                                <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-                                                <path d="M5 20a7 7 0 0 1 14 0" />
+                                                <path d="M12 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+                                                <path d="M5 19a7 7 0 0 1 14 0" />
                                             </svg>
                                         </div>
                                         <div className="info-field__meta">
                                             <div className="info-field__label">Имя</div>
-                                            <div className="info-field__value">{firstName}</div>
+                                            <div className="info-field__value">{first_name}</div>
                                         </div>
                                     </div>
 
                                     <div className="info-field">
                                         <div className="info-field__icon" aria-hidden="true">
                                             <svg viewBox="0 0 24 24" fill="none">
-                                                <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-                                                <path d="M5 20a7 7 0 0 1 14 0" />
+                                                <path d="M12 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+                                                <path d="M5 19a7 7 0 0 1 14 0" />
                                             </svg>
                                         </div>
                                         <div className="info-field__meta">
                                             <div className="info-field__label">Фамилия</div>
-                                            <div className="info-field__value">{lastName}</div>
+                                            <div className="info-field__value">{last_name}</div>
                                         </div>
                                     </div>
 
@@ -241,7 +265,15 @@ function ProfilePage() {
                         </div>
                     </div>
                 </main>
-
+                <EditProfileModal
+                    open={isEditOpen}
+                    onOpenChange={setIsEditOpen}
+                    first_name={clientProfile?.first_name ?? ''}
+                    last_name={clientProfile?.last_name ?? ''}
+                    email={clientProfile?.email ?? ''}
+                    phone={clientProfile?.phone_number ?? ''}
+                    onSubmit={handleEditSubmit}
+                />
                 <AppFooter />
             </div>
         </div>

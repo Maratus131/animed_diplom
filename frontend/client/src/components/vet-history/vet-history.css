@@ -1,0 +1,96 @@
+.vet-history {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.vet-history__add-button {
+	padding: 8px 16px;
+	border: none;
+	border-radius: 8px;
+	background-color: #f28e4b;
+	color: #fff;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.vet-history__add-button:hover {
+	background-color: #e87d3a;
+}
+
+.vet-history__empty {
+	text-align: center;
+	color: #999;
+	padding: 24px 0;
+}
+
+.vet-history__list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.vet-history__item {
+	padding: 12px 16px;
+	border-radius: 8px;
+	border-left: 4px solid #f28e4b;
+	background-color: #fafafa;
+}
+
+.vet-history__date {
+	font-weight: 600;
+	color: #314863;
+	margin: 0 0 4px 0;
+}
+
+.vet-history__type {
+	color: #666;
+	margin: 0 0 4px 0;
+	font-size: 14px;
+}
+
+.vet-history__vet {
+	color: #555;
+	margin: 0 0 4px 0;
+	font-size: 14px;
+}
+
+.vet-history__notes {
+	color: #777;
+	margin: 0;
+	font-size: 14px;
+}
+
+.vet-history__pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding-top: 12px;
+	border-top: 1px solid #eee;
+}
+
+.vet-history__pagination-button {
+	padding: 6px 12px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	background-color: #fff;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.vet-history__pagination-button:hover:not(:disabled) {
+	background-color: #f5f3f0;
+	border-color: #f28e4b;
+}
+
+.vet-history__pagination-button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.vet-history__pagination-info {
+	color: #666;
+	font-size: 14px;
+}

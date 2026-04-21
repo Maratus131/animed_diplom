@@ -1,0 +1,220 @@
+import { useEffect, useMemo, useState } from 'react'
+import AddDiaryNoteModal from '../../components/add-diary-note-modal/add-diary-note-modal'
+import AppFooter from '../../components/app-footer/app-footer'
+import AppHeader from '../../components/app-header/app-header'
+import AddPetModal from '../../components/add-pet-modal/add-pet-modal'
+import EditPetModal from '../../components/edit-pet-modal/edit-pet-modal'
+import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
+import PetDiary from '../../components/pet-diary/pet-diary'
+import PetGallery from '../../components/pet-gallery/pet-gallery'
+import PetOverview from '../../components/pet-overview/pet-overview'
+import PetsSidebar from '../../components/pets-sidebar/pets-sidebar'
+import { PetSectionTabs } from '../../components/pet-section-tabs/pet-section-tabs'
+import VetHistory from '../../components/vet-history/vet-history'
+import { useAppDispatch, useAppSelector } from '../../hooks'
+import { addDiaryNoteAction, addPetPhotosAction, createPetAction, deletePetPhotoAction, fetchDiaryNotesAction, fetchPetPhotosAction, fetchPetsInfoAction, updatePetAction } from '../../store/api-action'
+import { getPetGalleryLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
+import { AddDiaryNoteFormData, AddPetFormData, PetDtoResponse } from '../../types/pet-info'
+import './pets-page.css'
+import '../../components/pet-section-tabs/pet-section-tabs.css'
+
+function PetsPage() {
+	const dispatch = useAppDispatch()
+	const user = useAppSelector(getUserData)
+	const pets = useAppSelector(getPetsInfo)
+	const isPetsLoading = useAppSelector(getPetsInfoLoading)
+	const isPetGalleryLoading = useAppSelector(getPetGalleryLoading)
+	const [selectedPetId, setSelectedPetId] = useState<string | null>(null)
+	const [isAddPetOpen, setIsAddPetOpen] = useState(false)
+	const [isEditPetOpen, setIsEditPetOpen] = useState(false)
+	const [isAddDiaryNoteOpen, setIsAddDiaryNoteOpen] = useState(false)
+	const [sectionMode, setSectionMode] = useState<'diary' | 'history'>('diary')
+
+	const diaryNotes = useAppSelector((state) => state.diaryNotes)
+	const isDiaryLoading = useAppSelector((state) => state.isDiaryLoading)
+
+	useEffect(() => {
+		const clientId = user?.client_id
+		if (!clientId) {
+			return
+		}
+		dispatch(fetchPetsInfoAction(clientId))
+	}, [dispatch, user?.client_id])
+
+	useEffect(() => {
+		if (!pets.length) {
+			setSelectedPetId(null)
+			return
+		}
+
+		if (selectedPetId && pets.some((pet) => pet.id === selectedPetId)) {
+			return
+		}
+
+		setSelectedPetId(pets[0].id)
+	}, [pets, selectedPetId])
+
+	const activePet: PetDtoResponse | null = useMemo(() => {
+		if (!selectedPetId) {
+			return pets[0] ?? null
+		}
+
+		return pets.find((pet) => pet.id === selectedPetId) ?? pets[0] ?? null
+	}, [pets, selectedPetId])
+
+	useEffect(() => {
+		const petId = activePet?.id
+		if (!petId) {
+			return
+		}
+		void dispatch(fetchDiaryNotesAction(petId))
+	}, [dispatch, activePet?.id])
+
+	if (!user || isPetsLoading) {
+		return <LoadingSpinner />
+	}
+
+	const handleAddPetSubmit = async (payload: AddPetFormData) => {
+		const clientId = user?.client_id
+		if (!clientId) {
+			return
+		}
+
+		const resultAction = await dispatch(createPetAction({ clientId, payload }))
+		if (createPetAction.fulfilled.match(resultAction)) {
+			setIsAddPetOpen(false)
+		}
+	}
+
+	const handleEditPetSubmit = async (payload: AddPetFormData) => {
+		if (!activePet?.id) {
+			return
+		}
+
+		const resultAction = await dispatch(updatePetAction({
+			petId: activePet.id,
+			payload,
+		}))
+
+		if (updatePetAction.fulfilled.match(resultAction)) {
+			setIsEditPetOpen(false)
+		}
+	}
+
+	const handleAddDiaryNoteSubmit = async (payload: AddDiaryNoteFormData) => {
+		if (!activePet?.id) {
+			return
+		}
+
+		const resultAction = await dispatch(addDiaryNoteAction({
+			petId: activePet.id,
+			payload,
+		}))
+		if (addDiaryNoteAction.fulfilled.match(resultAction)) {
+			setIsAddDiaryNoteOpen(false)
+		}
+	}
+
+	const handleFetchPetPhotos = async () => {
+		if (!activePet?.id) {
+			return
+		}
+
+		await dispatch(fetchPetPhotosAction(activePet.id))
+	}
+
+	const handleAddPetPhotos = async (files: File[]) => {
+		if (!activePet?.id || files.length === 0) {
+			return false
+		}
+
+		const resultAction = await dispatch(addPetPhotosAction({
+			petId: activePet.id,
+			photos: files,
+		}))
+
+		return addPetPhotosAction.fulfilled.match(resultAction)
+	}
+
+	const handleDeletePetPhoto = async (photoUrl: string) => {
+		if (!activePet?.id) {
+			return false
+		}
+
+		const resultAction = await dispatch(deletePetPhotoAction({
+			petId: activePet.id,
+			photoUrl,
+		}))
+
+		return deletePetPhotoAction.fulfilled.match(resultAction)
+	}
+
+	return (
+		<div className="page pets-page">
+			<div className="page__container pets-page__container">
+				<AppHeader />
+				<main className="pets-page__main">
+					<div className="pets-page__layout">
+						<PetsSidebar
+							pets={pets}
+							selectedPetId={selectedPetId}
+							onSelectPet={setSelectedPetId}
+							onAddPet={() => setIsAddPetOpen(true)}
+						/>
+						{activePet ? (
+							<section className="pets-page__content">
+								<PetOverview pet={activePet} onEditPet={() => setIsEditPetOpen(true)} />
+								<PetSectionTabs mode={sectionMode} onModeChange={setSectionMode} />
+								{sectionMode === 'diary' ? (
+									<div className="pets-page__bottom">
+										<PetDiary
+											notes={diaryNotes}
+											isLoading={isDiaryLoading}
+											onAddDiaryNote={() => setIsAddDiaryNoteOpen(true)}
+										/>
+										<PetGallery
+											key={activePet.id}
+											petName={activePet.petName}
+											photos={activePet.photosUrl}
+											isLoading={isPetGalleryLoading}
+											onFetchPhotos={handleFetchPetPhotos}
+											onAddPhotos={handleAddPetPhotos}
+											onDeletePhoto={handleDeletePetPhoto}
+										/>
+									</div>
+								) : (
+									<VetHistory visits={[]} isLoading={false} />
+								)}
+							</section>
+						) : (
+							<section className="pets-page__empty">
+								<h1>Мои питомцы</h1>
+								<p>Добавьте питомца, чтобы начать вести его профиль.</p>
+							</section>
+						)}
+					</div>
+				</main>
+				<AddPetModal open={isAddPetOpen} onOpenChange={setIsAddPetOpen} onSubmit={handleAddPetSubmit} />
+				{activePet && (
+					<EditPetModal
+						key={`${activePet.id}-${isEditPetOpen ? 'open' : 'closed'}`}
+						open={isEditPetOpen}
+						pet={activePet}
+						onOpenChange={setIsEditPetOpen}
+						onSubmit={handleEditPetSubmit}
+					/>
+				)}
+				{activePet && (
+					<AddDiaryNoteModal
+						open={isAddDiaryNoteOpen}
+						onOpenChange={setIsAddDiaryNoteOpen}
+						onSubmit={handleAddDiaryNoteSubmit}
+					/>
+				)}
+				<AppFooter />
+			</div>
+		</div>
+	)
+}
+
+export default PetsPage

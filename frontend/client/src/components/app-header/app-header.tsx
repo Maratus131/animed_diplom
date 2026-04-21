@@ -51,13 +51,13 @@ function AuthorizedNavigation() {
 	return (
 		<>
 			<nav className="header__nav" aria-label="Основная навигация">
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to="/">
+				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to={AppRoute.Main}>
 					О клинике
 				</NavLink>
 				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to="/services">
 					Услуги
 				</NavLink>
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to="/pets">
+				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to={AppRoute.Pets}>
 					Питомцы
 				</NavLink>
 				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to={AppRoute.Profile}>

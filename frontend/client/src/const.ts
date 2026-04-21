@@ -9,6 +9,10 @@ const APIRoute = {
     Logout: '/logout',
     Clients: '/clients',
     Auth: '/auth',
+    Pets: '/pets',
+    Species: '/species',
+    Breeds: '/breeds',
+    Diary: '/diary',
 }
 
 const AppRoute = {
@@ -16,7 +20,7 @@ const AppRoute = {
     Login: '/login',
     Profile: '/profile',
     Register: '/register',
-
+    Pets: '/pets',
 }
 
 const TIMEOUT_SHOW_ERROR = 2000;

@@ -38,6 +38,7 @@
     line-height: 1.45;
     letter-spacing: -0.005em;
     cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .profile-page__edit-button:hover {

@@ -45,9 +45,8 @@ public class PetController {
     public ResponseEntity<PetDtoResponse> updatePet(
             @PathVariable UUID petId,
             @Valid @ModelAttribute UpdatePetDtoRequest request,
-            @RequestPart(required = false) MultipartFile avatar,
-            @RequestPart(required = false) List<MultipartFile> photos) throws IOException {
-        return ResponseEntity.ok(petService.updatePet(petId, request, avatar, photos));
+            @RequestPart(required = false) MultipartFile avatar) throws IOException {
+        return ResponseEntity.ok(petService.updatePet(petId, request, avatar));
     }
 
     @DeleteMapping("/{petId}")
