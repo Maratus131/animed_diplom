@@ -1,20 +1,53 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AppRoute, AuthorizationStatus } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { logoutAction } from '../../store/api-action'
+import { getAuthorizedHomeRoute, isAdminUser, isDoctorUser } from '../../utils/routing'
 import './app-header.css'
+
+type NavigationItem = {
+	label: string
+	to: string
+	end?: boolean
+}
+
+function HeaderNav({ items, ariaLabel = 'Основная навигация' }: { items: NavigationItem[]; ariaLabel?: string }) {
+	const location = useLocation()
+
+	return (
+		<nav className="header__nav" aria-label={ariaLabel}>
+			{items.map(({ label, to, end }) => {
+				const [pathname, hash = ''] = to.split('#')
+				const itemHash = hash ? `#${hash}` : ''
+				const isActive = itemHash
+					? location.pathname === pathname && location.hash === itemHash
+					: end
+						? location.pathname === pathname
+						: location.pathname === pathname || location.pathname.startsWith(`${pathname}/`)
+
+				return (
+					<Link
+						key={`${to}-${label}`}
+						className={`header__nav-link${isActive ? ' header__nav-link--active' : ''}`}
+						to={to}
+					>
+						{label}
+					</Link>
+				)
+			})}
+		</nav>
+	)
+}
 
 function GuestNavigation() {
 	return (
 		<>
-			<nav className="header__nav" aria-label="Основная навигация">
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to="/">
-					О клинике
-				</NavLink>
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to="/services">
-					Услуги
-				</NavLink>
-			</nav>
+			<HeaderNav
+				items={[
+					{ label: 'О клинике', to: AppRoute.Main, end: true },
+					{ label: 'Услуги', to: '/services' },
+				]}
+			/>
 
 			<div className="header__phone">
 				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -43,54 +76,43 @@ function GuestNavigation() {
 
 function AuthorizedNavigation() {
 	const dispatch = useAppDispatch()
+	const user = useAppSelector((state) => state.userData)
+	const isAdmin = isAdminUser(user)
+	const isDoctor = isDoctorUser(user)
 
 	const handleLogout = () => {
 		dispatch(logoutAction())
 	}
 
+	const navigationItems = isAdmin
+		? [
+			{ label: 'Услуги', to: AppRoute.AdminServices },
+			{ label: 'Врачи', to: AppRoute.AdminDoctors },
+			{ label: 'Клиенты', to: AppRoute.AdminClients },
+			{ label: 'Приемы', to: AppRoute.AdminAppointments },
+		]
+		: isDoctor
+			? [
+				{ label: 'Приемы', to: `${AppRoute.Profile}#appointments` },
+				{ label: 'Профиль', to: AppRoute.Profile, end: true },
+				{ label: 'Блог', to: `${AppRoute.Profile}#blog` },
+			]
+			: [
+				{ label: 'Услуги', to: '/services' },
+				{ label: 'Питомцы', to: AppRoute.Pets },
+				{ label: 'Профиль', to: AppRoute.Profile },
+			]
+
 	return (
 		<>
-			<nav className="header__nav" aria-label="Основная навигация">
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to={AppRoute.Main}>
-					О клинике
-				</NavLink>
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to="/services">
-					Услуги
-				</NavLink>
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to={AppRoute.Pets}>
-					Питомцы
-				</NavLink>
-				<NavLink className={({ isActive }) => `header__nav-link${isActive ? ' header__nav-link--active' : ''}`} to={AppRoute.Profile}>
-					Профиль
-				</NavLink>
-			</nav>
-
+			<HeaderNav items={navigationItems} />
 
 			<div className="header__actions">
-				<Link className="header__appointment-button" to="/appointments">
-					Записаться на прием
-				</Link>
-
-				{/* <NavLink className="header__profile-button" to={AppRoute.Profile} aria-label="Профиль пользователя">
-					<span className="header__profile-icon">
-						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-							<path
-								d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
-								stroke="currentColor"
-								strokeWidth="2"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-							<path
-								d="M5 20a7 7 0 0 1 14 0"
-								stroke="currentColor"
-								strokeWidth="2"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-						</svg>
-					</span>
-				</NavLink> */}
+				{!isAdmin && !isDoctor && (
+					<Link className="header__appointment-button" to={AppRoute.Appointments}>
+						Записаться на прием
+					</Link>
+				)}
 
 				<button className="header__logout-button" type="button" onClick={handleLogout}>
 					Выйти
@@ -102,12 +124,14 @@ function AuthorizedNavigation() {
 
 function AppHeader() {
 	const authorizationStatus = useAppSelector((state) => state.authorizationStatus)
+	const user = useAppSelector((state) => state.userData)
 	const isAuthorized = authorizationStatus === AuthorizationStatus.Auth
+	const brandLink = isAuthorized ? getAuthorizedHomeRoute(user) : AppRoute.Main
 
 	return (
 		<header className={`header ${isAuthorized ? 'header--authorized' : 'header--guest'}`}>
 			<div className="header__inner">
-				<Link className="header__brand" to={AppRoute.Main} aria-label="Animed">
+				<Link className="header__brand" to={brandLink} aria-label="Animed">
 					<img
 						className="header__brand-image"
 						src="/img/logo.svg"

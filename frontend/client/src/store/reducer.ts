@@ -1,10 +1,13 @@
 import { createReducer } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { AuthorizationStatus } from "../const";
-import { setAuthorizationStatus, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setUserData, updatePetInfo } from "./action";
+import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
+import { DoctorSlotDto } from "../types/appointment";
+import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { UserData } from "../types/user-data";
 import { ClientInfo } from "../types/client-info";
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
+import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 
 export type InitialState = {
   authorizationStatus: AuthorizationStatusType;
@@ -17,6 +20,18 @@ export type InitialState = {
   isPetGalleryLoading: boolean;
   diaryNotes: DiaryNoteDto[];
   isDiaryLoading: boolean;
+  doctors: DoctorDto[];
+  isDoctorsLoading: boolean;
+  doctorSlots: DoctorSlotDto[];
+  isDoctorSlotsLoading: boolean;
+  doctorSchedules: DoctorScheduleDto[];
+  isDoctorSchedulesLoading: boolean;
+  doctorScheduleOverrides: DoctorScheduleOverrideDto[];
+  isDoctorScheduleOverridesLoading: boolean;
+  adminUsers: AdminUserOption[];
+  isAdminUsersLoading: boolean;
+  specializations: SpecializationOption[];
+  isSpecializationsLoading: boolean;
 }
 
 const initialState: InitialState = {
@@ -30,10 +45,23 @@ const initialState: InitialState = {
   isPetGalleryLoading: false,
   diaryNotes: [],
   isDiaryLoading: false,
+  doctors: [],
+  isDoctorsLoading: false,
+  doctorSlots: [],
+  isDoctorSlotsLoading: false,
+  doctorSchedules: [],
+  isDoctorSchedulesLoading: false,
+  doctorScheduleOverrides: [],
+  isDoctorScheduleOverridesLoading: false,
+  adminUsers: [],
+  isAdminUsersLoading: false,
+  specializations: [],
+  isSpecializationsLoading: false,
 };
 
 const reducer = createReducer(initialState, (builder) => {
   builder
+    .addCase(resetAppState, () => initialState)
     .addCase(setError, (state, action) => {
       state.error = action.payload;
     })
@@ -73,6 +101,42 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setDiaryLoading, (state, action) => {
       state.isDiaryLoading = action.payload;
+    })
+    .addCase(setDoctors, (state, action) => {
+      state.doctors = action.payload;
+    })
+    .addCase(setDoctorsLoading, (state, action) => {
+      state.isDoctorsLoading = action.payload;
+    })
+    .addCase(setDoctorSlots, (state, action) => {
+      state.doctorSlots = action.payload;
+    })
+    .addCase(setDoctorSlotsLoading, (state, action) => {
+      state.isDoctorSlotsLoading = action.payload;
+    })
+    .addCase(setDoctorSchedules, (state, action) => {
+      state.doctorSchedules = action.payload;
+    })
+    .addCase(setDoctorSchedulesLoading, (state, action) => {
+      state.isDoctorSchedulesLoading = action.payload;
+    })
+    .addCase(setDoctorScheduleOverrides, (state, action) => {
+      state.doctorScheduleOverrides = action.payload;
+    })
+    .addCase(setDoctorScheduleOverridesLoading, (state, action) => {
+      state.isDoctorScheduleOverridesLoading = action.payload;
+    })
+    .addCase(setAdminUsers, (state, action) => {
+      state.adminUsers = action.payload;
+    })
+    .addCase(setAdminUsersLoading, (state, action) => {
+      state.isAdminUsersLoading = action.payload;
+    })
+    .addCase(setSpecializations, (state, action) => {
+      state.specializations = action.payload;
+    })
+    .addCase(setSpecializationsLoading, (state, action) => {
+      state.isSpecializationsLoading = action.payload;
     })
 });
 

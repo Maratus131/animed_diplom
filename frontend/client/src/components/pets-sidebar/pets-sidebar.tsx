@@ -1,4 +1,5 @@
 import { PetDtoResponse } from '../../types/pet-info'
+import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './pets-sidebar.css'
 
 type PetsSidebarProps = {
@@ -10,12 +11,17 @@ type PetsSidebarProps = {
 
 function PetsSidebar({ pets, selectedPetId, onSelectPet, onAddPet }: PetsSidebarProps) {
 	const selectedPet = pets.find((pet) => pet.id === selectedPetId)
-	const activeAvatarUrl = selectedPet?.avatarUrl || '/img/mock_pet.png'
+	const activeAvatarUrl = selectedPet?.avatarUrl || DEFAULT_PET_IMAGE
 
 	return (
 		<aside className="pets-sidebar">
 			<div className="pets-sidebar__avatar-wrap">
-				<img className="pets-sidebar__avatar" src={activeAvatarUrl} alt="Аватар питомца" />
+				<img
+					className="pets-sidebar__avatar"
+					src={activeAvatarUrl}
+					alt="Аватар питомца"
+					onError={applyPetImageFallback}
+				/>
 			</div>
 
 			{pets.length > 0 ? (
@@ -31,8 +37,9 @@ function PetsSidebar({ pets, selectedPetId, onSelectPet, onAddPet }: PetsSidebar
 								>
 									<img
 										className="pets-sidebar__item-image"
-										src={pet.avatarUrl || '/img/mock_pet.png'}
+										src={pet.avatarUrl || DEFAULT_PET_IMAGE}
 										alt={pet.petName}
+										onError={applyPetImageFallback}
 									/>
 									<span className="pets-sidebar__item-content">
 										<span className="pets-sidebar__item-name">{pet.petName}</span>

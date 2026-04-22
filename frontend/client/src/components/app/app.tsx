@@ -9,6 +9,12 @@ import { useAppSelector } from '../../hooks'
 import ProfilePage from '../../pages/profile-page/profile-page'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
 import PetsPage from '../../pages/pets-page/pets-page'
+import AppointmentsPage from '../../pages/appointments-page/appointments-page'
+import AdminPage from '../../pages/admin-page/admin-page'
+import AdminServicesPage from '../../pages/admin-services-page/admin-services-page'
+import AdminDoctorsPage from '../../pages/admin-doctors-page/admin-doctors-page'
+import AdminClientsPage from '../../pages/admin-clients-page/admin-clients-page'
+import AdminAppointmentsPage from '../../pages/admin-appointments-page/admin-appointments-page'
 
 function App(): JSX.Element {
 	const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
@@ -41,6 +47,58 @@ function App(): JSX.Element {
 							authorizationStatus={authorizationStatus}
 						>
 							<PetsPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.Appointments}
+					element={
+						<PrivateRoute
+							authorizationStatus={authorizationStatus}
+						>
+							<AppointmentsPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.Admin}
+					element={
+						<PrivateRoute
+							authorizationStatus={authorizationStatus}
+						>
+							<AdminPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.AdminServices}
+					element={
+						<PrivateRoute authorizationStatus={authorizationStatus}>
+							<AdminServicesPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.AdminDoctors}
+					element={
+						<PrivateRoute authorizationStatus={authorizationStatus}>
+							<AdminDoctorsPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.AdminClients}
+					element={
+						<PrivateRoute authorizationStatus={authorizationStatus}>
+							<AdminClientsPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.AdminAppointments}
+					element={
+						<PrivateRoute authorizationStatus={authorizationStatus}>
+							<AdminAppointmentsPage />
 						</PrivateRoute>
 					}
 				/>

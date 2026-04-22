@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PetGalleryModal from '../pet-gallery-modal/pet-gallery-modal'
+import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './pet-gallery.css'
 
 type PetGalleryProps = {
@@ -24,7 +25,7 @@ function PetGallery({
 	const galleryPhotos = [...safePhotos.slice(0, 4)]
 
 	while (galleryPhotos.length < 4) {
-		galleryPhotos.push('/img/mock_pet.png')
+		galleryPhotos.push(DEFAULT_PET_IMAGE)
 	}
 
 	const handleOpenChange = (nextOpen: boolean) => {
@@ -56,6 +57,7 @@ function PetGallery({
 								src={photo}
 								alt={`Фото питомца ${index + 1}`}
 								key={`${photo}-${index}`}
+								onError={applyPetImageFallback}
 							/>
 						))}
 					</div>

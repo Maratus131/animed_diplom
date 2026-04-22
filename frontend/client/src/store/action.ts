@@ -2,7 +2,10 @@ import { createAction } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { UserData } from "../types/user-data";
 import { ClientInfo } from "../types/client-info";
+import { DoctorSlotDto } from "../types/appointment";
+import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
+import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 
 const setError = createAction('setError', (error: string | null) => ({
     payload: error
@@ -27,6 +30,19 @@ const setDiaryNotes = createAction('diary/setDiaryNotes', (notes: DiaryNoteDto[]
     payload: notes,
 }));
 const setDiaryLoading = createAction<boolean>('diary/setDiaryLoading');
+const setDoctors = createAction<DoctorDto[]>('doctors/setDoctors');
+const setDoctorsLoading = createAction<boolean>('doctors/setDoctorsLoading');
+const setDoctorSlots = createAction<DoctorSlotDto[]>('slots/setDoctorSlots');
+const setDoctorSlotsLoading = createAction<boolean>('slots/setDoctorSlotsLoading');
+const setDoctorSchedules = createAction<DoctorScheduleDto[]>('doctors/setDoctorSchedules');
+const setDoctorSchedulesLoading = createAction<boolean>('doctors/setDoctorSchedulesLoading');
+const setDoctorScheduleOverrides = createAction<DoctorScheduleOverrideDto[]>('doctors/setDoctorScheduleOverrides');
+const setDoctorScheduleOverridesLoading = createAction<boolean>('doctors/setDoctorScheduleOverridesLoading');
+const setAdminUsers = createAction<AdminUserOption[]>('admin/setAdminUsers');
+const setAdminUsersLoading = createAction<boolean>('admin/setAdminUsersLoading');
+const setSpecializations = createAction<SpecializationOption[]>('admin/setSpecializations');
+const setSpecializationsLoading = createAction<boolean>('admin/setSpecializationsLoading');
+const resetAppState = createAction('app/resetAppState');
 
 export {
     setAuthorizationStatus,
@@ -40,4 +56,17 @@ export {
     setPetGalleryLoading,
     setDiaryNotes,
     setDiaryLoading,
+    setDoctors,
+    setDoctorsLoading,
+    setDoctorSlots,
+    setDoctorSlotsLoading,
+    setDoctorSchedules,
+    setDoctorSchedulesLoading,
+    setDoctorScheduleOverrides,
+    setDoctorScheduleOverridesLoading,
+    setAdminUsers,
+    setAdminUsersLoading,
+    setSpecializations,
+    setSpecializationsLoading,
+    resetAppState,
 };

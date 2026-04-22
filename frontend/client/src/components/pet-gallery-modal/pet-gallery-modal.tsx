@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ChangeEvent, useEffect, useState } from 'react'
+import { applyPetImageFallback } from '../../utils/images'
 import './pet-gallery-modal.css'
 
 type PetGalleryModalProps = {
@@ -93,7 +94,7 @@ function PetGalleryModal({
 										onClick={() => setSelectedPhotoUrl(photo)}
 										disabled={isLoading}
 									>
-										<img src={photo} alt={`Фото питомца ${index + 1}`} />
+										<img src={photo} alt={`Фото питомца ${index + 1}`} onError={applyPetImageFallback} />
 									</button>
 								))}
 							</div>
@@ -134,6 +135,7 @@ function PetGalleryModal({
 									className="pet-gallery-modal__preview-image"
 									src={selectedPhotoUrl}
 									alt={`Фото питомца ${petName}`}
+									onError={applyPetImageFallback}
 								/>
 
 								<div className="pet-gallery-modal__preview-actions">

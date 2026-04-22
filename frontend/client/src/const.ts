@@ -13,6 +13,12 @@ const APIRoute = {
     Species: '/species',
     Breeds: '/breeds',
     Diary: '/diary',
+    Doctors: '/doctors',
+    Slots: '/slots',
+    Appointments: '/appointments',
+    Users: '/users',
+    Specializations: '/specializations',
+    Admin: '/admin',
 }
 
 const AppRoute = {
@@ -21,6 +27,12 @@ const AppRoute = {
     Profile: '/profile',
     Register: '/register',
     Pets: '/pets',
+    Appointments: '/appointments',
+    Admin: '/admin',
+    AdminServices: '/admin/services',
+    AdminDoctors: '/admin/doctors',
+    AdminClients: '/admin/clients',
+    AdminAppointments: '/admin/appointments',
 }
 
 const TIMEOUT_SHOW_ERROR = 2000;

@@ -1,8 +1,10 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { store } from '../store';
-import { setAuthorizationStatus, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setUserData, updatePetInfo } from '../store/action';
+import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from '../store/action';
 import { APIRoute, TIMEOUT_SHOW_ERROR } from '../const';
+import { AppointmentDto, CreateAppointmentPayload, DoctorSlotDto } from "../types/appointment";
 import { LoginRequest, RegisterClientRequest, RegisterClientResponse } from "../types/auth";
+import { AdminUserOption, DoctorDto, DoctorFormData, SpecializationOption } from "../types/doctor";
 import { AxiosInstance } from "axios";
 import { AppDispatch, State } from "../types/state";
 import { dropAuthData } from "../services/token";
@@ -11,6 +13,7 @@ import { UserData } from "../types/user-data";
 import { ClientInfo } from "../types/client-info";
 import { EditClientFormData } from "../types/edit-info";
 import { AddDiaryNoteFormData, AddPetFormData, PetApiDtoResponse, PetDtoResponse } from "../types/pet-info";
+import { DoctorScheduleDto, DoctorScheduleFormData, DoctorScheduleOverrideDto, DoctorScheduleOverrideFormData, PublishDoctorSlotsPayload } from "../types/schedule";
 
 function adaptPetDto(pet: PetApiDtoResponse): PetDtoResponse {
     return {
@@ -144,6 +147,8 @@ const logoutAction = createAsyncThunk<
 
     } finally {
         dropAuthData()
+        dispatch(resetAppState())
+        dispatch(setUserData(null))
         dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth))
     }
 })
@@ -165,10 +170,18 @@ const checkAuthAction = createAsyncThunk<
 
             dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
             dispatch(setUserData(data));
+            dispatch(setError(null));
+
+            if (!data.client_id) {
+                dispatch(setClientInfo(null));
+                dispatch(setPetsInfo([]));
+                dispatch(setDiaryNotes([]));
+            }
 
             return data;
         } catch {
             dropAuthData();
+            dispatch(resetAppState());
             dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
             return rejectWithValue('Auth check failed');
         }
@@ -270,14 +283,15 @@ const createPetAction = createAsyncThunk<
     async ({ clientId, payload }, { dispatch, extra: api, rejectWithValue }) => {
         try {
             const formData = new FormData();
-            formData.append('petName', payload.petName);
+            formData.append('pet_name', payload.petName);
             formData.append('birthday', payload.birthday);
             formData.append('sterilized', String(payload.sterilized));
             formData.append('weight', String(payload.weight));
             formData.append('breed', payload.breed);
             formData.append('species', payload.species);
-            formData.append('ownerId', clientId);
+            formData.append('owner_id', clientId);
             formData.append('gender', payload.gender);
+            formData.append('chipped', String(payload.chipped));
 
             if (payload.avatar) {
                 formData.append('avatar', payload.avatar);
@@ -308,7 +322,7 @@ const updatePetAction = createAsyncThunk<
     async ({ petId, payload }, { dispatch, extra: api, rejectWithValue }) => {
         try {
             const formData = new FormData();
-            formData.append('petName', payload.petName);
+            formData.append('pet_name', payload.petName);
             formData.append('birthday', payload.birthday);
             formData.append('sterilized', String(payload.sterilized));
             formData.append('weight', String(payload.weight));
@@ -417,6 +431,289 @@ const deletePetPhotoAction = createAsyncThunk<
     }
 );
 
+const fetchDoctorsAction = createAsyncThunk<
+    void,
+    undefined,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/fetchDoctors',
+    async (_arg, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setDoctorsLoading(true));
+        try {
+            const { data } = await api.get<DoctorDto[]>(APIRoute.Doctors);
+            dispatch(setDoctors(data));
+        } catch (error) {
+            dispatch(setDoctors([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch doctors');
+        } finally {
+            dispatch(setDoctorsLoading(false));
+        }
+    }
+);
+
+const fetchDoctorSlotsAction = createAsyncThunk<
+    void,
+    { doctorId: string; date: string },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/fetchDoctorSlots',
+    async ({ doctorId, date }, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setDoctorSlotsLoading(true));
+        try {
+            const { data } = await api.get<DoctorSlotDto[]>(`${APIRoute.Slots}/doctor/${doctorId}`, {
+                params: { date },
+            });
+            dispatch(setDoctorSlots(data));
+        } catch (error) {
+            dispatch(setDoctorSlots([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch doctor slots');
+        } finally {
+            dispatch(setDoctorSlotsLoading(false));
+        }
+    }
+);
+
+const createAppointmentAction = createAsyncThunk<
+    AppointmentDto,
+    CreateAppointmentPayload,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'appointments/createAppointment',
+    async (payload, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.post<AppointmentDto>(APIRoute.Appointments, payload);
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to create appointment';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const fetchDoctorSchedulesAction = createAsyncThunk<
+    void,
+    string,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/fetchDoctorSchedules',
+    async (doctorId, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setDoctorSchedulesLoading(true));
+        try {
+            const { data } = await api.get<DoctorScheduleDto[]>(`${APIRoute.Doctors}/${doctorId}/schedule`);
+            dispatch(setDoctorSchedules(data));
+        } catch (error) {
+            dispatch(setDoctorSchedules([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch doctor schedules');
+        } finally {
+            dispatch(setDoctorSchedulesLoading(false));
+        }
+    }
+);
+
+const saveDoctorScheduleAction = createAsyncThunk<
+    DoctorScheduleDto,
+    { doctorId: string; payload: DoctorScheduleFormData },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/saveDoctorSchedule',
+    async ({ doctorId, payload }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.put<DoctorScheduleDto>(`${APIRoute.Doctors}/${doctorId}/schedule`, payload);
+            dispatch(fetchDoctorSchedulesAction(doctorId));
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to save doctor schedule';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const fetchDoctorScheduleOverridesAction = createAsyncThunk<
+    void,
+    string,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/fetchDoctorScheduleOverrides',
+    async (doctorId, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setDoctorScheduleOverridesLoading(true));
+        try {
+            const { data } = await api.get<DoctorScheduleOverrideDto[]>(`${APIRoute.Doctors}/${doctorId}/schedule/overrides`);
+            dispatch(setDoctorScheduleOverrides(data));
+        } catch (error) {
+            dispatch(setDoctorScheduleOverrides([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch schedule overrides');
+        } finally {
+            dispatch(setDoctorScheduleOverridesLoading(false));
+        }
+    }
+);
+
+const saveDoctorScheduleOverrideAction = createAsyncThunk<
+    DoctorScheduleOverrideDto,
+    { doctorId: string; payload: DoctorScheduleOverrideFormData },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/saveDoctorScheduleOverride',
+    async ({ doctorId, payload }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.put<DoctorScheduleOverrideDto>(`${APIRoute.Doctors}/${doctorId}/schedule/overrides`, payload);
+            dispatch(fetchDoctorScheduleOverridesAction(doctorId));
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to save schedule override';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const deleteDoctorScheduleOverrideAction = createAsyncThunk<
+    void,
+    { doctorId: string; overrideId: string },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/deleteDoctorScheduleOverride',
+    async ({ doctorId, overrideId }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            await api.delete(`${APIRoute.Doctors}/${doctorId}/schedule/overrides/${overrideId}`);
+            dispatch(fetchDoctorScheduleOverridesAction(doctorId));
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to delete schedule override';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const publishDoctorSlotsAction = createAsyncThunk<
+    DoctorSlotDto[],
+    { doctorId: string; payload: PublishDoctorSlotsPayload },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'doctors/publishDoctorSlots',
+    async ({ doctorId, payload }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.post<DoctorSlotDto[]>(`${APIRoute.Admin}/doctors/${doctorId}/generate-slots`, payload);
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to publish doctor slots';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const fetchUsersAction = createAsyncThunk<
+    void,
+    undefined,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'admin/fetchUsers',
+    async (_arg, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setAdminUsersLoading(true));
+        try {
+            const { data } = await api.get<AdminUserOption[]>(APIRoute.Users);
+            dispatch(setAdminUsers(data));
+        } catch (error) {
+            dispatch(setAdminUsers([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch users');
+        } finally {
+            dispatch(setAdminUsersLoading(false));
+        }
+    }
+);
+
+const fetchSpecializationsAction = createAsyncThunk<
+    void,
+    undefined,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'admin/fetchSpecializations',
+    async (_arg, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setSpecializationsLoading(true));
+        try {
+            const { data } = await api.get<SpecializationOption[]>(APIRoute.Specializations);
+            dispatch(setSpecializations(data));
+        } catch (error) {
+            dispatch(setSpecializations([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch specializations');
+        } finally {
+            dispatch(setSpecializationsLoading(false));
+        }
+    }
+);
+
+const createDoctorAction = createAsyncThunk<
+    DoctorDto,
+    DoctorFormData,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'admin/createDoctor',
+    async (payload, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const formData = new FormData();
+            formData.append('first_name', payload.first_name);
+            formData.append('last_name', payload.last_name);
+            formData.append('specialization_id', String(payload.specialization_id));
+            if (payload.user_id) {
+                formData.append('user_id', payload.user_id);
+            }
+            if (payload.avatar) {
+                formData.append('avatar', payload.avatar);
+            }
+            const { data } = await api.post<DoctorDto>(APIRoute.Doctors, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            dispatch(fetchDoctorsAction());
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to create doctor';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const updateDoctorDataAction = createAsyncThunk<
+    DoctorDto,
+    { doctorId: string; payload: DoctorFormData },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'admin/updateDoctor',
+    async ({ doctorId, payload }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const formData = new FormData();
+            formData.append('first_name', payload.first_name);
+            formData.append('last_name', payload.last_name);
+            formData.append('specialization_id', String(payload.specialization_id));
+            if (payload.user_id) {
+                formData.append('user_id', payload.user_id);
+            }
+            if (payload.avatar) {
+                formData.append('avatar', payload.avatar);
+            }
+            const { data } = await api.put<DoctorDto>(`${APIRoute.Doctors}/${doctorId}`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            dispatch(fetchDoctorsAction());
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to update doctor';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
 export {
     checkAuthAction,
     clearErrorAction,
@@ -433,4 +730,17 @@ export {
     updateClientAction,
     fetchDiaryNotesAction,
     addDiaryNoteAction,
+    fetchDoctorsAction,
+    fetchDoctorSlotsAction,
+    createAppointmentAction,
+    fetchDoctorSchedulesAction,
+    saveDoctorScheduleAction,
+    fetchDoctorScheduleOverridesAction,
+    saveDoctorScheduleOverrideAction,
+    deleteDoctorScheduleOverrideAction,
+    publishDoctorSlotsAction,
+    fetchUsersAction,
+    fetchSpecializationsAction,
+    createDoctorAction,
+    updateDoctorDataAction,
 }

@@ -189,6 +189,10 @@
     padding: 18px 22px 18px;
 }
 
+.profile-page__anchor-section {
+    scroll-margin-top: 28px;
+}
+
 .base-info__title,
 .address-info__title {
     margin: 0 0 18px;
@@ -256,6 +260,13 @@
     line-height: 19px;
     font-weight: 500;
     color: #314863;
+}
+
+.profile-page__section-text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(49, 72, 99, 0.8);
 }
 
 @media (max-width: 1100px) {

@@ -32,17 +32,17 @@ function AppFooter() {
 				<ul className="footer__socials" aria-label="Социальные сети">
 					<li>
 						<a href="#" className="footer__social-link" aria-label="Telegram">
-							<img src="./public/img/tg.png" alt="Telegram" />
+							<img src="../public/img/tg.png" alt="Telegram" />
 						</a>
 					</li>
 					<li>
 						<a href="#" className="footer__social-link" aria-label="VK">
-							<img src="./public/img/vk.png" alt="VK" />
+							<img src="../public/img/vk.png" alt="VK" />
 						</a>
 					</li>
 					<li>
 						<a href="#" className="footer__social-link" aria-label="YouTube">
-							<img src="./public/img/yt.png" alt="YouTube" />
+							<img src="../public/img/yt.png" alt="YouTube" />
 						</a>
 					</li>
 				</ul>

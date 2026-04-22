@@ -7,6 +7,7 @@ import { StatusCodes } from 'http-status-codes'
 import {
   dropAuthData,
 } from './token'
+import { toSnakeCaseDeep, toSnakeCaseParams } from '../utils/case'
 
 type RetryConfig = InternalAxiosRequestConfig & {
   _retry?: boolean
@@ -27,7 +28,17 @@ export const createAPI = (): AxiosInstance => {
     withCredentials: true,
   })
 
-  api.interceptors.request.use((config) => config)
+  api.interceptors.request.use((config) => {
+    if (config.params) {
+      config.params = toSnakeCaseParams(config.params) as InternalAxiosRequestConfig['params']
+    }
+
+    if (config.data && typeof config.data === 'object' && !(config.data instanceof FormData)) {
+      config.data = toSnakeCaseDeep(config.data)
+    }
+
+    return config
+  })
 
   api.interceptors.response.use(
     (response) => response,

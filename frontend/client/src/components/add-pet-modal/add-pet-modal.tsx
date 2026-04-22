@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { APIRoute } from '../../const'
 import { api } from '../../services/api'
 import { AddPetFormData, BreedOption, SpeciesOption } from '../../types/pet-info'
+import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './add-pet-modal.css'
 
 type AddPetModalProps = {
@@ -23,7 +24,7 @@ function AddPetModal({ open, onOpenChange, onSubmit }: AddPetModalProps) {
 	const [isLoadingSpecies, setIsLoadingSpecies] = useState(false)
 	const [isLoadingBreeds, setIsLoadingBreeds] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
-	const previewImage = useMemo(() => previewUrl || '/img/mock_pet.png', [previewUrl])
+	const previewImage = useMemo(() => previewUrl || DEFAULT_PET_IMAGE, [previewUrl])
 	const isCustomBreedSelected =
 		selectedBreedName === CUSTOM_BREED_VALUE ||
 		(Boolean(selectedSpeciesId) && !isLoadingBreeds && breeds.length === 0)
@@ -155,7 +156,12 @@ function AddPetModal({ open, onOpenChange, onSubmit }: AddPetModalProps) {
 									setPreviewUrl(file ? URL.createObjectURL(file) : null)
 								}}
 							/>
-							<img className="add-pet-modal__photo-preview" src={previewImage} alt="Фото питомца" />
+							<img
+								className="add-pet-modal__photo-preview"
+								src={previewImage}
+								alt="Фото питомца"
+								onError={applyPetImageFallback}
+							/>
 							<span>
 								<b>Фото питомца</b>
 								<small>(нажмите или перетащите)</small>

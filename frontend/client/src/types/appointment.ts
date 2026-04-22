@@ -1,0 +1,32 @@
+export type DoctorSlotDto = {
+    id: string;
+    doctor_id: string;
+    doctor_first_name: string;
+    doctor_last_name: string;
+    date: string;
+    start_time: string;
+    end_time: string;
+    status: string;
+}
+
+export type AppointmentDto = {
+    id: string;
+    doctor_id: string;
+    doctor_first_name: string;
+    doctor_last_name: string;
+    client_id: string;
+    pet_id: string;
+    pet_name: string;
+    datetime: string;
+    visit_reason: string;
+    status: string;
+    createdAt: string;
+}
+
+export type CreateAppointmentPayload = {
+    client_id: string;
+    pet_id: string;
+    slot_id: string;
+    visit_reason: string;
+    bot_summary?: string;
+}

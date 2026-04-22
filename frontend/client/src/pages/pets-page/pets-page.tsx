@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import AddDiaryNoteModal from '../../components/add-diary-note-modal/add-diary-note-modal'
 import AppFooter from '../../components/app-footer/app-footer'
@@ -15,6 +16,8 @@ import { useAppDispatch, useAppSelector } from '../../hooks'
 import { addDiaryNoteAction, addPetPhotosAction, createPetAction, deletePetPhotoAction, fetchDiaryNotesAction, fetchPetPhotosAction, fetchPetsInfoAction, updatePetAction } from '../../store/api-action'
 import { getPetGalleryLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
 import { AddDiaryNoteFormData, AddPetFormData, PetDtoResponse } from '../../types/pet-info'
+import { AppRoute } from '../../const'
+import { isAdminUser, isDoctorUser } from '../../utils/routing'
 import './pets-page.css'
 import '../../components/pet-section-tabs/pet-section-tabs.css'
 
@@ -72,6 +75,14 @@ function PetsPage() {
 
 	if (!user || isPetsLoading) {
 		return <LoadingSpinner />
+	}
+
+	if (isAdminUser(user)) {
+		return <Navigate to={AppRoute.AdminAppointments} />
+	}
+
+	if (isDoctorUser(user) && !user.client_id) {
+		return <Navigate to={AppRoute.Profile} />
 	}
 
 	const handleAddPetSubmit = async (payload: AddPetFormData) => {
