@@ -18,5 +18,4 @@ public class DoctorUpdateRequest {
     private Integer specializationId;
 
     private UUID userId;
-    private String avatar;
 }

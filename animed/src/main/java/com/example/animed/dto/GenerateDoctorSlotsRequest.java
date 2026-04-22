@@ -1,7 +1,6 @@
 package com.example.animed.dto;
 
 import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -11,8 +10,9 @@ import java.time.LocalDate;
 public class GenerateDoctorSlotsRequest {
     @NotNull
     @FutureOrPresent
-    private LocalDate date;
+    private LocalDate dateFrom;
 
-    @Min(5)
-    private int slotDuration;
+    @NotNull
+    @FutureOrPresent
+    private LocalDate dateTo;
 }

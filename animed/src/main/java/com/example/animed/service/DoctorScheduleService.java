@@ -10,6 +10,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,7 +30,9 @@ public class DoctorScheduleService {
 
     @Transactional
     public DoctorScheduleDtoResponse upsertDoctorSchedule(UUID doctorId, DoctorScheduleRequest request) {
-        validateSchedule(request);
+        if (request.isActive()) {
+            validateSchedule(request);
+        }
 
         Doctor doctor = doctorService.getDoctorEntityById(doctorId);
         DoctorSchedule schedule = doctorScheduleRepository.findByDoctorDoctorIdAndDayOfWeek(doctorId, request.getDayOfWeek())
@@ -36,8 +40,19 @@ public class DoctorScheduleService {
 
         schedule.setDoctor(doctor);
         schedule.setDayOfWeek(request.getDayOfWeek());
-        schedule.setStartTime(request.getStartTime());
-        schedule.setEndTime(request.getEndTime());
+        if (request.isActive()) {
+            schedule.setStartTime(request.getStartTime());
+            schedule.setEndTime(request.getEndTime());
+            schedule.setBreakStartTime(request.getBreakStartTime());
+            schedule.setBreakEndTime(request.getBreakEndTime());
+            schedule.setSlotDurationMinutes(request.getSlotDurationMinutes());
+        } else {
+            schedule.setStartTime(null);
+            schedule.setEndTime(null);
+            schedule.setBreakStartTime(null);
+            schedule.setBreakEndTime(null);
+            schedule.setSlotDurationMinutes(null);
+        }
         schedule.setActive(request.isActive());
 
         return mapToDto(doctorScheduleRepository.save(schedule));
@@ -54,9 +69,53 @@ public class DoctorScheduleService {
         return schedule;
     }
 
+    public DoctorSchedule findScheduleByDoctorAndDayOfWeek(UUID doctorId, DayOfWeek dayOfWeek) {
+        return doctorScheduleRepository.findByDoctorDoctorIdAndDayOfWeek(doctorId, dayOfWeek).orElse(null);
+    }
+
     private void validateSchedule(DoctorScheduleRequest request) {
-        if (!request.getStartTime().isBefore(request.getEndTime())) {
+        if (request.getSlotDurationMinutes() == null || request.getSlotDurationMinutes() < 5) {
+            throw new DoctorScheduleValidationException("Slot duration must be at least 5 minutes");
+        }
+
+        validateTimeRange(request.getStartTime(), request.getEndTime());
+        validateBreakTimeRange(
+                request.getStartTime(),
+                request.getEndTime(),
+                request.getBreakStartTime(),
+                request.getBreakEndTime()
+        );
+    }
+
+    private void validateTimeRange(LocalTime startTime, LocalTime endTime) {
+        if (!startTime.isBefore(endTime)) {
             throw new DoctorScheduleValidationException("Schedule start time must be before end time");
+        }
+    }
+
+    private void validateBreakTimeRange(
+            LocalTime startTime,
+            LocalTime endTime,
+            LocalTime breakStartTime,
+            LocalTime breakEndTime
+    ) {
+        boolean hasBreakStart = breakStartTime != null;
+        boolean hasBreakEnd = breakEndTime != null;
+
+        if (hasBreakStart != hasBreakEnd) {
+            throw new DoctorScheduleValidationException("Break start and end time must be provided together");
+        }
+
+        if (!hasBreakStart) {
+            return;
+        }
+
+        if (!breakStartTime.isBefore(breakEndTime)) {
+            throw new DoctorScheduleValidationException("Break start time must be before break end time");
+        }
+
+        if (breakStartTime.isBefore(startTime) || breakEndTime.isAfter(endTime)) {
+            throw new DoctorScheduleValidationException("Break must stay within doctor working hours");
         }
     }
 
@@ -67,6 +126,9 @@ public class DoctorScheduleService {
         response.setDayOfWeek(schedule.getDayOfWeek());
         response.setStartTime(schedule.getStartTime());
         response.setEndTime(schedule.getEndTime());
+        response.setBreakStartTime(schedule.getBreakStartTime());
+        response.setBreakEndTime(schedule.getBreakEndTime());
+        response.setSlotDurationMinutes(schedule.getSlotDurationMinutes());
         response.setActive(schedule.isActive());
         return response;
     }

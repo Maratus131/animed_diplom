@@ -1,4 +1,3 @@
-import { Button } from 'antd'
 import { DoctorSlotDto } from '../../types/appointment'
 import { DoctorDto } from '../../types/doctor'
 import { PetDtoResponse } from '../../types/pet-info'
@@ -64,16 +63,14 @@ function AppointmentSummary({
 				<p>{visitReason.trim() || 'Не заполнена'}</p>
 			</div>
 
-			<Button
-				type="primary"
-				size="large"
-				className="appointments-page__submit-button"
+			<button
+				type="button"
+				className={`appointments-page__submit-button ${isSubmitDisabled ? 'appointments-page__submit-button--disabled' : ''}`}
 				onClick={onSubmit}
-				loading={isSubmitting}
 				disabled={isSubmitDisabled}
 			>
-				Записаться на прием
-			</Button>
+				{isSubmitting ? 'Загрузка...' : 'Записаться на прием'}
+			</button>
 		</section>
 	)
 }

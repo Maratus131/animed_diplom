@@ -13,5 +13,8 @@ public class DoctorScheduleDtoResponse {
     private DayOfWeek dayOfWeek;
     private LocalTime startTime;
     private LocalTime endTime;
+    private LocalTime breakStartTime;
+    private LocalTime breakEndTime;
+    private Integer slotDurationMinutes;
     private boolean active;
 }

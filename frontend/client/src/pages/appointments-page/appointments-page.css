@@ -164,19 +164,28 @@
 	color: #314863;
 }
 
-.appointments-page__submit-button.ant-btn {
+.appointments-page__submit-button {
 	margin-top: 18px;
 	height: 50px;
 	border-radius: 999px;
 	background: #ee7d3c;
-	border-color: #ee7d3c;
+	border: 1px solid #ee7d3c;
 	font-weight: 600;
+	color: #fff;
+	font-size: 16px;
+	cursor: pointer;
+	width: 250px;
+	transition: background-color 0.2s ease;
 }
 
-.appointments-page__submit-button.ant-btn:hover,
-.appointments-page__submit-button.ant-btn:focus {
+.appointments-page__submit-button:hover:not(:disabled) {
 	background: #df6f2f;
 	border-color: #df6f2f;
+}
+
+.appointments-page__submit-button--disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
 }
 
 @media (max-width: 1080px) {

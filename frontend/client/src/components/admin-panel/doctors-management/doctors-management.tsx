@@ -29,7 +29,7 @@ function DoctorsManagement({
   const [isCreateMode, setIsCreateMode] = useState(doctors.length === 0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null)
-  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string>("../../../public/img/Vector.svg")
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string>("/img/Vector.svg")
   const [formValues, setFormValues] = useState({
     first_name: '',
     last_name: '',
@@ -54,8 +54,13 @@ function DoctorsManagement({
       }
     }
 
-    setAvatarPreviewUrl("../../../public/img/Vector.svg")
-  }, [selectedAvatarFile])
+    if (selectedDoctor && !isCreateMode && selectedDoctor.avatar) {
+      setAvatarPreviewUrl(selectedDoctor.avatar)
+      return
+    }
+
+    setAvatarPreviewUrl("/img/Vector.svg")
+  }, [isCreateMode, selectedAvatarFile, selectedDoctor])
 
   useEffect(() => {
     if (isCreateMode) {
@@ -215,7 +220,7 @@ function DoctorsManagement({
             />
 
             <img
-              className={`admin-page__doctor-photo-preview${avatarPreviewUrl === "../../../public/img/Vector.svg" ? ' admin-page__doctor-photo-preview--small' : ''}`}
+              className="admin-page__doctor-photo-preview"
               src={avatarPreviewUrl}
               alt="Фото врача"
             />

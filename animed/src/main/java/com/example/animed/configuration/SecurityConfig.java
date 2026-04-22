@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/clients/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/specializations/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/doctors").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/doctors/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/doctors/**").hasRole("ADMIN")

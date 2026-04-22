@@ -167,28 +167,17 @@
 .admin-page__doctor-photo-preview {
 	width: 70px;
 	height: 70px;
+	object-fit: contain;
+	padding: 12px;
+	background: transparent;
+	border: none;
+}
+
+.admin-page__doctor-photo-preview:not([src*="Vector.svg"]) {
 	object-fit: cover;
 	border-radius: 10px;
 	border: 1px dashed rgba(0, 0, 0, 0.35);
-}
-
-.admin-page__doctor-photo-preview--small {
-	width: 30px;
-	height: 30px;
-}
-
-.admin-page__doctor-photo-input {
-	display: none;
-}
-
-.admin-page__doctor-photo-preview {
-	width: 70px;
-	height: 70px;
-	object-fit: cover;
-}
-
-.admin-page__doctor-photo-placeholder {
-	padding: 12px;
+	padding: 0;
 }
 
 .admin-page__doctor-photo-text {

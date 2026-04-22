@@ -76,13 +76,13 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.NEW);
         appointment.setSlot(slot);
 
-        appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.saveAndFlush(appointment);
         if (slot != null) {
             doctorSlotService.markAsBooked(slot);
         }
-        appointmentCardService.createCardForAppointment(appointment, request.getBotSummary());
+        appointmentCardService.createCardForAppointment(saved, request.getBotSummary());
 
-        return mapToAppointmentDtoResponse(appointment);
+        return mapToAppointmentDtoResponse(saved);
     }
 
     public AppointmentDtoResponse getAppointmentById(UUID appointmentId) {

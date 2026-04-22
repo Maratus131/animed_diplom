@@ -3,15 +3,20 @@ package com.example.animed.controller;
 import com.example.animed.dto.DoctorCreateRequest;
 import com.example.animed.dto.DoctorDtoResponse;
 import com.example.animed.dto.DoctorScheduleDtoResponse;
+import com.example.animed.dto.DoctorScheduleOverrideDtoResponse;
+import com.example.animed.dto.DoctorScheduleOverrideRequest;
 import com.example.animed.dto.DoctorScheduleRequest;
 import com.example.animed.dto.DoctorUpdateRequest;
+import com.example.animed.service.DoctorScheduleOverrideService;
 import com.example.animed.service.DoctorScheduleService;
 import com.example.animed.service.DoctorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -23,10 +28,13 @@ public class DoctorController {
 
     private final DoctorService doctorService;
     private final DoctorScheduleService doctorScheduleService;
+    private final DoctorScheduleOverrideService doctorScheduleOverrideService;
 
-    @PostMapping
-    public ResponseEntity<DoctorDtoResponse> createDoctor(@Valid @RequestBody DoctorCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(doctorService.createDoctor(request));
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<DoctorDtoResponse> createDoctor(
+            @Valid @ModelAttribute DoctorCreateRequest request,
+            @RequestPart(required = false) MultipartFile avatar) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(doctorService.createDoctor(request, avatar));
     }
 
     @GetMapping
@@ -39,11 +47,12 @@ public class DoctorController {
         return ResponseEntity.ok(doctorService.getDoctorById(doctorId));
     }
 
-    @PutMapping("/{doctorId}")
+    @PutMapping(value = "/{doctorId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DoctorDtoResponse> updateDoctor(
-            @PathVariable UUID doctorId,
-            @Valid @RequestBody DoctorUpdateRequest request) {
-        return ResponseEntity.ok(doctorService.updateDoctor(doctorId, request));
+             @PathVariable UUID doctorId,
+            @Valid @ModelAttribute DoctorUpdateRequest request,
+            @RequestPart(required = false) MultipartFile avatar) {
+        return ResponseEntity.ok(doctorService.updateDoctor(doctorId, request, avatar));
     }
 
     @DeleteMapping("/{doctorId}")
@@ -62,5 +71,25 @@ public class DoctorController {
             @PathVariable UUID doctorId,
             @Valid @RequestBody DoctorScheduleRequest request) {
         return ResponseEntity.ok(doctorScheduleService.upsertDoctorSchedule(doctorId, request));
+    }
+
+    @GetMapping("/{doctorId}/schedule/overrides")
+    public ResponseEntity<List<DoctorScheduleOverrideDtoResponse>> getDoctorScheduleOverrides(@PathVariable UUID doctorId) {
+        return ResponseEntity.ok(doctorScheduleOverrideService.getDoctorScheduleOverrides(doctorId));
+    }
+
+    @PutMapping("/{doctorId}/schedule/overrides")
+    public ResponseEntity<DoctorScheduleOverrideDtoResponse> upsertDoctorScheduleOverride(
+            @PathVariable UUID doctorId,
+            @Valid @RequestBody DoctorScheduleOverrideRequest request) {
+        return ResponseEntity.ok(doctorScheduleOverrideService.upsertDoctorScheduleOverride(doctorId, request));
+    }
+
+    @DeleteMapping("/{doctorId}/schedule/overrides/{overrideId}")
+    public ResponseEntity<Void> deleteDoctorScheduleOverride(
+            @PathVariable UUID doctorId,
+            @PathVariable UUID overrideId) {
+        doctorScheduleOverrideService.deleteDoctorScheduleOverride(doctorId, overrideId);
+        return ResponseEntity.noContent().build();
     }
 }
