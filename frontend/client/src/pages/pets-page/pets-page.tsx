@@ -13,8 +13,8 @@ import PetsSidebar from '../../components/pets-sidebar/pets-sidebar'
 import { PetSectionTabs } from '../../components/pet-section-tabs/pet-section-tabs'
 import VetHistory from '../../components/vet-history/vet-history'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { addDiaryNoteAction, addPetPhotosAction, createPetAction, deletePetPhotoAction, fetchDiaryNotesAction, fetchPetPhotosAction, fetchPetsInfoAction, updatePetAction } from '../../store/api-action'
-import { getPetGalleryLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
+import { addDiaryNoteAction, addPetPhotosAction, cancelAppointmentAction, createPetAction, deletePetPhotoAction, fetchClientAppointmentsAction, fetchDiaryNotesAction, fetchPetPhotosAction, fetchPetsInfoAction, updatePetAction } from '../../store/api-action'
+import { getClientAppointments, getClientAppointmentsLoading, getPetGalleryLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
 import { AddDiaryNoteFormData, AddPetFormData, PetDtoResponse } from '../../types/pet-info'
 import { AppRoute } from '../../const'
 import { isAdminUser, isDoctorUser } from '../../utils/routing'
@@ -27,6 +27,8 @@ function PetsPage() {
 	const pets = useAppSelector(getPetsInfo)
 	const isPetsLoading = useAppSelector(getPetsInfoLoading)
 	const isPetGalleryLoading = useAppSelector(getPetGalleryLoading)
+	const clientAppointments = useAppSelector(getClientAppointments)
+	const isClientAppointmentsLoading = useAppSelector(getClientAppointmentsLoading)
 	const [selectedPetId, setSelectedPetId] = useState<string | null>(null)
 	const [isAddPetOpen, setIsAddPetOpen] = useState(false)
 	const [isEditPetOpen, setIsEditPetOpen] = useState(false)
@@ -42,6 +44,15 @@ function PetsPage() {
 			return
 		}
 		dispatch(fetchPetsInfoAction(clientId))
+	}, [dispatch, user?.client_id])
+
+	useEffect(() => {
+		const clientId = user?.client_id
+		if (!clientId) {
+			return
+		}
+
+		dispatch(fetchClientAppointmentsAction(clientId))
 	}, [dispatch, user?.client_id])
 
 	useEffect(() => {
@@ -72,6 +83,68 @@ function PetsPage() {
 		}
 		void dispatch(fetchDiaryNotesAction(petId))
 	}, [dispatch, activePet?.id])
+
+	const appointmentVisits = useMemo(() => {
+		const petId = activePet?.id
+		if (!petId) {
+			return []
+		}
+
+		const statusToMeta = (statusRaw: string) => {
+			const normalized = statusRaw?.toUpperCase?.() ?? String(statusRaw).toUpperCase()
+			if (normalized === 'NEW' || normalized === 'CONFIRMED') {
+				return { tone: 'planned' as const, label: 'Запланирован' }
+			}
+			if (normalized === 'COMPLETED') {
+				return { tone: 'completed' as const, label: 'Завершен' }
+			}
+			if (normalized === 'CANCELLED') {
+				return { tone: 'cancelled' as const, label: 'Отменен' }
+			}
+			return { tone: 'unknown' as const, label: normalized || 'Неизвестно' }
+		}
+
+		return clientAppointments
+			.filter((appointment) => appointment.pet_id === petId)
+			.map((appointment) => {
+				const meta = statusToMeta(appointment.status)
+				const datetime = new Date(appointment.datetime)
+				const datetimeMs = Number.isNaN(datetime.getTime()) ? 0 : datetime.getTime()
+				return {
+					id: appointment.id,
+					datetimeMs,
+					date: datetime.toLocaleString('ru-RU', {
+						day: '2-digit',
+						month: '2-digit',
+						year: 'numeric',
+						hour: '2-digit',
+						minute: '2-digit',
+					}),
+					vetName: `${appointment.doctor_last_name} ${appointment.doctor_first_name}`.trim(),
+					notes: appointment.visit_reason ?? '',
+					statusLabel: meta.label,
+					statusTone: meta.tone,
+				}
+			})
+			.sort((a, b) => b.datetimeMs - a.datetimeMs)
+	}, [activePet?.id, clientAppointments])
+
+	const handleCancelAppointment = async (appointmentId: string) => {
+		const clientId = user?.client_id
+		if (!clientId) {
+			return
+		}
+
+		const confirmed = window.confirm('Отменить прием?')
+		if (!confirmed) {
+			return
+		}
+
+		const resultAction = await dispatch(cancelAppointmentAction({ appointmentId }))
+		if (cancelAppointmentAction.fulfilled.match(resultAction)) {
+			dispatch(fetchClientAppointmentsAction(clientId))
+		}
+	}
 
 	if (!user || isPetsLoading) {
 		return <LoadingSpinner />
@@ -194,7 +267,11 @@ function PetsPage() {
 										/>
 									</div>
 								) : (
-									<VetHistory visits={[]} isLoading={false} />
+									<VetHistory
+										visits={appointmentVisits}
+										isLoading={isClientAppointmentsLoading}
+										onCancelVisit={handleCancelAppointment}
+									/>
 								)}
 							</section>
 						) : (

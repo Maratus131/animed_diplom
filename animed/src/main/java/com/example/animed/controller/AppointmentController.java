@@ -6,6 +6,7 @@ import com.example.animed.service.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,5 +38,15 @@ public class AppointmentController {
     @GetMapping("/doctor/{doctorId}")
     public ResponseEntity<List<AppointmentDtoResponse>> getAppointmentsByDoctorId(@PathVariable UUID doctorId) {
         return ResponseEntity.ok(appointmentService.getAppointmentsByDoctorId(doctorId));
+    }
+
+    @PutMapping("/{appointmentId}/cancel")
+    public ResponseEntity<AppointmentDtoResponse> cancelAppointment(
+            @PathVariable UUID appointmentId,
+            Authentication authentication
+    ) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        return ResponseEntity.ok(appointmentService.cancelAppointment(appointmentId, authentication.getName(), isAdmin));
     }
 }

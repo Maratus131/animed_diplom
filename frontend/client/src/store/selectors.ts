@@ -1,6 +1,6 @@
 import { State } from "../types/state.ts";
 import { AuthorizationStatusType } from "../types/authorization-status";
-import { DoctorSlotDto } from "../types/appointment.ts";
+import { AppointmentDto, DoctorSlotDto } from "../types/appointment.ts";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor.ts";
 import { UserData } from "../types/user-data";
 import { PetDtoResponse } from "../types/pet-info";
@@ -16,6 +16,10 @@ export const getDoctors = (state: State): DoctorDto[] => state.doctors;
 export const getDoctorsLoading = (state: State): boolean => state.isDoctorsLoading;
 export const getDoctorSlots = (state: State): DoctorSlotDto[] => state.doctorSlots;
 export const getDoctorSlotsLoading = (state: State): boolean => state.isDoctorSlotsLoading;
+export const getDoctorAppointments = (state: State): AppointmentDto[] => state.doctorAppointments;
+export const getDoctorAppointmentsLoading = (state: State): boolean => state.isDoctorAppointmentsLoading;
+export const getClientAppointments = (state: State): AppointmentDto[] => state.clientAppointments;
+export const getClientAppointmentsLoading = (state: State): boolean => state.isClientAppointmentsLoading;
 export const getDoctorSchedules = (state: State): DoctorScheduleDto[] => state.doctorSchedules;
 export const getDoctorSchedulesLoading = (state: State): boolean => state.isDoctorSchedulesLoading;
 export const getDoctorScheduleOverrides = (state: State): DoctorScheduleOverrideDto[] => state.doctorScheduleOverrides;

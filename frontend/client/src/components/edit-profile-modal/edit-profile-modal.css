@@ -14,7 +14,7 @@
     max-height: calc(100vh - 32px);
     overflow-y: auto;
     transform: translate(-50%, -50%);
-    background: #ffffff;
+    background: #fdf9f3;
     border-radius: 16px;
     box-shadow: 0 20px 60px rgba(2, 6, 23, 0.28);
     padding: 24px;

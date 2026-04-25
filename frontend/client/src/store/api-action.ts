@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { store } from '../store';
-import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from '../store/action';
+import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from '../store/action';
 import { APIRoute, TIMEOUT_SHOW_ERROR } from '../const';
 import { AppointmentDto, CreateAppointmentPayload, DoctorSlotDto } from "../types/appointment";
 import { LoginRequest, RegisterClientRequest, RegisterClientResponse } from "../types/auth";
@@ -473,6 +473,46 @@ const fetchDoctorSlotsAction = createAsyncThunk<
     }
 );
 
+const fetchDoctorAppointmentsAction = createAsyncThunk<
+    void,
+    string,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'appointments/fetchDoctorAppointments',
+    async (doctorId, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setDoctorAppointmentsLoading(true));
+        try {
+            const { data } = await api.get<AppointmentDto[]>(`${APIRoute.Appointments}/doctor/${doctorId}`);
+            dispatch(setDoctorAppointments(data));
+        } catch (error) {
+            dispatch(setDoctorAppointments([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch doctor appointments');
+        } finally {
+            dispatch(setDoctorAppointmentsLoading(false));
+        }
+    }
+);
+
+const fetchClientAppointmentsAction = createAsyncThunk<
+    void,
+    string,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'appointments/fetchClientAppointments',
+    async (clientId, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setClientAppointmentsLoading(true));
+        try {
+            const { data } = await api.get<AppointmentDto[]>(`${APIRoute.Appointments}/client/${clientId}`);
+            dispatch(setClientAppointments(data));
+        } catch (error) {
+            dispatch(setClientAppointments([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch client appointments');
+        } finally {
+            dispatch(setClientAppointmentsLoading(false));
+        }
+    }
+);
+
 const createAppointmentAction = createAsyncThunk<
     AppointmentDto,
     CreateAppointmentPayload,
@@ -485,6 +525,25 @@ const createAppointmentAction = createAsyncThunk<
             return data;
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Failed to create appointment';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const cancelAppointmentAction = createAsyncThunk<
+    AppointmentDto,
+    { appointmentId: string },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'appointments/cancelAppointment',
+    async ({ appointmentId }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.put<AppointmentDto>(`${APIRoute.Appointments}/${appointmentId}/cancel`);
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to cancel appointment';
             dispatch(setError(message));
             dispatch(clearErrorAction());
             return rejectWithValue(message);
@@ -665,6 +724,12 @@ const createDoctorAction = createAsyncThunk<
             if (payload.user_id) {
                 formData.append('user_id', payload.user_id);
             }
+            if (payload.login) {
+                formData.append('login', payload.login);
+            }
+            if (payload.password) {
+                formData.append('password', payload.password);
+            }
             if (payload.avatar) {
                 formData.append('avatar', payload.avatar);
             }
@@ -732,7 +797,10 @@ export {
     addDiaryNoteAction,
     fetchDoctorsAction,
     fetchDoctorSlotsAction,
+    fetchDoctorAppointmentsAction,
+    fetchClientAppointmentsAction,
     createAppointmentAction,
+    cancelAppointmentAction,
     fetchDoctorSchedulesAction,
     saveDoctorScheduleAction,
     fetchDoctorScheduleOverridesAction,

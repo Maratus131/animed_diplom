@@ -1,12 +1,12 @@
 import { Navigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AppFooter from '../../components/app-footer/app-footer'
 import AppHeader from '../../components/app-header/app-header'
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchClientInfoAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-action'
-import { getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
+import { fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-action'
+import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
 import EditProfileModal from '../../components/edit-profile-modal/edit-profile-modal'
 import { EditClientFormData } from '../../types/edit-info'
 import { isAdminUser } from '../../utils/routing'
@@ -15,7 +15,6 @@ import './profile-page.css'
 const ROLE_LABELS: Record<string, string> = {
 	Client: 'Клиент',
 	Doctor: 'Врач',
-	Admin: 'Администратор',
 }
 
 function formatRoles(roles: string[]): string {
@@ -38,12 +37,83 @@ function ProfilePage() {
 	const user = useAppSelector(getUserData)
 	const pets = useAppSelector(getPetsInfo)
 	const isPetsLoading = useAppSelector(getPetsInfoLoading)
+	const doctorAppointments = useAppSelector(getDoctorAppointments)
+	const isDoctorAppointmentsLoading = useAppSelector(getDoctorAppointmentsLoading)
+	const clientAppointments = useAppSelector(getClientAppointments)
+	const isClientAppointmentsLoading = useAppSelector(getClientAppointmentsLoading)
 	const clientProfile = useAppSelector((state) => state.clientInfo)
 	const isLoadingProfile = useAppSelector((state) => state.isClientInfoLoading)
 
 	const [isEditOpen, setIsEditOpen] = useState(false)
 	const isDoctor = user?.roles.includes('Doctor') ?? false
 	const canEditClientProfile = Boolean(user?.client_id)
+	const doctorId = user?.doctor_id ?? null
+
+	const upcomingDoctorAppointments = useMemo(() => {
+		if (!isDoctor) {
+			return []
+		}
+
+		const now = Date.now()
+		return doctorAppointments
+			.filter((appointment) => {
+				if (appointment.status !== 'NEW' && appointment.status !== 'CONFIRMED') {
+					return false
+				}
+
+				const date = new Date(appointment.datetime)
+				return !Number.isNaN(date.getTime()) && date.getTime() >= now
+			})
+			.sort((a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime())
+	}, [doctorAppointments, isDoctor])
+
+	const doctorPetsCount = useMemo(() => {
+		const unique = new Set<string>()
+		upcomingDoctorAppointments.forEach((appointment) => unique.add(appointment.pet_id))
+		return unique.size
+	}, [upcomingDoctorAppointments])
+
+	const doctorAppointmentsCount = isDoctorAppointmentsLoading ? DASH : String(upcomingDoctorAppointments.length)
+
+	const upcomingClientAppointments = useMemo(() => {
+		if (isDoctor) {
+			return []
+		}
+
+		const now = Date.now()
+		return clientAppointments
+			.filter((appointment) => {
+				if (appointment.status !== 'NEW' && appointment.status !== 'CONFIRMED') {
+					return false
+				}
+
+				const date = new Date(appointment.datetime)
+				return !Number.isNaN(date.getTime()) && date.getTime() >= now
+			})
+			.sort((a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime())
+	}, [clientAppointments, isDoctor])
+
+	const upcomingClientAppointmentsByPet = useMemo(() => {
+		const grouped = new Map<string, { pet_id: string; pet_name: string; items: typeof upcomingClientAppointments }>()
+
+		upcomingClientAppointments.forEach((appointment) => {
+			const existing = grouped.get(appointment.pet_id)
+			if (existing) {
+				existing.items.push(appointment)
+				return
+			}
+
+			grouped.set(appointment.pet_id, {
+				pet_id: appointment.pet_id,
+				pet_name: appointment.pet_name,
+				items: [appointment],
+			})
+		})
+
+		return Array.from(grouped.values())
+	}, [upcomingClientAppointments])
+
+	const clientAppointmentsCount = isClientAppointmentsLoading ? DASH : String(upcomingClientAppointments.length)
 
 	useEffect(() => {
 		const clientId = user?.client_id
@@ -62,6 +132,23 @@ function ProfilePage() {
 
 		dispatch(fetchPetsInfoAction(clientId))
 	}, [dispatch, user?.client_id])
+
+	useEffect(() => {
+		const clientId = user?.client_id
+		if (!clientId || isDoctor) {
+			return
+		}
+
+		dispatch(fetchClientAppointmentsAction(clientId))
+	}, [dispatch, isDoctor, user?.client_id])
+
+	useEffect(() => {
+		if (!isDoctor || !doctorId) {
+			return
+		}
+
+		dispatch(fetchDoctorAppointmentsAction(doctorId))
+	}, [dispatch, doctorId, isDoctor])
 
 	if (!user || (canEditClientProfile && isLoadingProfile)) {
 		return <LoadingSpinner />
@@ -168,14 +255,14 @@ function ProfilePage() {
 									<div className="account-info__label">
 										{isDoctor ? 'Количество питомцев клиентов' : 'Количество питомцев'}
 									</div>
-									<div className="account-info__value">{isDoctor ? DASH : petsCount}</div>
+									<div className="account-info__value">{isDoctor ? String(doctorPetsCount) : petsCount}</div>
 								</div>
 
 								<div className="account-info__row">
 									<div className="account-info__label">
 										{isDoctor ? 'Количество приемов врача' : 'Количество приемов'}
 									</div>
-									<div className="account-info__value">{DASH}</div>
+									<div className="account-info__value">{isDoctor ? doctorAppointmentsCount : clientAppointmentsCount}</div>
 								</div>
 							</section>
 						</div>
@@ -246,51 +333,95 @@ function ProfilePage() {
 								</div>
 							</section>
 
-							<section
-								className="address-info profile-page__anchor-section"
-								id={isDoctor ? 'appointments' : undefined}
-								aria-label={isDoctor ? 'Приемы' : 'Адрес'}
-							>
-								<h2 className="address-info__title">{isDoctor ? 'Приемы' : 'Адрес'}</h2>
+							{!isDoctor && (
+								<section
+									className="base-info profile-page__anchor-section"
+									id="appointments"
+									aria-label="Запланированные приемы"
+								>
+									<h2 className="base-info__title">Запланированные приемы питомцев</h2>
 
-								<div className="address-info__fields">
-									{isDoctor ? (
-										<p className="profile-page__section-text">
-											Здесь можно разместить список приемов врача, статусы визитов и
-											быструю навигацию по текущему расписанию. Ссылка в шапке уже
-											ведет прямо к этой секции.
-										</p>
+									{!user?.client_id ? (
+										<p className="profile-page__section-text">Нет привязки к аккаунту клиента.</p>
+									) : isClientAppointmentsLoading ? (
+										<p className="profile-page__section-text">Загрузка...</p>
+									) : upcomingClientAppointmentsByPet.length === 0 ? (
+										<p className="profile-page__section-text">Нет запланированных приемов.</p>
 									) : (
-										<>
-											<div className="info-field">
-												<div className="info-field__icon" aria-hidden="true">
-													<svg viewBox="0 0 24 24" fill="none">
-														<path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z" />
-														<path d="M12 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-													</svg>
-												</div>
-												<div className="info-field__meta">
-													<div className="info-field__label">Улица</div>
-													<div className="info-field__value">{DASH}</div>
-												</div>
-											</div>
+										<div className="profile-page__appointments-groups">
+											{upcomingClientAppointmentsByPet.map((group) => (
+												<div key={group.pet_id} className="profile-page__appointments-group">
+													<h3 className="profile-page__appointments-pet-title">{group.pet_name}</h3>
 
-											<div className="info-field">
-												<div className="info-field__icon" aria-hidden="true">
-													<svg viewBox="0 0 24 24" fill="none">
-														<path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z" />
-														<path d="M12 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-													</svg>
+													<ul className="profile-page__appointments">
+														{group.items.map((appointment) => (
+															<li key={appointment.id} className="profile-page__appointment">
+																<div className="profile-page__appointment-main">
+																	<span className="profile-page__appointment-datetime">
+																		{new Date(appointment.datetime).toLocaleString('ru-RU', {
+																			day: '2-digit',
+																			month: '2-digit',
+																			year: 'numeric',
+																			hour: '2-digit',
+																			minute: '2-digit',
+																		})}
+																	</span>
+																	<span className="profile-page__appointment-doctor">
+																		Врач: {appointment.doctor_last_name} {appointment.doctor_first_name}
+																	</span>
+																</div>
+																{appointment.visit_reason ? (
+																	<div className="profile-page__appointment-reason">{appointment.visit_reason}</div>
+																) : null}
+															</li>
+														))}
+													</ul>
 												</div>
-												<div className="info-field__meta">
-													<div className="info-field__label">Город</div>
-													<div className="info-field__value">{DASH}</div>
-												</div>
-											</div>
-										</>
+											))}
+										</div>
 									)}
-								</div>
-							</section>
+								</section>
+							)}
+
+							{isDoctor && (
+								<section
+									className="base-info profile-page__anchor-section"
+									id="appointments"
+									aria-label="Запланированные приемы"
+								>
+									<h2 className="base-info__title">Запланированные приемы</h2>
+
+									{!doctorId ? (
+										<p className="profile-page__section-text">Нет привязки к аккаунту врача.</p>
+									) : isDoctorAppointmentsLoading ? (
+										<p className="profile-page__section-text">Загрузка...</p>
+									) : upcomingDoctorAppointments.length === 0 ? (
+										<p className="profile-page__section-text">Нет запланированных приемов.</p>
+									) : (
+										<ul className="profile-page__appointments">
+											{upcomingDoctorAppointments.map((appointment) => (
+												<li key={appointment.id} className="profile-page__appointment">
+													<div className="profile-page__appointment-main">
+														<strong className="profile-page__appointment-pet">{appointment.pet_name}</strong>
+														<span className="profile-page__appointment-datetime">
+															{new Date(appointment.datetime).toLocaleString('ru-RU', {
+																day: '2-digit',
+																month: '2-digit',
+																year: 'numeric',
+																hour: '2-digit',
+																minute: '2-digit',
+															})}
+														</span>
+													</div>
+													{appointment.visit_reason ? (
+														<div className="profile-page__appointment-reason">{appointment.visit_reason}</div>
+													) : null}
+												</li>
+											))}
+										</ul>
+									)}
+								</section>
+							)}
 
 							{isDoctor && (
 								<section

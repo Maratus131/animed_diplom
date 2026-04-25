@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Pagination } from 'antd'
+import { Pagination, Select } from 'antd'
 import { DiaryNoteDto } from '../../types/pet-info'
 import { formatDateLong } from '../../utils/date'
 import './pet-diary.css'
@@ -45,15 +45,16 @@ function PetDiary({ notes, isLoading, onAddDiaryNote }: PetDiaryProps) {
 			<div className="pet-diary__header">
 				<h2 className="pet-diary__title">Личный дневник</h2>
 				<div className="pet-diary__sort-wrap">
-					<select
-						className="pet-diary__sort"
+					<Select
+						className="app-field-select pet-diary__sort"
 						value={sortOrder}
-						onChange={(evt) => setSortOrder(evt.target.value as SortOrder)}
+						onChange={(value) => setSortOrder(value as SortOrder)}
 						aria-label="Сортировка записей"
-					>
-						<option value="desc">По дате (новые)</option>
-						<option value="asc">По дате (старые)</option>
-					</select>
+						options={[
+							{ value: 'desc', label: 'По дате (новые)' },
+							{ value: 'asc', label: 'По дате (старые)' },
+						]}
+					/>
 				</div>
 			</div>
 

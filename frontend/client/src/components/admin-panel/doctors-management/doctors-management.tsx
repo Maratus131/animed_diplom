@@ -1,4 +1,4 @@
-import { Empty } from 'antd'
+import { Empty, Select } from 'antd'
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useState } from 'react'
 import type {
   AdminUserOption,
@@ -122,7 +122,7 @@ function DoctorsManagement({
       return
     }
 
-    if (isCreateMode && (!formValues.login.trim() || !formValues.password.trim())) {
+    if (isCreateMode && !formValues.user_id && (!formValues.login.trim() || !formValues.password.trim())) {
       alert('При создании врача необходимо указать login и password')
       return
     }
@@ -136,14 +136,14 @@ function DoctorsManagement({
     }
 
     // Если это создание, добавим login и password
-    const createPayload = isCreateMode
+    const createPayload: DoctorFormData = isCreateMode && !formValues.user_id
       ? { ...payload, login: formValues.login.trim(), password: formValues.password.trim() }
       : payload
 
     setIsSubmitting(true)
     try {
       if (isCreateMode) {
-        const newDoctorId = await onCreateDoctor(createPayload as any)
+        const newDoctorId = await onCreateDoctor(createPayload)
 
         if (newDoctorId) {
           setIsCreateMode(false)
@@ -235,6 +235,7 @@ function DoctorsManagement({
             <label className="admin-page__form-field">
               <span>Имя</span>
               <input
+                className="app-field-input"
                 type="text"
                 placeholder="Имя врача"
                 value={formValues.first_name}
@@ -246,6 +247,7 @@ function DoctorsManagement({
             <label className="admin-page__form-field">
               <span>Фамилия</span>
               <input
+                className="app-field-input"
                 type="text"
                 placeholder="Фамилия врача"
                 value={formValues.last_name}
@@ -256,32 +258,31 @@ function DoctorsManagement({
 
             <label className="admin-page__form-field">
               <span>Специализация</span>
-              <select
+              <Select
+                className="app-field-select"
                 value={formValues.specialization_id}
-                onChange={(evt) => handleInputChange('specialization_id', evt.target.value)}
-                required
-              >
-                {specializations.map((spec) => (
-                  <option key={spec.id} value={spec.id}>
-                    {spec.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) => handleInputChange('specialization_id', value)}
+                options={specializations.map((spec) => ({
+                  value: String(spec.id),
+                  label: spec.name,
+                }))}
+              />
             </label>
 
             <label className="admin-page__form-field">
               <span>Аккаунт пользователя</span>
-              <select
+              <Select
+                className="app-field-select"
                 value={formValues.user_id}
-                onChange={(evt) => handleInputChange('user_id', evt.target.value)}
-              >
-                <option value="">Не привязывать аккаунт</option>
-                {users.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.login} · {user.roles.join(', ')}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) => handleInputChange('user_id', value)}
+                options={[
+                  { value: '', label: 'Не привязывать аккаунт' },
+                  ...users.map((user) => ({
+                    value: user.id,
+                    label: `${user.login} · ${user.roles.join(', ')}`,
+                  })),
+                ]}
+              />
             </label>
 
             {isCreateMode && (
@@ -289,22 +290,26 @@ function DoctorsManagement({
                 <label className="admin-page__form-field">
                   <span>Login</span>
                   <input
+                    className="app-field-input"
                     type="text"
                     placeholder="Login"
                     value={formValues.login}
                     onChange={(evt) => handleInputChange('login', evt.target.value)}
-                    required
+                    required={!formValues.user_id}
+                    disabled={Boolean(formValues.user_id)}
                   />
                 </label>
 
                 <label className="admin-page__form-field">
                   <span>Пароль</span>
                   <input
+                    className="app-field-input"
                     type="password"
                     placeholder="Пароль"
                     value={formValues.password}
                     onChange={(evt) => handleInputChange('password', evt.target.value)}
-                    required
+                    required={!formValues.user_id}
+                    disabled={Boolean(formValues.user_id)}
                   />
                 </label>
               </>

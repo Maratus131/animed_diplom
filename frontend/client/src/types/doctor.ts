@@ -14,6 +14,8 @@ export type DoctorFormData = {
     specialization_id: number;
     user_id?: string | null;
     avatar?: File | null;
+    login?: string;
+    password?: string;
 }
 
 export type AdminUserOption = {

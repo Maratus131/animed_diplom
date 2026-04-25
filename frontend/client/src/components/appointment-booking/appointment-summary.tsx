@@ -59,8 +59,8 @@ function AppointmentSummary({
 			</div>
 
 			<div className="appointments-page__summary-reason">
-				<span>Причина визита</span>
-				<p>{visitReason.trim() || 'Не заполнена'}</p>
+				<span>Комментарий к визиту</span>
+				<p>{visitReason.trim() || 'Не заполнен'}</p>
 			</div>
 
 			<button

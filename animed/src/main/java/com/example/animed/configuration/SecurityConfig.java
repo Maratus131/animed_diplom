@@ -57,6 +57,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/clients/**").hasAnyRole("ADMIN", "DOCTOR", "CLIENT")
                         .requestMatchers(HttpMethod.GET, "/slots/**").hasAnyRole("ADMIN", "DOCTOR", "CLIENT")
                         .requestMatchers(HttpMethod.POST, "/appointments").hasAnyRole("CLIENT", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/appointments/*/cancel").hasAnyRole("CLIENT", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/appointments/*/card").hasAnyRole("DOCTOR", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/appointments/*/card").hasAnyRole("DOCTOR", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/appointments/*/card").hasAnyRole("DOCTOR", "ADMIN")

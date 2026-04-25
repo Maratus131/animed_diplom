@@ -101,6 +101,22 @@ public class DoctorSlotService {
                 .toList();
     }
 
+    public List<LocalDate> getAvailableSlotDatesByDoctorAndRange(UUID doctorId, LocalDate dateFrom, LocalDate dateTo) {
+        if (dateFrom.isAfter(dateTo)) {
+            throw new IllegalArgumentException("Date from must be before or equal to date to");
+        }
+
+        return doctorSlotRepository.findAllByDoctorDoctorIdAndDateBetweenAndStatusOrderByDateAscStartTimeAsc(
+                        doctorId,
+                        dateFrom,
+                        dateTo,
+                        DoctorSlotStatus.AVAILABLE
+                ).stream()
+                .map(DoctorSlot::getDate)
+                .distinct()
+                .toList();
+    }
+
     public DoctorSlot getAvailableSlot(UUID slotId) {
         DoctorSlot slot = doctorSlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Doctor slot not found"));
@@ -112,6 +128,11 @@ public class DoctorSlotService {
 
     public void markAsBooked(DoctorSlot slot) {
         slot.setStatus(DoctorSlotStatus.BOOKED);
+        doctorSlotRepository.save(slot);
+    }
+
+    public void markAsAvailable(DoctorSlot slot) {
+        slot.setStatus(DoctorSlotStatus.AVAILABLE);
         doctorSlotRepository.save(slot);
     }
 

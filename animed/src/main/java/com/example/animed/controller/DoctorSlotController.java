@@ -24,4 +24,12 @@ public class DoctorSlotController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return ResponseEntity.ok(doctorSlotService.getSlotsByDoctorAndDate(doctorId, date));
     }
+
+    @GetMapping("/doctor/{doctorId}/available-dates")
+    public ResponseEntity<List<LocalDate>> getAvailableSlotDatesByDoctorAndRange(
+            @PathVariable UUID doctorId,
+            @RequestParam("date_from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+            @RequestParam("date_to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
+        return ResponseEntity.ok(doctorSlotService.getAvailableSlotDatesByDoctorAndRange(doctorId, dateFrom, dateTo));
+    }
 }

@@ -1,12 +1,10 @@
 package com.example.animed.controller;
 
-import com.example.animed.dto.DoctorCreateRequest;
 import com.example.animed.dto.DoctorDtoResponse;
 import com.example.animed.dto.DoctorScheduleDtoResponse;
 import com.example.animed.dto.DoctorScheduleOverrideDtoResponse;
 import com.example.animed.dto.DoctorScheduleOverrideRequest;
 import com.example.animed.dto.DoctorScheduleRequest;
-import com.example.animed.dto.DoctorUpdateRequest;
 import com.example.animed.service.DoctorScheduleOverrideService;
 import com.example.animed.service.DoctorScheduleService;
 import com.example.animed.service.DoctorService;
@@ -32,9 +30,16 @@ public class DoctorController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DoctorDtoResponse> createDoctor(
-            @Valid @ModelAttribute DoctorCreateRequest request,
+            @RequestParam("first_name") String firstName,
+            @RequestParam("last_name") String lastName,
+            @RequestParam("specialization_id") Integer specializationId,
+            @RequestParam(value = "user_id", required = false) UUID userId,
+            @RequestParam(value = "login", required = false) String login,
+            @RequestParam(value = "password", required = false) String password,
             @RequestPart(required = false) MultipartFile avatar) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(doctorService.createDoctor(request, avatar));
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                doctorService.createDoctor(firstName, lastName, specializationId, userId, login, password, avatar)
+        );
     }
 
     @GetMapping
@@ -50,9 +55,12 @@ public class DoctorController {
     @PutMapping(value = "/{doctorId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DoctorDtoResponse> updateDoctor(
              @PathVariable UUID doctorId,
-            @Valid @ModelAttribute DoctorUpdateRequest request,
+            @RequestParam("first_name") String firstName,
+            @RequestParam("last_name") String lastName,
+            @RequestParam("specialization_id") Integer specializationId,
+            @RequestParam(value = "user_id", required = false) UUID userId,
             @RequestPart(required = false) MultipartFile avatar) {
-        return ResponseEntity.ok(doctorService.updateDoctor(doctorId, request, avatar));
+        return ResponseEntity.ok(doctorService.updateDoctor(doctorId, firstName, lastName, specializationId, userId, avatar));
     }
 
     @DeleteMapping("/{doctorId}")

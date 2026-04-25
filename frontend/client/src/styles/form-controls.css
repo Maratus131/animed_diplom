@@ -1,0 +1,88 @@
+.app-field-input,
+.app-field-textarea {
+	width: 100%;
+	border: 1px solid rgba(49, 72, 99, 0.18);
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.68);
+	padding: 0 14px;
+	font-size: 14px;
+	line-height: 1.45;
+	color: #314863;
+	font-family: inherit;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.app-field-input {
+	height: 42px;
+}
+
+.app-field-textarea {
+	min-height: 110px;
+	padding: 12px 14px;
+	resize: vertical;
+}
+
+.app-field-input::placeholder,
+.app-field-textarea::placeholder {
+	color: rgba(49, 72, 99, 0.52);
+}
+
+.app-field-input:focus,
+.app-field-textarea:focus {
+	outline: none;
+	border-color: rgba(49, 72, 99, 0.42);
+	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.14);
+	background: rgba(255, 255, 255, 0.9);
+}
+
+.app-field-select.ant-select {
+	width: 100%;
+}
+
+.app-field-select .ant-select-selector,
+.app-field-date.ant-picker {
+	min-height: 42px !important;
+	border: 1px solid rgba(49, 72, 99, 0.18) !important;
+	border-radius: 14px !important;
+	background: rgba(255, 255, 255, 0.68) !important;
+	box-shadow: none !important;
+	padding-inline: 14px !important;
+}
+
+.app-field-select.ant-select-single {
+	height: 42px;
+}
+
+.app-field-select.ant-select-single .ant-select-selector {
+	height: 42px !important;
+	display: flex;
+	align-items: center;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+}
+
+.app-field-select.ant-select-single .ant-select-selection-item,
+.app-field-select.ant-select-single .ant-select-selection-placeholder {
+	line-height: 40px !important;
+}
+
+.app-field-select.ant-select-single .ant-select-selection-search,
+.app-field-select.ant-select-single .ant-select-selection-search-input {
+	height: 40px !important;
+}
+
+.app-field-select.ant-select-multiple .ant-select-selector {
+	padding-block: 6px !important;
+}
+
+.app-field-select.ant-select-focused .ant-select-selector,
+.app-field-date.ant-picker-focused {
+	border-color: rgba(49, 72, 99, 0.42) !important;
+	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.14) !important;
+	background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.app-field-select .ant-select-selection-placeholder,
+.app-field-date .ant-picker-input > input::placeholder {
+	color: rgba(49, 72, 99, 0.52) !important;
+}

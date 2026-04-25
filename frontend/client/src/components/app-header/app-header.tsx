@@ -63,9 +63,6 @@ function GuestNavigation() {
 			</div>
 
 			<div className="header__actions">
-				<a href="#contact" className="header__appointment-button">
-					Записаться на прием
-				</a>
 				<NavLink className="header__session-link" to={AppRoute.Login}>
 					Войти
 				</NavLink>

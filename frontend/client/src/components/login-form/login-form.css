@@ -25,10 +25,16 @@
 .auth-form__control {
 	display: flex;
 	align-items: center;
-	height: 38px;
-	padding: 0 14px 0 10px;
-	background: #f5f3f0;
-	border-radius: 20px;
+	height: 42px;
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	padding: 0 12px;
+	background: #fff;
+}
+
+.auth-form__control:focus-within {
+	border-color: rgb(49, 72, 99);
+	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
 .auth-form__icon {
@@ -50,14 +56,11 @@
 
 .auth-form__input {
 	width: 100%;
-	border: 0;
-	outline: 0;
-	padding: 0;
+	border: none;
+	outline: none;
 	background: transparent;
-	font: inherit;
-	font-size: 18px;
-	line-height: 1;
-	color: #314863;
+	font-size: 14px;
+	color: rgb(49, 72, 99);
 }
 
 .auth-form__input::placeholder {

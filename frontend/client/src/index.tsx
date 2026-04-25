@@ -5,6 +5,7 @@ import { Provider } from 'react-redux'
 import { store } from './store'
 import { ErrorMessage } from "./components/error-message/error-message";
 import { checkAuthAction } from "./store/api-action";
+import './styles/form-controls.css'
 
 store.dispatch(checkAuthAction());
 

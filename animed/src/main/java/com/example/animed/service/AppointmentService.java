@@ -8,6 +8,7 @@ import com.example.animed.entity.Client;
 import com.example.animed.entity.Doctor;
 import com.example.animed.entity.DoctorSlot;
 import com.example.animed.entity.Pet;
+import com.example.animed.entity.User;
 import com.example.animed.exception.AppointmentNotFoundException;
 import com.example.animed.exception.ClientNotFoundException;
 import com.example.animed.exception.DoctorNotFoundException;
@@ -17,6 +18,7 @@ import com.example.animed.repository.AppointmentRepository;
 import com.example.animed.repository.ClientRepository;
 import com.example.animed.repository.DoctorRepository;
 import com.example.animed.repository.PetRepository;
+import com.example.animed.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -36,6 +38,7 @@ public class AppointmentService {
     private final PetRepository petRepository;
     private final DoctorSlotService doctorSlotService;
     private final AppointmentCardService appointmentCardService;
+    private final UserRepository userRepository;
 
     @Transactional
     public AppointmentDtoResponse createAppointment(CreateAppointmentDtoRequest request) {
@@ -99,6 +102,53 @@ public class AppointmentService {
         return appointmentRepository.findAllByDoctorDoctorId(doctorId).stream()
                 .map(this::mapToAppointmentDtoResponse)
                 .toList();
+    }
+
+    @Transactional
+    public AppointmentDtoResponse cancelAppointment(UUID appointmentId, String login, boolean isAdmin) {
+        Appointment appointment = getAppointmentEntityById(appointmentId);
+
+        if (!isAdmin) {
+            User user = userRepository.findByLogin(login)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            if (user.getClient() == null) {
+                throw new IllegalArgumentException("Only client can cancel appointment");
+            }
+
+            UUID currentClientId = user.getClient().getClientId();
+            UUID appointmentClientId = appointment.getClient().getClientId();
+            if (!currentClientId.equals(appointmentClientId)) {
+                throw new IllegalArgumentException("Appointment does not belong to current client");
+            }
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            return mapToAppointmentDtoResponse(appointment);
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            throw new IllegalArgumentException("Completed appointment cannot be cancelled");
+        }
+
+        LocalDateTime appointmentDateTime = toLocalDateTime(appointment);
+        if (appointmentDateTime.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Past appointment cannot be cancelled");
+        }
+
+        DoctorSlot slot = appointment.getSlot();
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+
+        if (slot != null) {
+            appointment.setSlot(null);
+        }
+
+        Appointment saved = appointmentRepository.saveAndFlush(appointment);
+
+        if (slot != null) {
+            doctorSlotService.markAsAvailable(slot);
+        }
+
+        return mapToAppointmentDtoResponse(saved);
     }
 
     public Appointment getAppointmentEntityById(UUID appointmentId) {

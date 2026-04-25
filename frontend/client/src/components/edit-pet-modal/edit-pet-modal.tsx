@@ -1,4 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
+import { Select } from 'antd'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { APIRoute } from '../../const'
 import { api } from '../../services/api'
@@ -15,6 +16,7 @@ type EditPetModalProps = {
 
 function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) {
 	const CUSTOM_BREED_VALUE = '__custom_breed__'
+	const getSelectPopupContainer = (triggerNode: HTMLElement) => triggerNode.parentElement ?? triggerNode
 	const [previewUrl, setPreviewUrl] = useState<string | null>(pet.avatarUrl)
 	const [species, setSpecies] = useState<SpeciesOption[]>([])
 	const [breeds, setBreeds] = useState<BreedOption[]>([])
@@ -26,6 +28,9 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 	const [isLoadingBreeds, setIsLoadingBreeds] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [isInitialValuesPending, setIsInitialValuesPending] = useState(true)
+	const [gender, setGender] = useState<string>(pet.gender)
+	const [sterilized, setSterilized] = useState<string>(String(pet.sterilized))
+	const [chipped, setChipped] = useState<string>(String(pet.chipped))
 	const previewImage = useMemo(() => previewUrl || DEFAULT_PET_IMAGE, [previewUrl])
 	const isCustomBreedSelected =
 		selectedBreedName === CUSTOM_BREED_VALUE ||
@@ -52,6 +57,9 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 		setCustomBreedName('')
 		setBreeds([])
 		setIsInitialValuesPending(true)
+		setGender(pet.gender)
+		setSterilized(String(pet.sterilized))
+		setChipped(String(pet.chipped))
 	}, [open, pet.avatarUrl, pet.speciesId])
 
 	useEffect(() => {
@@ -178,12 +186,12 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 		try {
 			await onSubmit({
 				petName: String(formData.get('petName') ?? '').trim(),
-				species: String(formData.get('species') ?? '').trim(),
+				species: selectedSpeciesName,
 				breed: effectiveBreedName,
 				birthday: String(formData.get('birthday') ?? '').trim(),
-				gender: String(formData.get('gender') ?? '').trim(),
-				sterilized: formData.get('sterilized') === 'true',
-				chipped: formData.get('chipped') === 'true',
+				gender: gender.trim(),
+				sterilized: sterilized === 'true',
+				chipped: chipped === 'true',
 				features: '',
 				weight: Number(formData.get('weight') ?? 1),
 				avatar: avatar instanceof File && avatar.size > 0 ? avatar : null,
@@ -225,15 +233,14 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 						</label>
 
 						<div className="add-pet-modal__grid">
-							<label><span>Кличка</span><input name="petName" placeholder="Введите кличку" defaultValue={pet.petName} required /></label>
+							<label><span>Кличка</span><input className="app-field-input" name="petName" placeholder="Введите кличку" defaultValue={pet.petName} required /></label>
 							<label>
 								<span>Вид</span>
-								<select
-									name="species"
-									required
+								<Select
+									className="app-field-select"
+									getPopupContainer={getSelectPopupContainer}
 									value={selectedSpeciesName}
-									onChange={(evt) => {
-										const nextSpeciesName = evt.target.value
+									onChange={(nextSpeciesName) => {
 										setSelectedSpeciesName(nextSpeciesName)
 										const selected = species.find((item) => item.name === nextSpeciesName)
 										setSelectedSpeciesId(selected ? selected.id : null)
@@ -241,43 +248,37 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 										setCustomBreedName('')
 									}}
 									disabled={isLoadingSpecies || species.length === 0}
-								>
-									{species.length === 0 ? (
-										<option value="">{isLoadingSpecies ? 'Загрузка...' : 'Нет видов'}</option>
-									) : (
-										species.map((item) => (
-											<option key={item.id} value={item.name}>{item.name}</option>
-										))
-									)}
-								</select>
+									placeholder={isLoadingSpecies ? 'Загрузка...' : 'Выберите вид'}
+									options={species.map((item) => ({ value: item.name, label: item.name }))}
+								/>
 							</label>
 							<label>
 								<span>Порода</span>
 								<div className="add-pet-modal__breed-group">
-									<select
-										name="breed"
+									<Select
+										className="app-field-select"
+										getPopupContainer={getSelectPopupContainer}
 										disabled={isLoadingBreeds || breeds.length === 0}
 										value={selectedBreedName}
-										onChange={(evt) => {
-											setSelectedBreedName(evt.target.value)
-											if (evt.target.value !== CUSTOM_BREED_VALUE) {
+										onChange={(value) => {
+											setSelectedBreedName(value)
+											if (value !== CUSTOM_BREED_VALUE) {
 												setCustomBreedName('')
 											}
 										}}
-									>
-										{breeds.length === 0 ? (
-											<option value="">{isLoadingBreeds ? 'Загрузка...' : 'Нет пород'}</option>
-										) : (
-											<>
-												{breeds.map((item) => (
-													<option key={item.id} value={item.name}>{item.name}</option>
-												))}
-												<option value={CUSTOM_BREED_VALUE}>Другое...</option>
-											</>
-										)}
-									</select>
+										placeholder={isLoadingBreeds ? 'Загрузка...' : 'Выберите породу'}
+										options={
+											breeds.length === 0
+												? []
+												: [
+													...breeds.map((item) => ({ value: item.name, label: item.name })),
+													{ value: CUSTOM_BREED_VALUE, label: 'Другое...' },
+												]
+										}
+									/>
 									{isCustomBreedSelected && (
 										<input
+											className="app-field-input"
 											name="breed_custom"
 											placeholder="Введите породу"
 											value={customBreedName}
@@ -286,28 +287,46 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 									)}
 								</div>
 							</label>
-							<label><span>Дата рождения</span><input name="birthday" type="date" defaultValue={pet.birthday} required /></label>
+							<label><span>Дата рождения</span><input className="app-field-input" name="birthday" type="date" defaultValue={pet.birthday} required /></label>
 							<label>
 								<span>Пол</span>
-								<select name="gender" required defaultValue={pet.gender}>
-									<option value="MALE">Самец</option>
-									<option value="FEMALE">Самка</option>
-								</select>
+								<Select
+									className="app-field-select"
+									getPopupContainer={getSelectPopupContainer}
+									value={gender}
+									onChange={setGender}
+									options={[
+										{ value: 'MALE', label: 'Самец' },
+										{ value: 'FEMALE', label: 'Самка' },
+									]}
+								/>
 							</label>
-							<label><span>Вес (кг)</span><input name="weight" type="number" min="0.1" step="0.1" defaultValue={String(pet.weight || 1)} required /></label>
+							<label><span>Вес (кг)</span><input className="app-field-input" name="weight" type="number" min="0.1" step="0.1" defaultValue={String(pet.weight || 1)} required /></label>
 							<label>
 								<span>Стерилизован ли ваш питомец</span>
-								<select name="sterilized" defaultValue={String(pet.sterilized)}>
-									<option value="true">Да</option>
-									<option value="false">Нет</option>
-								</select>
+								<Select
+									className="app-field-select"
+									getPopupContainer={getSelectPopupContainer}
+									value={sterilized}
+									onChange={setSterilized}
+									options={[
+										{ value: 'true', label: 'Да' },
+										{ value: 'false', label: 'Нет' },
+									]}
+								/>
 							</label>
 							<label>
 								<span>Чипирован ли ваш питомец</span>
-								<select name="chipped" defaultValue={String(pet.chipped)}>
-									<option value="true">Да</option>
-									<option value="false">Нет</option>
-								</select>
+								<Select
+									className="app-field-select"
+									getPopupContainer={getSelectPopupContainer}
+									value={chipped}
+									onChange={setChipped}
+									options={[
+										{ value: 'true', label: 'Да' },
+										{ value: 'false', label: 'Нет' },
+									]}
+								/>
 							</label>
 						</div>
 

@@ -2,7 +2,7 @@ import { createAction } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { UserData } from "../types/user-data";
 import { ClientInfo } from "../types/client-info";
-import { DoctorSlotDto } from "../types/appointment";
+import { AppointmentDto, DoctorSlotDto } from "../types/appointment";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
@@ -34,6 +34,10 @@ const setDoctors = createAction<DoctorDto[]>('doctors/setDoctors');
 const setDoctorsLoading = createAction<boolean>('doctors/setDoctorsLoading');
 const setDoctorSlots = createAction<DoctorSlotDto[]>('slots/setDoctorSlots');
 const setDoctorSlotsLoading = createAction<boolean>('slots/setDoctorSlotsLoading');
+const setDoctorAppointments = createAction<AppointmentDto[]>('appointments/setDoctorAppointments');
+const setDoctorAppointmentsLoading = createAction<boolean>('appointments/setDoctorAppointmentsLoading');
+const setClientAppointments = createAction<AppointmentDto[]>('appointments/setClientAppointments');
+const setClientAppointmentsLoading = createAction<boolean>('appointments/setClientAppointmentsLoading');
 const setDoctorSchedules = createAction<DoctorScheduleDto[]>('doctors/setDoctorSchedules');
 const setDoctorSchedulesLoading = createAction<boolean>('doctors/setDoctorSchedulesLoading');
 const setDoctorScheduleOverrides = createAction<DoctorScheduleOverrideDto[]>('doctors/setDoctorScheduleOverrides');
@@ -60,6 +64,10 @@ export {
     setDoctorsLoading,
     setDoctorSlots,
     setDoctorSlotsLoading,
+    setDoctorAppointments,
+    setDoctorAppointmentsLoading,
+    setClientAppointments,
+    setClientAppointmentsLoading,
     setDoctorSchedules,
     setDoctorSchedulesLoading,
     setDoctorScheduleOverrides,

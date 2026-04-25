@@ -38,10 +38,47 @@
 	background-color: #fafafa;
 }
 
+.vet-history__header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
 .vet-history__date {
 	font-weight: 600;
 	color: #314863;
 	margin: 0 0 4px 0;
+}
+
+.vet-history__status {
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.vet-history__status--planned {
+	background: rgba(59, 130, 246, 0.12);
+	color: rgb(37, 99, 235);
+}
+
+.vet-history__status--completed {
+	background: rgba(22, 163, 74, 0.12);
+	color: rgb(22, 163, 74);
+}
+
+.vet-history__status--cancelled {
+	background: rgba(239, 68, 68, 0.12);
+	color: rgb(220, 38, 38);
+}
+
+.vet-history__status--unknown {
+	background: rgba(100, 116, 139, 0.12);
+	color: rgb(100, 116, 139);
 }
 
 .vet-history__type {
@@ -60,6 +97,28 @@
 	color: #777;
 	margin: 0;
 	font-size: 14px;
+}
+
+.vet-history__actions {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 10px;
+}
+
+.vet-history__cancel-button {
+	padding: 8px 12px;
+	border-radius: 8px;
+	border: 1px solid rgba(239, 68, 68, 0.35);
+	background: rgba(239, 68, 68, 0.08);
+	color: rgb(220, 38, 38);
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.vet-history__cancel-button:hover {
+	background: rgba(239, 68, 68, 0.12);
+	border-color: rgba(239, 68, 68, 0.55);
 }
 
 .vet-history__pagination {

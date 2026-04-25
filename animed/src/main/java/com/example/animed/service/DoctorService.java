@@ -1,20 +1,22 @@
 package com.example.animed.service;
 
-import com.example.animed.dto.DoctorCreateRequest;
 import com.example.animed.dto.DoctorDtoResponse;
-import com.example.animed.dto.DoctorUpdateRequest;
 import com.example.animed.entity.Doctor;
+import com.example.animed.entity.Role;
 import com.example.animed.entity.Specialization;
 import com.example.animed.entity.User;
 import com.example.animed.exception.DoctorNotFoundException;
+import com.example.animed.exception.LoginAlreadyExistsException;
 import com.example.animed.exception.SpecializationNotFoundException;
 import com.example.animed.exception.UserNotFoundException;
 import com.example.animed.repository.DoctorRepository;
+import com.example.animed.repository.RoleRepository;
 import com.example.animed.repository.SpecializationRepository;
 import com.example.animed.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,15 +30,36 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final SpecializationRepository specializationRepository;
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
     private final FileStorageService fileStorageService;
 
     @Value("${app.base-url}")
     private String baseUrl;
 
     @Transactional
-    public DoctorDtoResponse createDoctor(DoctorCreateRequest request, MultipartFile avatar) {
+    public DoctorDtoResponse createDoctor(
+            String firstName,
+            String lastName,
+            Integer specializationId,
+            UUID userId,
+            String login,
+            String password,
+            MultipartFile avatar
+    ) {
+        validateRequiredString("first_name", firstName);
+        validateRequiredString("last_name", lastName);
+        if (specializationId == null) {
+            throw new IllegalArgumentException("specialization_id is required");
+        }
+
+        User user = resolveDoctorUser(userId, login, password, null);
+        if (user == null) {
+            throw new IllegalArgumentException("Doctor account is required: provide user_id or login/password");
+        }
+
         Doctor doctor = new Doctor();
-        applyDoctorData(doctor, request.getFirstName(), request.getLastName(), request.getSpecializationId(), request.getUserId());
+        applyDoctorData(doctor, firstName, lastName, specializationId, user);
         String savedAvatar = fileStorageService.saveImage(avatar, "doctors/avatars");
         doctor.setAvatar(savedAvatar);
         return mapToDto(doctorRepository.save(doctor));
@@ -53,9 +76,28 @@ public class DoctorService {
     }
 
     @Transactional
-    public DoctorDtoResponse updateDoctor(UUID doctorId, DoctorUpdateRequest request, MultipartFile avatar) {
+    public DoctorDtoResponse updateDoctor(
+            UUID doctorId,
+            String firstName,
+            String lastName,
+            Integer specializationId,
+            UUID userId,
+            MultipartFile avatar
+    ) {
+        validateRequiredString("first_name", firstName);
+        validateRequiredString("last_name", lastName);
+        if (specializationId == null) {
+            throw new IllegalArgumentException("specialization_id is required");
+        }
+
         Doctor doctor = getDoctorEntityById(doctorId);
-        applyDoctorData(doctor, request.getFirstName(), request.getLastName(), request.getSpecializationId(), request.getUserId());
+        User currentUser = doctor.getUser();
+        User user = resolveDoctorUser(userId, null, null, doctorId);
+        if (user == null) {
+            user = currentUser;
+        }
+
+        applyDoctorData(doctor, firstName, lastName, specializationId, user);
         String savedAvatar = fileStorageService.saveImage(avatar, "doctors/avatars");
         if (savedAvatar != null) {
             fileStorageService.deleteFile(doctor.getAvatar());
@@ -76,14 +118,71 @@ public class DoctorService {
                 .orElseThrow(() -> new DoctorNotFoundException(doctorId));
     }
 
-    private void applyDoctorData(Doctor doctor, String firstName, String lastName, Integer specializationId, UUID userId) {
+    private void validateRequiredString(String fieldName, String value) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " is required");
+        }
+    }
+
+    private User resolveDoctorUser(UUID userId, String login, String password, UUID currentDoctorId) {
+        if (userId != null) {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new UserNotFoundException(userId));
+
+            validateUserDoctorLink(user, currentDoctorId);
+            ensureDoctorRole(user);
+            return userRepository.save(user);
+        }
+
+        String normalizedLogin = login == null ? null : login.trim();
+        String normalizedPassword = password == null ? null : password.trim();
+        if (normalizedLogin == null || normalizedLogin.isBlank()) {
+            return null;
+        }
+
+        if (normalizedPassword == null || normalizedPassword.isBlank()) {
+            throw new IllegalArgumentException("password is required when login is provided");
+        }
+
+        if (userRepository.existsByLogin(normalizedLogin)) {
+            throw new LoginAlreadyExistsException(normalizedLogin);
+        }
+
+        User user = new User();
+        user.setLogin(normalizedLogin);
+        user.setPasswordHash(passwordEncoder.encode(normalizedPassword));
+        ensureDoctorRole(user);
+        return userRepository.save(user);
+    }
+
+    private void validateUserDoctorLink(User user, UUID currentDoctorId) {
+        if (user.getDoctor() == null) {
+            return;
+        }
+
+        UUID linkedDoctorId = user.getDoctor().getDoctorId();
+        boolean sameDoctor = currentDoctorId != null && linkedDoctorId != null && linkedDoctorId.equals(currentDoctorId);
+        if (!sameDoctor) {
+            throw new IllegalArgumentException("User is already linked to a doctor account");
+        }
+    }
+
+    private void ensureDoctorRole(User user) {
+        Role role = roleRepository.findByName("Doctor");
+        if (role == null) {
+            throw new IllegalStateException("Role Doctor is not configured");
+        }
+
+        boolean hasDoctorRole = user.getRoles().stream()
+                .anyMatch(existing -> "Doctor".equalsIgnoreCase(existing.getName()));
+        if (!hasDoctorRole) {
+            user.getRoles().add(role);
+        }
+    }
+
+    private void applyDoctorData(Doctor doctor, String firstName, String lastName, Integer specializationId, User user) {
         Specialization specialization = specializationRepository.findById(specializationId)
                 .orElseThrow(() -> new SpecializationNotFoundException(specializationId));
-        User user = null;
-        if (userId != null) {
-            user = userRepository.findById(userId)
-                    .orElseThrow(() -> new UserNotFoundException(userId));
-        }
 
         doctor.setFirstName(firstName.trim());
         doctor.setLastName(lastName.trim());

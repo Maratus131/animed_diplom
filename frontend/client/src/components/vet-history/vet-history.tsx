@@ -1,22 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './vet-history.css'
 
 type VetVisitDto = {
+	id: string
 	date: string
-	visitType: string
 	vetName: string
 	notes: string
+	statusLabel: string
+	statusTone: 'planned' | 'completed' | 'cancelled' | 'unknown'
+	datetimeMs?: number
 }
 
 type VetHistoryProps = {
 	visits: VetVisitDto[]
 	isLoading?: boolean
 	onAddVisit?: () => void
+	onCancelVisit?: (visitId: string) => void | Promise<void>
 }
 
-function VetHistory({ visits, isLoading, onAddVisit }: VetHistoryProps) {
+function VetHistory({ visits, isLoading, onAddVisit, onCancelVisit }: VetHistoryProps) {
 	const [currentPage, setCurrentPage] = useState(1)
 	const itemsPerPage = 4
+
+	useEffect(() => {
+		setCurrentPage(1)
+	}, [visits])
 
 	const lastItemIndex = currentPage * itemsPerPage
 	const firstItemIndex = lastItemIndex - itemsPerPage
@@ -38,19 +46,35 @@ function VetHistory({ visits, isLoading, onAddVisit }: VetHistoryProps) {
 			{isLoading ? (
 				<p>Загрузка...</p>
 			) : visits?.length === 0 ? (
-				<p className="vet-history__empty">История посещений врачей отсутствует</p>
+				<p className="vet-history__empty">Приемов пока нет</p>
 			) : (
 				<>
 					<div className="vet-history__list">
 						{currentVisits.map((item) => (
 							<article
 								className="vet-history__item"
-								key={`${item.date}-${item.vetName.slice(0, 20)}`}
+								key={item.id}
 							>
-								<p className="vet-history__date">{item.date}</p>
-								<p className="vet-history__type">{item.visitType}</p>
+								<div className="vet-history__header">
+									<p className="vet-history__date">{item.date}</p>
+									<span className={`vet-history__status vet-history__status--${item.statusTone}`}>
+										{item.statusLabel}
+									</span>
+								</div>
 								<p className="vet-history__vet">{item.vetName}</p>
-								<p className="vet-history__notes">{item.notes}</p>
+								{item.notes ? <p className="vet-history__notes">{item.notes}</p> : null}
+
+								{onCancelVisit && item.statusTone === 'planned' && (item.datetimeMs ?? 0) > Date.now() ? (
+									<div className="vet-history__actions">
+										<button
+											type="button"
+											className="vet-history__cancel-button"
+											onClick={() => void onCancelVisit(item.id)}
+										>
+											Отменить
+										</button>
+									</div>
+								) : null}
 							</article>
 						))}
 					</div>

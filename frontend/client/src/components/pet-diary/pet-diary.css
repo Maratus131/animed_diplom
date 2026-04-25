@@ -20,49 +20,21 @@
 }
 
 .pet-diary__sort-wrap {
-	position: relative;
 	flex-shrink: 0;
+	min-width: 220px;
 }
 
-.pet-diary__sort-wrap::after {
-	content: '';
-	position: absolute;
-	top: 50%;
-	right: 4px;
-	width: 18px;
-	height: 18px;
-	transform: translateY(-50%);
-	pointer-events: none;
-	background:
-		linear-gradient(45deg, transparent 50%, rgba(49, 72, 99, 0.7) 50%),
-		linear-gradient(135deg, rgba(49, 72, 99, 0.7) 50%, transparent 50%);
-	background-position: calc(50% - 4px) calc(50% - 1px), calc(50% + 2px) calc(50% - 1px);
-	background-size: 6px 6px, 6px 6px;
-	background-repeat: no-repeat;
+.app-field-select.ant-select-focused {
+  --ant-select-active-border-color: #314863;
+  --ant-select-active-outline-color: rgba(49, 72, 99, 0.2);
+}
+
+.app-field-select:hover, .app-field-select:focus {
+	--ant-select-hover-border-color: #314863;
 }
 
 .pet-diary__sort {
-	height: 34px;
-	padding: 0 26px 0 10px;
-	border: 0;
-	background: transparent;
-	font-size: 14px;
-	font-weight: 600;
-	line-height: 1.45;
-	color: rgba(49, 72, 99, 0.78);
-	cursor: pointer;
-	appearance: none;
-	-webkit-appearance: none;
-	-moz-appearance: none;
-}
-
-.pet-diary__sort:hover {
-	color: #314863;
-}
-
-.pet-diary__sort:focus {
-	outline: none;
-	color: #314863;
+	width: 100%;
 }
 
 .pet-diary__list {

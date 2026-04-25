@@ -24,7 +24,7 @@ function PetSectionTabs({ mode, onModeChange }: PetSectionTabsProps) {
 				type="button"
 				aria-current={mode === 'history' ? 'true' : undefined}
 			>
-				История врачей
+				Приемы
 			</button>
 		</div>
 	)

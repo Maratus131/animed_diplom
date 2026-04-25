@@ -18,9 +18,6 @@ function AppointmentSlots({
 		<section className="appointments-page__panel" aria-label="Доступные слоты">
 			<div className="appointments-page__panel-head">
 				<h2 className="appointments-page__panel-title">Доступное время</h2>
-				<p className="appointments-page__panel-text">
-					Свободные интервалы подгружаются для выбранных врача и даты.
-				</p>
 			</div>
 
 			{isLoading ? (

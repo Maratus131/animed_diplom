@@ -1,8 +1,8 @@
 import { createReducer } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { AuthorizationStatus } from "../const";
-import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
-import { DoctorSlotDto } from "../types/appointment";
+import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
+import { AppointmentDto, DoctorSlotDto } from "../types/appointment";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { UserData } from "../types/user-data";
 import { ClientInfo } from "../types/client-info";
@@ -24,6 +24,10 @@ export type InitialState = {
   isDoctorsLoading: boolean;
   doctorSlots: DoctorSlotDto[];
   isDoctorSlotsLoading: boolean;
+  doctorAppointments: AppointmentDto[];
+  isDoctorAppointmentsLoading: boolean;
+  clientAppointments: AppointmentDto[];
+  isClientAppointmentsLoading: boolean;
   doctorSchedules: DoctorScheduleDto[];
   isDoctorSchedulesLoading: boolean;
   doctorScheduleOverrides: DoctorScheduleOverrideDto[];
@@ -49,6 +53,10 @@ const initialState: InitialState = {
   isDoctorsLoading: false,
   doctorSlots: [],
   isDoctorSlotsLoading: false,
+  doctorAppointments: [],
+  isDoctorAppointmentsLoading: false,
+  clientAppointments: [],
+  isClientAppointmentsLoading: false,
   doctorSchedules: [],
   isDoctorSchedulesLoading: false,
   doctorScheduleOverrides: [],
@@ -113,6 +121,18 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setDoctorSlotsLoading, (state, action) => {
       state.isDoctorSlotsLoading = action.payload;
+    })
+    .addCase(setDoctorAppointments, (state, action) => {
+      state.doctorAppointments = action.payload;
+    })
+    .addCase(setDoctorAppointmentsLoading, (state, action) => {
+      state.isDoctorAppointmentsLoading = action.payload;
+    })
+    .addCase(setClientAppointments, (state, action) => {
+      state.clientAppointments = action.payload;
+    })
+    .addCase(setClientAppointmentsLoading, (state, action) => {
+      state.isClientAppointmentsLoading = action.payload;
     })
     .addCase(setDoctorSchedules, (state, action) => {
       state.doctorSchedules = action.payload;

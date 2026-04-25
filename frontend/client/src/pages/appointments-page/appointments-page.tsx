@@ -1,4 +1,5 @@
 import { Alert } from 'antd'
+import dayjs from 'dayjs'
 import { Navigate } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import AppFooter from '../../components/app-footer/app-footer'
@@ -7,8 +8,9 @@ import AppointmentFilters from '../../components/appointment-booking/appointment
 import AppointmentSlots from '../../components/appointment-booking/appointment-slots'
 import AppointmentSummary from '../../components/appointment-booking/appointment-summary'
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
-import { AppRoute } from '../../const'
+import { APIRoute, AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
+import { api } from '../../services/api'
 import { createAppointmentAction, fetchDoctorSlotsAction, fetchDoctorsAction, fetchPetsInfoAction } from '../../store/api-action'
 import { getDoctorSlots, getDoctorSlotsLoading, getDoctors, getDoctorsLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
 import { isAdminUser, isDoctorUser } from '../../utils/routing'
@@ -31,6 +33,9 @@ function AppointmentsPage() {
 	const [visitReason, setVisitReason] = useState('')
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [successMessage, setSuccessMessage] = useState<string | null>(null)
+	const [visibleMonth, setVisibleMonth] = useState(() => dayjs().format('YYYY-MM'))
+	const [availableSlotDates, setAvailableSlotDates] = useState<string[]>([])
+	const [availableDatesVersion, setAvailableDatesVersion] = useState(0)
 
 	useEffect(() => {
 		if (!user?.client_id) {
@@ -64,6 +69,38 @@ function AppointmentsPage() {
 			date: selectedDate,
 		}))
 	}, [dispatch, selectedDate, selectedDoctorId])
+
+	useEffect(() => {
+		if (!selectedDoctorId) {
+			setAvailableSlotDates([])
+			return
+		}
+
+		const monthStart = dayjs(`${visibleMonth}-01`).startOf('month')
+		const monthEnd = monthStart.endOf('month')
+		let isMounted = true
+
+		api.get<string[]>(`${APIRoute.Slots}/doctor/${selectedDoctorId}/available-dates`, {
+			params: {
+				dateFrom: monthStart.format('YYYY-MM-DD'),
+				dateTo: monthEnd.format('YYYY-MM-DD'),
+			},
+		})
+			.then(({ data }) => {
+				if (isMounted) {
+					setAvailableSlotDates(data)
+				}
+			})
+			.catch(() => {
+				if (isMounted) {
+					setAvailableSlotDates([])
+				}
+			})
+
+		return () => {
+			isMounted = false
+		}
+	}, [availableDatesVersion, selectedDoctorId, visibleMonth])
 
 	const availableSlots = useMemo(
 		() => doctorSlots.filter((slot) => slot.status === 'AVAILABLE'),
@@ -151,10 +188,20 @@ function AppointmentsPage() {
 							selectedPetId={selectedPetId}
 							selectedDoctorId={selectedDoctorId}
 							selectedDate={selectedDate}
+							availableSlotDates={availableSlotDates}
 							visitReason={visitReason}
 							onPetChange={setSelectedPetId}
-							onDoctorChange={setSelectedDoctorId}
-							onDateChange={setSelectedDate}
+							onDoctorChange={(doctorId) => {
+								setSelectedDoctorId(doctorId)
+								setSelectedSlotId(null)
+							}}
+							onDateChange={(date) => {
+								setSelectedDate(date)
+								if (date) {
+									setVisibleMonth(dayjs(date).format('YYYY-MM'))
+								}
+							}}
+							onVisibleMonthChange={setVisibleMonth}
 							onVisitReasonChange={setVisitReason}
 						/>
 
@@ -191,6 +238,7 @@ function AppointmentsPage() {
 											setSuccessMessage('Запись успешно создана. Слот забронирован.')
 											setSelectedSlotId(null)
 											setVisitReason('')
+											setAvailableDatesVersion((version) => version + 1)
 
 											if (selectedDoctorId && selectedDate) {
 												dispatch(fetchDoctorSlotsAction({
