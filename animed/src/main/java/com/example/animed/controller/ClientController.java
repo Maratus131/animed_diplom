@@ -8,6 +8,7 @@ import com.example.animed.service.ClientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,8 +28,10 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ClientDtoResponse> getClientById(@PathVariable UUID id){
-        ClientDtoResponse cdr = clientService.getClientById(id);
+    public ResponseEntity<ClientDtoResponse> getClientById(
+            @PathVariable UUID id,
+            Authentication authentication){
+        ClientDtoResponse cdr = clientService.getClientById(id, authentication.getName(), authentication.getAuthorities());
         return ResponseEntity.ok(cdr);
     }
 
@@ -41,7 +44,8 @@ public class ClientController {
     @PutMapping("/{id}")
     public ResponseEntity<ClientDtoResponse> updateClient(
             @PathVariable UUID id,
-            @Valid @RequestBody UpdateClientDtoRequest request) {
-        return ResponseEntity.ok(clientService.updateClient(id, request));
+            @Valid @RequestBody UpdateClientDtoRequest request,
+            Authentication authentication) {
+        return ResponseEntity.ok(clientService.updateClient(id, request, authentication.getName(), authentication.getAuthorities()));
     }
 }

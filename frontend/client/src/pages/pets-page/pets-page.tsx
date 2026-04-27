@@ -26,7 +26,7 @@ import {
 	fetchPetPhotosAction,
 	fetchPetsInfoAction,
 	updatePetAction,
-} from '../../store/api-action'
+} from '../../store/api-actions'
 import {
 	getClientAppointments,
 	getClientAppointmentsLoading,

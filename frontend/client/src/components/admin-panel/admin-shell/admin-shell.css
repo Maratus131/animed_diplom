@@ -18,12 +18,13 @@
 }
 
 .admin-shell__link:hover {
-  border-color: #ee7d3c;
-  color: #ee7d3c;
+  border-color: rgba(49, 72, 99, 0.38);
+  color: #314863;
+  background: rgba(49, 72, 99, 0.08);
 }
 
 .admin-shell__link--active {
-  background: rgba(238, 125, 60, 0.12);
-  border-color: #ee7d3c;
-  color: #ee7d3c;
+  background: rgba(49, 72, 99, 0.12);
+  border-color: rgba(49, 72, 99, 0.48);
+  color: #314863;
 }

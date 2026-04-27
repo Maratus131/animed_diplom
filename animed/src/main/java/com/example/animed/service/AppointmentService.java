@@ -21,6 +21,8 @@ import com.example.animed.repository.DoctorRepository;
 import com.example.animed.repository.PetRepository;
 import com.example.animed.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.GrantedAuthority;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -102,13 +104,21 @@ public class AppointmentService {
         return mapToAppointmentDtoResponse(getAppointmentEntityById(appointmentId));
     }
 
-    public List<AppointmentDtoResponse> getAppointmentsByClientId(UUID clientId) {
+    public AppointmentDtoResponse getAppointmentById(UUID appointmentId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        Appointment appointment = getAppointmentEntityById(appointmentId);
+        assertCanAccessAppointment(appointment, login, authorities);
+        return mapToAppointmentDtoResponse(appointment);
+    }
+
+    public List<AppointmentDtoResponse> getAppointmentsByClientId(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        assertCanAccessClient(clientId, login, authorities);
         return appointmentRepository.findAllByClientClientId(clientId).stream()
                 .map(this::mapToAppointmentDtoResponse)
                 .toList();
     }
 
-    public List<AppointmentDtoResponse> getAppointmentsByDoctorId(UUID doctorId) {
+    public List<AppointmentDtoResponse> getAppointmentsByDoctorId(UUID doctorId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        assertCanAccessDoctor(doctorId, login, authorities);
         return appointmentRepository.findAllByDoctorDoctorId(doctorId).stream()
                 .map(this::mapToAppointmentDtoResponse)
                 .toList();
@@ -164,6 +174,89 @@ public class AppointmentService {
     public Appointment getAppointmentEntityById(UUID appointmentId) {
         return appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new AppointmentNotFoundException(appointmentId));
+    }
+
+    private void assertCanAccessClient(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+        if (!hasRole(authorities, "ROLE_CLIENT")) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (user.getClient() == null) {
+            throw new AccessDeniedException("Access denied");
+        }
+        if (!user.getClient().getClientId().equals(clientId)) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+
+    private void assertCanAccessDoctor(UUID doctorId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+        if (!hasRole(authorities, "ROLE_DOCTOR")) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (user.getDoctor() == null) {
+            throw new AccessDeniedException("Access denied");
+        }
+        if (!user.getDoctor().getDoctorId().equals(doctorId)) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+
+    private void assertCanAccessAppointment(Appointment appointment, String login, Iterable<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        if (hasRole(authorities, "ROLE_CLIENT")) {
+            if (user.getClient() == null) {
+                throw new AccessDeniedException("Access denied");
+            }
+            UUID currentClientId = user.getClient().getClientId();
+            UUID appointmentClientId = appointment.getClient().getClientId();
+            if (!currentClientId.equals(appointmentClientId)) {
+                throw new AccessDeniedException("Access denied");
+            }
+            return;
+        }
+
+        if (hasRole(authorities, "ROLE_DOCTOR")) {
+            if (user.getDoctor() == null) {
+                throw new AccessDeniedException("Access denied");
+            }
+            UUID currentDoctorId = user.getDoctor().getDoctorId();
+            UUID appointmentDoctorId = appointment.getDoctor().getDoctorId();
+            if (!currentDoctorId.equals(appointmentDoctorId)) {
+                throw new AccessDeniedException("Access denied");
+            }
+            return;
+        }
+
+        throw new AccessDeniedException("Access denied");
+    }
+
+    private boolean hasRole(Iterable<? extends GrantedAuthority> authorities, String role) {
+        if (authorities == null) {
+            return false;
+        }
+        for (GrantedAuthority authority : authorities) {
+            if (authority != null && role.equals(authority.getAuthority())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private AppointmentDtoResponse mapToAppointmentDtoResponse(Appointment appointment) {

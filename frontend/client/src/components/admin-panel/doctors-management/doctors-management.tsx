@@ -248,7 +248,7 @@ function DoctorsManagement({
 					</label>
 
 					<div className="admin-page__doctor-form-grid">
-						<label className="admin-page__form-field">
+						<label className="app-field-wrapper">
 							<span>Имя</span>
 							<input
 								className="app-field-input"
@@ -260,7 +260,7 @@ function DoctorsManagement({
 							/>
 						</label>
 
-						<label className="admin-page__form-field">
+						<label className="app-field-wrapper">
 							<span>Фамилия</span>
 							<input
 								className="app-field-input"
@@ -272,7 +272,7 @@ function DoctorsManagement({
 							/>
 						</label>
 
-						<label className="admin-page__form-field">
+						<label className="app-field-wrapper">
 							<span>Специализация</span>
 							<select
 								className="app-field-select"
@@ -287,7 +287,7 @@ function DoctorsManagement({
 							</select>
 						</label>
 
-						<label className="admin-page__form-field">
+						<label className="app-field-wrapper">
 							<span>Аккаунт пользователя</span>
 							<select
 								className="app-field-select"
@@ -305,7 +305,7 @@ function DoctorsManagement({
 
 						{isCreateMode && (
 							<>
-								<label className="admin-page__form-field">
+								<label className="app-field-wrapper">
 									<span>Логин</span>
 									<input
 										className="app-field-input"
@@ -318,7 +318,7 @@ function DoctorsManagement({
 									/>
 								</label>
 
-								<label className="admin-page__form-field">
+								<label className="app-field-wrapper">
 									<span>Пароль</span>
 									<input
 										className="app-field-input"

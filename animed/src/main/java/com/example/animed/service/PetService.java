@@ -10,6 +10,8 @@ import com.example.animed.exception.SpeciesNotFoundException;
 import com.example.animed.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,6 +28,7 @@ public class PetService {
     private final SpeciesRepository speciesRepository;
     private final FileStorageService fileStorageService;
     private final ClientRepository clientRepository;
+    private final UserRepository userRepository;
 
     @Value("${app.base-url}")
     private String baseUrl;
@@ -33,7 +36,10 @@ public class PetService {
     public PetDtoResponse addPet(
             AddPetDtoRequest request,
             MultipartFile avatar,
-            List<MultipartFile> photos) throws IOException {
+            List<MultipartFile> photos,
+            String login,
+            Iterable<? extends GrantedAuthority> authorities) throws IOException {
+        assertCanMutateClientPets(request.getOwnerId(), login, authorities);
 
         Pet pet = new Pet();
         pet.setName(request.getPetName());
@@ -89,25 +95,30 @@ public class PetService {
         return response;
     }
 
-    public List<PetDtoResponse> getAllPetByClientId(UUID clientId) {
+    public List<PetDtoResponse> getAllPetByClientId(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        assertCanReadClientPets(clientId, login, authorities);
         return petRepository.findAllByClientClientId(clientId).stream()
                 .map(this::mapToPetDtoResponse)
                 .toList();
     }
 
-    public PetDtoResponse getPetById(UUID petId) {
+    public PetDtoResponse getPetById(UUID petId, String login, Iterable<? extends GrantedAuthority> authorities) {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
+        assertCanReadClientPets(pet.getClient().getClientId(), login, authorities);
         return mapToPetDtoResponse(pet);
     }
 
     public PetDtoResponse updatePet(
             UUID petId,
             UpdatePetDtoRequest request,
-            MultipartFile avatar) throws IOException {
+            MultipartFile avatar,
+            String login,
+            Iterable<? extends GrantedAuthority> authorities) throws IOException {
 
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
+        assertCanMutateClientPets(pet.getClient().getClientId(), login, authorities);
 
         pet.setName(request.getPetName().trim());
         pet.setBirthday(request.getBirthday());
@@ -126,9 +137,10 @@ public class PetService {
         return mapToPetDtoResponse(petRepository.save(pet));
     }
 
-    public void deletePet(UUID petId) {
+    public void deletePet(UUID petId, String login, Iterable<? extends GrantedAuthority> authorities) {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
+        assertCanMutateClientPets(pet.getClient().getClientId(), login, authorities);
 
         fileStorageService.deleteFile(pet.getAvatar());
         fileStorageService.deleteFiles(pet.getPhotos());
@@ -136,9 +148,10 @@ public class PetService {
         petRepository.delete(pet);
     }
 
-    public List<String> addPetPhotos(UUID petId, List<MultipartFile> photos) {
+    public List<String> addPetPhotos(UUID petId, List<MultipartFile> photos, String login, Iterable<? extends GrantedAuthority> authorities) {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
+        assertCanMutateClientPets(pet.getClient().getClientId(), login, authorities);
 
         List<String> currentPhotos = pet.getPhotos() == null
                 ? new ArrayList<>()
@@ -161,9 +174,10 @@ public class PetService {
                 .toList();
     }
 
-    public List<String> deletePetPhoto(UUID petId, String photoUrl) {
+    public List<String> deletePetPhoto(UUID petId, String photoUrl, String login, Iterable<? extends GrantedAuthority> authorities) {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
+        assertCanMutateClientPets(pet.getClient().getClientId(), login, authorities);
 
         List<String> currentPhotos = pet.getPhotos() == null
                 ? new ArrayList<>()
@@ -183,6 +197,61 @@ public class PetService {
         return currentPhotos.stream()
                 .map(photo -> fileStorageService.prepareUrl(baseUrl, photo))
                 .toList();
+    }
+
+    private void assertCanReadClientPets(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+
+        if (hasRole(authorities, "ROLE_CLIENT")) {
+            User user = userRepository.findByLogin(login)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            if (user.getClient() == null || user.getClient().getClientId() == null) {
+                throw new AccessDeniedException("Access denied");
+            }
+            if (!user.getClient().getClientId().equals(clientId)) {
+                throw new AccessDeniedException("Access denied");
+            }
+            return;
+        }
+
+        if (hasRole(authorities, "ROLE_DOCTOR")) {
+            return;
+        }
+
+        throw new AccessDeniedException("Access denied");
+    }
+
+    private void assertCanMutateClientPets(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+
+        if (!hasRole(authorities, "ROLE_CLIENT")) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (user.getClient() == null || user.getClient().getClientId() == null) {
+            throw new AccessDeniedException("Access denied");
+        }
+        if (!user.getClient().getClientId().equals(clientId)) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+
+    private boolean hasRole(Iterable<? extends GrantedAuthority> authorities, String role) {
+        if (authorities == null) {
+            return false;
+        }
+        for (GrantedAuthority authority : authorities) {
+            if (authority != null && role.equals(authority.getAuthority())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Breed resolveOrCreateBreed(String breedName, String speciesName) {

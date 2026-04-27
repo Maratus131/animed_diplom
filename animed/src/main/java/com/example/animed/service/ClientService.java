@@ -12,11 +12,14 @@ import com.example.animed.exception.EmailAlreadyExistsException;
 import com.example.animed.exception.LoginAlreadyExistsException;
 import com.example.animed.exception.PhoneNumberAlreadyExistsException;
 import com.example.animed.repository.ClientRepository;
+import com.example.animed.repository.AppointmentRepository;
 import com.example.animed.repository.RoleRepository;
 import com.example.animed.repository.UserRepository;
 import jakarta.transaction.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +30,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ClientService {
     private final ClientRepository clientRepository;
+    private final AppointmentRepository appointmentRepository;
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -41,13 +45,14 @@ public class ClientService {
             throw new PhoneNumberAlreadyExistsException(request.getPhoneNumber());
         }
 
-        if (userRepository.existsByEmail(request.getEmail().trim())) {
-            throw new IllegalArgumentException(request.getEmail());
+        String normalizedEmail = request.getEmail().trim();
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new EmailAlreadyExistsException(normalizedEmail);
         }
 
         User user = new User();
         user.setLogin(request.getLogin());
-        user.setEmail(request.getEmail().trim());
+        user.setEmail(normalizedEmail);
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
 
         Role role = roleRepository.findByName("Client");
@@ -76,6 +81,13 @@ public class ClientService {
 
     public ClientDtoResponse getClientById(UUID clientId) {
         Client client = clientRepository.findById(clientId).orElseThrow(() -> new ClientNotFoundException(clientId));
+        return mapToClientDtoResponse(client);
+    }
+
+    public ClientDtoResponse getClientById(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ClientNotFoundException(clientId));
+        assertCanAccessClient(client, login, authorities);
         return mapToClientDtoResponse(client);
     }
 
@@ -112,6 +124,114 @@ public class ClientService {
         userRepository.save(user);
 
         return mapToClientDtoResponse(client);
+    }
+
+    @Transactional
+    public ClientDtoResponse updateClient(
+            UUID clientId,
+            UpdateClientDtoRequest request,
+            String login,
+            Iterable<? extends GrantedAuthority> authorities) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ClientNotFoundException(clientId));
+        assertCanUpdateClient(client, login, authorities);
+
+        boolean phoneNumberInUse = clientRepository.existsByPhoneNumber(request.getPhoneNumber())
+                && !client.getPhoneNumber().equals(request.getPhoneNumber());
+        if (phoneNumberInUse) {
+            throw new IllegalArgumentException("Phone number is already in use");
+        }
+
+        User user = client.getUser();
+        if (user == null) {
+            throw new IllegalStateException("Client has no linked user");
+        }
+
+        String nextEmail = request.getEmail().trim();
+        boolean emailInUse = userRepository.existsByEmail(nextEmail)
+                && (user.getEmail() == null || !user.getEmail().equalsIgnoreCase(nextEmail));
+
+        if (emailInUse) {
+            throw new EmailAlreadyExistsException(nextEmail);
+        }
+
+        client.setFirstName(request.getFirstName().trim());
+        client.setLastName(request.getLastName().trim());
+        client.setPhoneNumber(request.getPhoneNumber().trim());
+        user.setEmail(nextEmail);
+
+        clientRepository.save(client);
+        userRepository.save(user);
+
+        return mapToClientDtoResponse(client);
+    }
+
+    private void assertCanAccessClient(Client client, String login, Iterable<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+
+        if (hasRole(authorities, "ROLE_DOCTOR")) {
+            User user = userRepository.findByLogin(login)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            if (user.getDoctor() == null || user.getDoctor().getDoctorId() == null) {
+                throw new AccessDeniedException("Access denied");
+            }
+
+            boolean related = appointmentRepository.existsByDoctorDoctorIdAndClientClientId(
+                    user.getDoctor().getDoctorId(),
+                    client.getClientId()
+            );
+            if (!related) {
+                throw new AccessDeniedException("Access denied");
+            }
+            return;
+        }
+
+        if (hasRole(authorities, "ROLE_CLIENT")) {
+            User user = userRepository.findByLogin(login)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            if (user.getClient() == null || user.getClient().getClientId() == null) {
+                throw new AccessDeniedException("Access denied");
+            }
+            if (!user.getClient().getClientId().equals(client.getClientId())) {
+                throw new AccessDeniedException("Access denied");
+            }
+            return;
+        }
+
+        throw new AccessDeniedException("Access denied");
+    }
+
+    private void assertCanUpdateClient(Client client, String login, Iterable<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+
+        if (!hasRole(authorities, "ROLE_CLIENT")) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (user.getClient() == null || user.getClient().getClientId() == null) {
+            throw new AccessDeniedException("Access denied");
+        }
+        if (!user.getClient().getClientId().equals(client.getClientId())) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+
+    private boolean hasRole(Iterable<? extends GrantedAuthority> authorities, String role) {
+        if (authorities == null) {
+            return false;
+        }
+        for (GrantedAuthority authority : authorities) {
+            if (authority != null && role.equals(authority.getAuthority())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public RegisterClientDtoResponse mapToRegisterClientDtoResponse(Client client, User user) {

@@ -135,7 +135,7 @@ function ServicesManagement({
 				</div>
 
 				<form className="services-management__form" onSubmit={handleSubmit}>
-					<label className="services-management__field">
+					<label className="app-field-wrapper">
 						<span>Название услуги</span>
 						<input
 							className="app-field-input"
@@ -147,7 +147,7 @@ function ServicesManagement({
 						/>
 					</label>
 
-					<label className="services-management__field">
+					<label className="app-field-wrapper">
 						<span>Описание услуги</span>
 						<textarea
 							className="app-field-textarea"
@@ -158,7 +158,7 @@ function ServicesManagement({
 						/>
 					</label>
 
-					<label className="services-management__field">
+					<label className="app-field-wrapper">
 						<span>Стоимость (₽)</span>
 						<input
 							className="app-field-input"
@@ -174,7 +174,7 @@ function ServicesManagement({
 						/>
 					</label>
 
-					<label className="services-management__field">
+					<label className="app-field-wrapper">
 						<span>Врачи, оказывающие услугу</span>
 						<select
 							className="app-field-select app-field-select--multiple"

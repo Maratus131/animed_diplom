@@ -214,6 +214,32 @@
   color: #ffffff;
 }
 
+.header__theme-toggle {
+  width: 47px;
+  min-width: 47px;
+  height: 47px;
+  padding: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  border: 0.7px solid #1e3b57;
+  background: #ffffff;
+  color: #314863;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header__theme-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.header__theme-toggle:hover {
+  background: #314863;
+  color: #ffffff;
+}
+
 @media (max-width: 1180px) {
   .header__inner {
     align-items: flex-start;

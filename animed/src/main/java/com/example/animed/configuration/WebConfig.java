@@ -33,5 +33,8 @@ public class WebConfig implements WebMvcConfigurer{
 
         registry.addResourceHandler("/static/pets/photos/**")
                 .addResourceLocations("file:" + uploadPath + "/pets/photos/");
+
+        registry.addResourceHandler("/static/doctors/avatars/**")
+                .addResourceLocations("file:" + uploadPath + "/doctors/avatars/");
     }
 }

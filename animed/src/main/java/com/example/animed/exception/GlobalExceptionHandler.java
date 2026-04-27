@@ -3,6 +3,7 @@ package com.example.animed.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -104,6 +105,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ProblemDetail handleBadCredentials(BadCredentialsException exception) {
         return buildProblemDetail(HttpStatus.UNAUTHORIZED, "Invalid login or password");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException exception) {
+        String message = exception.getMessage() == null || exception.getMessage().isBlank()
+                ? "Access denied"
+                : exception.getMessage();
+        return buildProblemDetail(HttpStatus.FORBIDDEN, message);
     }
 
     @ExceptionHandler(IllegalStateException.class)

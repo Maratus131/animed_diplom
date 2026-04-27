@@ -115,13 +115,13 @@
 
 .admin-page__doctor-card:hover {
 	transform: translateY(-1px);
-	border-color: #ee7d3c;
-	box-shadow: 0 8px 20px rgba(238, 125, 60, 0.12);
+	border-color: rgba(49, 72, 99, 0.32);
+	box-shadow: 0 10px 24px rgba(49, 72, 99, 0.12);
 }
 
 .admin-page__doctor-card--active {
-	border-color: #ee7d3c;
-	background: rgba(238, 125, 60, 0.1);
+	border-color: rgba(49, 72, 99, 0.42);
+	background: rgba(49, 72, 99, 0.08);
 }
 
 .admin-page__doctor-card strong {
@@ -309,31 +309,6 @@
 	gap: 24px;
 }
 
-.admin-page__form-field {
-	display: grid;
-	gap: 6px;
-	font-size: 14px;
-	color: rgb(49, 72, 99);
-}
-
-.admin-page__form-field input,
-.admin-page__form-field select {
-	border: 1px solid #cbd5e1;
-	border-radius: 10px;
-	padding: 0 12px;
-	font-size: 14px;
-	color: rgb(49, 72, 99);
-	background: #fff;
-	font-family: inherit;
-}
-
-.admin-page__form-field input:focus,
-.admin-page__form-field select:focus {
-	border-color: rgb(49, 72, 99);
-	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-	outline: none;
-}
-
 .admin-page__button {
 	height: 40px;
 	border-radius: 10px;
@@ -351,7 +326,7 @@
 }
 
 .admin-page__button--primary:hover:not(:disabled) {
-	background: #d86a2e;
+	background: #e06f2d;
 }
 
 .admin-page__button--danger {

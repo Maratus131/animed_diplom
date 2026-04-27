@@ -18,7 +18,7 @@ import {
 	fetchDoctorsByServiceAction,
 	fetchPetsInfoAction,
 	fetchServicesAction,
-} from '../../store/api-action'
+} from '../../store/api-actions'
 import {
 	getDoctorSlots,
 	getDoctorSlotsLoading,

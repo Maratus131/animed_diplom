@@ -4,8 +4,10 @@ import App from "./components/app/app";
 import { Provider } from 'react-redux'
 import { store } from './store'
 import { ErrorMessage } from "./components/error-message/error-message";
-import { checkAuthAction } from "./store/api-action";
+import { checkAuthAction } from "./store/api-actions";
 import './styles/form-controls.css'
+import './styles/theme.css'
+import { ThemeProvider } from './theme/theme-context'
 
 store.dispatch(checkAuthAction());
 
@@ -14,8 +16,10 @@ const root = createRoot(document.getElementById("root") as HTMLElement);
 root.render(
   <StrictMode>
     <Provider store={store}>
-      <ErrorMessage />
-      <App/>
+      <ThemeProvider>
+        <ErrorMessage />
+        <App/>
+      </ThemeProvider>
     </Provider>
   </StrictMode>
 )

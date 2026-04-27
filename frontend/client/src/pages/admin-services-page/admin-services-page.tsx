@@ -11,7 +11,7 @@ import {
 	fetchDoctorsAction,
 	fetchServicesAction,
 	updateServiceAction,
-} from '../../store/api-action'
+} from '../../store/api-actions'
 import {
 	getDoctors,
 	getDoctorsLoading,

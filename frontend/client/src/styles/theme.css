@@ -1,0 +1,75 @@
+:root {
+	color-scheme: light;
+}
+
+html,
+body,
+#root {
+	min-height: 100%;
+}
+
+body {
+	margin: 0;
+	background: #fdf9f3;
+	color: #314863;
+}
+
+html[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+html[data-theme='dark'] body {
+	background: #0f1722;
+	color: #d9e3ef;
+}
+
+html[data-theme='dark'] .page__container,
+html[data-theme='dark'] .admin-page__panel,
+html[data-theme='dark'] .auth-card {
+	background: #172233 !important;
+	color: #d9e3ef !important;
+}
+
+html[data-theme='dark'] .header,
+html[data-theme='dark'] .app-footer,
+html[data-theme='dark'] .auth-page {
+	background: #121d2b !important;
+	color: #d9e3ef !important;
+}
+
+html[data-theme='dark'] .header__brand,
+html[data-theme='dark'] .header__brand-title,
+html[data-theme='dark'] .header__phone,
+html[data-theme='dark'] .header__nav-link,
+html[data-theme='dark'] .admin-page__title,
+html[data-theme='dark'] .admin-page__panel-title,
+html[data-theme='dark'] .admin-page__panel-text {
+	color: #d9e3ef !important;
+}
+
+html[data-theme='dark'] .header__session-link,
+html[data-theme='dark'] .header__logout-button,
+html[data-theme='dark'] .header__theme-toggle,
+html[data-theme='dark'] .admin-page__button--danger,
+html[data-theme='dark'] .app-field-input,
+html[data-theme='dark'] .app-field-textarea,
+html[data-theme='dark'] .app-field-select {
+	background: #223248 !important;
+	color: #d9e3ef !important;
+	border-color: rgba(217, 227, 239, 0.3) !important;
+}
+
+html[data-theme='dark'] .header__appointment-button,
+html[data-theme='dark'] .admin-page__button--primary {
+	background: #4a8dff !important;
+}
+
+html[data-theme='dark'] .header__appointment-button:hover,
+html[data-theme='dark'] .admin-page__button--primary:hover:not(:disabled) {
+	background: #3a7aeb !important;
+}
+
+html[data-theme='dark'] .header__nav-link:hover,
+html[data-theme='dark'] .header__nav-link--active {
+	color: #8fb8ff !important;
+}

@@ -61,9 +61,10 @@
 }
 
 .app-field-select:hover {
-	border-color: rgb(49, 72, 99);
-	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+	border-color: #314863;
+	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.14);
 	outline: none;
+	background: rgba(255, 255, 255, 0.9);
 }
 
 .app-field-select:disabled,
@@ -88,6 +89,13 @@
 	background: rgba(255, 255, 255, 0.9) !important;
 }
 
-.app-field-date .ant-picker-input > input::placeholder {
+.app-field-date .ant-picker-input>input::placeholder {
 	color: rgba(49, 72, 99, 0.52) !important;
+}
+
+.app-field-wrapper {
+	display: grid;
+	gap: 8px;
+	font-size: 14px;
+	color: #314863;
 }

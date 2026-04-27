@@ -26,18 +26,36 @@ public class AppointmentController {
     }
 
     @GetMapping("/{appointmentId}")
-    public ResponseEntity<AppointmentDtoResponse> getAppointmentById(@PathVariable UUID appointmentId) {
-        return ResponseEntity.ok(appointmentService.getAppointmentById(appointmentId));
+    public ResponseEntity<AppointmentDtoResponse> getAppointmentById(
+            @PathVariable UUID appointmentId,
+            Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.getAppointmentById(
+                appointmentId,
+                authentication.getName(),
+                authentication.getAuthorities()
+        ));
     }
 
     @GetMapping("/client/{clientId}")
-    public ResponseEntity<List<AppointmentDtoResponse>> getAppointmentsByClientId(@PathVariable UUID clientId) {
-        return ResponseEntity.ok(appointmentService.getAppointmentsByClientId(clientId));
+    public ResponseEntity<List<AppointmentDtoResponse>> getAppointmentsByClientId(
+            @PathVariable UUID clientId,
+            Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.getAppointmentsByClientId(
+                clientId,
+                authentication.getName(),
+                authentication.getAuthorities()
+        ));
     }
 
     @GetMapping("/doctor/{doctorId}")
-    public ResponseEntity<List<AppointmentDtoResponse>> getAppointmentsByDoctorId(@PathVariable UUID doctorId) {
-        return ResponseEntity.ok(appointmentService.getAppointmentsByDoctorId(doctorId));
+    public ResponseEntity<List<AppointmentDtoResponse>> getAppointmentsByDoctorId(
+            @PathVariable UUID doctorId,
+            Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.getAppointmentsByDoctorId(
+                doctorId,
+                authentication.getName(),
+                authentication.getAuthorities()
+        ));
     }
 
     @PutMapping("/{appointmentId}/cancel")

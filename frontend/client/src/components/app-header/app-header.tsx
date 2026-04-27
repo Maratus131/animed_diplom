@@ -1,14 +1,36 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AppRoute, AuthorizationStatus } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { logoutAction } from '../../store/api-action'
+import { logoutAction } from '../../store/api-actions'
 import { getAuthorizedHomeRoute, isAdminUser, isDoctorUser } from '../../utils/routing'
+import { useTheme } from '../../theme/theme-context'
 import './app-header.css'
 
 type NavigationItem = {
 	label: string
 	to: string
 	end?: boolean
+}
+
+function ThemeToggleButton() {
+	const { theme, toggleTheme } = useTheme()
+	const isDarkTheme = theme === 'dark'
+	const label = isDarkTheme ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'
+
+	return (
+		<button className="header__theme-toggle" type="button" onClick={toggleTheme} aria-label={label} title={label}>
+			{isDarkTheme ? (
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="1.8" />
+					<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+				</svg>
+			) : (
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M21 14.8A8.5 8.5 0 1 1 9.2 3a7.2 7.2 0 1 0 11.8 11.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+				</svg>
+			)}
+		</button>
+	)
 }
 
 function HeaderNav({ items, ariaLabel = 'Основная навигация' }: { items: NavigationItem[]; ariaLabel?: string }) {
@@ -63,6 +85,7 @@ function GuestNavigation() {
 			</div>
 
 			<div className="header__actions">
+				<ThemeToggleButton />
 				<NavLink className="header__session-link" to={AppRoute.Login}>
 					Войти
 				</NavLink>
@@ -110,6 +133,8 @@ function AuthorizedNavigation() {
 						Записаться на прием
 					</Link>
 				)}
+
+				<ThemeToggleButton />
 
 				<button className="header__logout-button" type="button" onClick={handleLogout}>
 					Выйти

@@ -5,7 +5,7 @@ import ClientsManagement from '../../components/admin-panel/clients-management/c
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchUsersAction } from '../../store/api-action'
+import { fetchUsersAction } from '../../store/api-actions'
 import { getAdminUsers, getAdminUsersLoading, getUserData } from '../../store/selectors'
 import { isAdminUser } from '../../utils/routing'
 import '../admin-page/admin-page.css'

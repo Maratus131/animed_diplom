@@ -17,7 +17,7 @@ import {
 	publishDoctorSlotsAction,
 	saveDoctorScheduleAction,
 	saveDoctorScheduleOverrideAction,
-} from '../../store/api-action'
+} from '../../store/api-actions'
 import {
 	getDoctorScheduleOverrides,
 	getDoctorSchedules,

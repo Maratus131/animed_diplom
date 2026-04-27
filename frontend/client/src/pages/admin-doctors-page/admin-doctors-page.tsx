@@ -13,7 +13,7 @@ import {
 	fetchSpecializationsAction,
 	fetchUsersAction,
 	updateDoctorDataAction,
-} from '../../store/api-action'
+} from '../../store/api-actions'
 import {
 	getAdminUsers,
 	getAdminUsersLoading,

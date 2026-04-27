@@ -24,13 +24,13 @@
 
 .services-management__card:hover {
 	transform: translateY(-1px);
-	border-color: #ee7d3c;
-	box-shadow: 0 8px 20px rgba(238, 125, 60, 0.12);
+	border-color: rgba(49, 72, 99, 0.32);
+	box-shadow: 0 10px 24px rgba(49, 72, 99, 0.12);
 }
 
 .services-management__card--active {
-	border-color: #ee7d3c;
-	background: rgba(238, 125, 60, 0.1);
+	border-color: rgba(49, 72, 99, 0.42);
+	background: rgba(49, 72, 99, 0.08);
 }
 
 .services-management__card strong {
@@ -48,21 +48,10 @@
 	gap: 16px;
 }
 
-.services-management__field {
-	display: grid;
-	gap: 8px;
-	font-size: 14px;
-	color: #314863;
-}
-
 .services-management__actions {
 	display: flex;
 	justify-content: flex-end;
 	margin-top: 4px;
-}
-
-.services-management__field .app-field-select--multiple {
-	min-height: 140px;
 }
 
 @media (max-width: 1120px) {

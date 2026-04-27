@@ -12,7 +12,7 @@ import ProfileSidebar from '../../components/profile-page/profile-sidebar/profil
 import ProfileToolbar from '../../components/profile-page/profile-toolbar/profile-toolbar'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-action'
+import { fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-actions'
 import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
 import { AppointmentDto } from '../../types/appointment'
 import { EditClientFormData } from '../../types/edit-info'
