@@ -2,14 +2,20 @@ package com.example.animed.service;
 
 import com.example.animed.dto.DoctorDtoResponse;
 import com.example.animed.entity.Doctor;
+import com.example.animed.entity.AppointmentStatus;
 import com.example.animed.entity.Role;
 import com.example.animed.entity.Specialization;
 import com.example.animed.entity.User;
 import com.example.animed.exception.DoctorNotFoundException;
+import com.example.animed.exception.DoctorDeletionNotAllowedException;
 import com.example.animed.exception.LoginAlreadyExistsException;
 import com.example.animed.exception.SpecializationNotFoundException;
 import com.example.animed.exception.UserNotFoundException;
+import com.example.animed.repository.AppointmentRepository;
 import com.example.animed.repository.DoctorRepository;
+import com.example.animed.repository.DoctorScheduleOverrideRepository;
+import com.example.animed.repository.DoctorScheduleRepository;
+import com.example.animed.repository.DoctorSlotRepository;
 import com.example.animed.repository.RoleRepository;
 import com.example.animed.repository.SpecializationRepository;
 import com.example.animed.repository.UserRepository;
@@ -26,8 +32,13 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class DoctorService {
+    private static final String DEFAULT_DOCTOR_AVATAR = "doctors/avatars/doc_mock.png";
 
     private final DoctorRepository doctorRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final DoctorSlotRepository doctorSlotRepository;
+    private final DoctorScheduleRepository doctorScheduleRepository;
+    private final DoctorScheduleOverrideRepository doctorScheduleOverrideRepository;
     private final SpecializationRepository specializationRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -61,12 +72,18 @@ public class DoctorService {
         Doctor doctor = new Doctor();
         applyDoctorData(doctor, firstName, lastName, specializationId, user);
         String savedAvatar = fileStorageService.saveImage(avatar, "doctors/avatars");
-        doctor.setAvatar(savedAvatar);
+        doctor.setAvatar(savedAvatar != null ? savedAvatar : DEFAULT_DOCTOR_AVATAR);
         return mapToDto(doctorRepository.save(doctor));
     }
 
     public List<DoctorDtoResponse> getAllDoctors() {
         return doctorRepository.findAll().stream()
+                .map(this::mapToDto)
+                .toList();
+    }
+
+    public List<DoctorDtoResponse> getDoctorsByServiceId(Long serviceId) {
+        return doctorRepository.findAllByServiceId(serviceId).stream()
                 .map(this::mapToDto)
                 .toList();
     }
@@ -100,8 +117,12 @@ public class DoctorService {
         applyDoctorData(doctor, firstName, lastName, specializationId, user);
         String savedAvatar = fileStorageService.saveImage(avatar, "doctors/avatars");
         if (savedAvatar != null) {
-            fileStorageService.deleteFile(doctor.getAvatar());
+            if (!DEFAULT_DOCTOR_AVATAR.equals(doctor.getAvatar())) {
+                fileStorageService.deleteFile(doctor.getAvatar());
+            }
             doctor.setAvatar(savedAvatar);
+        } else if (doctor.getAvatar() == null || doctor.getAvatar().isBlank()) {
+            doctor.setAvatar(DEFAULT_DOCTOR_AVATAR);
         }
         return mapToDto(doctorRepository.save(doctor));
     }
@@ -109,7 +130,20 @@ public class DoctorService {
     @Transactional
     public void deleteDoctor(UUID doctorId) {
         Doctor doctor = getDoctorEntityById(doctorId);
-        fileStorageService.deleteFile(doctor.getAvatar());
+        List<AppointmentStatus> activeStatuses = List.of(AppointmentStatus.NEW, AppointmentStatus.CONFIRMED);
+        if (appointmentRepository.existsByDoctorDoctorIdAndStatusIn(doctorId, activeStatuses)) {
+            throw new DoctorDeletionNotAllowedException(doctorId);
+        }
+
+        List<AppointmentStatus> archiveStatuses = List.of(AppointmentStatus.CANCELLED, AppointmentStatus.COMPLETED);
+        appointmentRepository.deleteAll(appointmentRepository.findAllByDoctorDoctorIdAndStatusIn(doctorId, archiveStatuses));
+        doctorSlotRepository.deleteAll(doctorSlotRepository.findAllByDoctorDoctorId(doctorId));
+        doctorScheduleRepository.deleteAll(doctorScheduleRepository.findAllByDoctorDoctorIdOrderByDayOfWeek(doctorId));
+        doctorScheduleOverrideRepository.deleteAll(doctorScheduleOverrideRepository.findAllByDoctorDoctorIdOrderByDate(doctorId));
+
+        if (!DEFAULT_DOCTOR_AVATAR.equals(doctor.getAvatar())) {
+            fileStorageService.deleteFile(doctor.getAvatar());
+        }
         doctorRepository.delete(doctor);
     }
 
@@ -195,7 +229,11 @@ public class DoctorService {
         response.setDoctorId(doctor.getDoctorId());
         response.setFirstName(doctor.getFirstName());
         response.setLastName(doctor.getLastName());
-        response.setAvatar(fileStorageService.prepareUrl(baseUrl, doctor.getAvatar()));
+        String avatarPath = doctor.getAvatar();
+        if (avatarPath == null || avatarPath.isBlank()) {
+            avatarPath = DEFAULT_DOCTOR_AVATAR;
+        }
+        response.setAvatar(fileStorageService.prepareUrl(baseUrl, avatarPath));
         response.setSpecializationId(doctor.getSpecialization().getId());
         response.setSpecializationName(doctor.getSpecialization().getName());
         if (doctor.getUser() != null) {

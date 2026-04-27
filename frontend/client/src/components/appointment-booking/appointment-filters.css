@@ -1,0 +1,106 @@
+.appointments-page__panel {
+	background: #f8f5ef;
+	border-radius: 24px;
+	padding: 22px 0px;
+}
+
+.appointments-page__panel-head {
+	display: grid;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.appointments-page__panel-title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: #314863;
+}
+
+.appointments-page__panel-text {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.55;
+	color: rgba(49, 72, 99, 0.72);
+}
+
+.appointments-page__form {
+	display: grid;
+	gap: 18px;
+}
+
+.appointments-page__form-field {
+	display: grid;
+	gap: 8px;
+	font-size: 14px;
+	color: #314863;
+}
+
+.appointments-page__form-field span {
+	font-size: 14px;
+	font-weight: 500;
+	color: #314863;
+}
+
+.appointments-page__form .appointments-page__form-field {
+	margin-bottom: 18px;
+}
+
+.appointments-page__date-picker {
+	width: 100%;
+}
+
+.appointments-page__reason-input {
+	min-height: 120px;
+}
+
+.appointments-page__calendar-cell {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+.appointments-page__calendar-dot {
+	position: absolute;
+	left: 50%;
+	top: -8px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #ee7d3c;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.appointments-page__calendar-popup .ant-picker-header button:hover,
+.appointments-page__calendar-popup .ant-picker-year-btn:hover,
+.appointments-page__calendar-popup .ant-picker-month-btn:hover {
+	color: #ee7d3c !important;
+}
+
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-today .ant-picker-cell-inner::before {
+	border-color: #ee7d3c !important;
+}
+
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner,
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+	background: #ee7d3c !important;
+}
+
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-selected .appointments-page__calendar-dot,
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-start .appointments-page__calendar-dot,
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-end .appointments-page__calendar-dot {
+	background: #ffffff;
+}
+
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-hover-start:not(.ant-picker-cell-in-range) .ant-picker-cell-inner::after,
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-hover-end:not(.ant-picker-cell-in-range) .ant-picker-cell-inner::after,
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-in-range::before {
+	background: rgba(238, 125, 60, 0.12) !important;
+}
+
+.appointments-page__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-hover:not(.ant-picker-cell-selected):not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end) .ant-picker-cell-inner {
+	background: rgba(238, 125, 60, 0.12) !important;
+}

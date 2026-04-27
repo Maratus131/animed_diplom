@@ -17,6 +17,9 @@ export type AppointmentDto = {
     client_id: string;
     pet_id: string;
     pet_name: string;
+    service_id?: number | null;
+    service_name?: string | null;
+    service_price?: number | null;
     datetime: string;
     visit_reason: string;
     status: string;
@@ -26,6 +29,7 @@ export type AppointmentDto = {
 export type CreateAppointmentPayload = {
     client_id: string;
     pet_id: string;
+    service_id: number;
     slot_id: string;
     visit_reason: string;
     bot_summary?: string;

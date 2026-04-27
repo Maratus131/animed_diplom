@@ -1,0 +1,67 @@
+.appointment-slots {
+	background: #f8f5ef;
+	border-radius: 24px;
+	padding: 22px 24px;
+}
+
+.appointment-slots__head {
+	display: grid;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.appointment-slots__title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: #314863;
+}
+
+.appointment-slots__loader,
+.appointment-slots__empty {
+	min-height: 220px;
+	display: grid;
+	place-items: center;
+}
+
+.appointment-slots__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+	gap: 12px;
+}
+
+.appointment-slots__button {
+	border: 1px solid rgba(49, 72, 99, 0.15);
+	border-radius: 18px;
+	background: #ffffff;
+	padding: 16px 14px;
+	display: grid;
+	gap: 4px;
+	text-align: left;
+	cursor: pointer;
+	transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.appointment-slots__button:hover {
+	transform: translateY(-1px);
+	border-color: #ee7d3c;
+	box-shadow: 0 8px 20px rgba(238, 125, 60, 0.16);
+}
+
+.appointment-slots__button--selected {
+	border-color: #ee7d3c;
+	background: rgba(238, 125, 60, 0.12);
+}
+
+.appointment-slots__time {
+	font-size: 18px;
+	font-weight: 600;
+	color: #314863;
+}
+
+.appointment-slots__time--secondary {
+	font-size: 13px;
+	font-weight: 500;
+	color: rgba(49, 72, 99, 0.68);
+}

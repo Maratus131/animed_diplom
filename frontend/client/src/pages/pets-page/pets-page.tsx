@@ -4,19 +4,38 @@ import AddDiaryNoteModal from '../../components/add-diary-note-modal/add-diary-n
 import AppFooter from '../../components/app-footer/app-footer'
 import AppHeader from '../../components/app-header/app-header'
 import AddPetModal from '../../components/add-pet-modal/add-pet-modal'
+import ConfirmActionModal from '../../components/confirm-action-modal/confirm-action-modal'
 import EditPetModal from '../../components/edit-pet-modal/edit-pet-modal'
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
 import PetDiary from '../../components/pet-diary/pet-diary'
 import PetGallery from '../../components/pet-gallery/pet-gallery'
 import PetOverview from '../../components/pet-overview/pet-overview'
-import PetsSidebar from '../../components/pets-sidebar/pets-sidebar'
 import { PetSectionTabs } from '../../components/pet-section-tabs/pet-section-tabs'
+import PetsSidebar from '../../components/pets-sidebar/pets-sidebar'
 import VetHistory from '../../components/vet-history/vet-history'
-import { useAppDispatch, useAppSelector } from '../../hooks'
-import { addDiaryNoteAction, addPetPhotosAction, cancelAppointmentAction, createPetAction, deletePetPhotoAction, fetchClientAppointmentsAction, fetchDiaryNotesAction, fetchPetPhotosAction, fetchPetsInfoAction, updatePetAction } from '../../store/api-action'
-import { getClientAppointments, getClientAppointmentsLoading, getPetGalleryLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
-import { AddDiaryNoteFormData, AddPetFormData, PetDtoResponse } from '../../types/pet-info'
 import { AppRoute } from '../../const'
+import { useAppDispatch, useAppSelector } from '../../hooks'
+import {
+	addDiaryNoteAction,
+	addPetPhotosAction,
+	cancelAppointmentAction,
+	createPetAction,
+	deletePetPhotoAction,
+	fetchClientAppointmentsAction,
+	fetchDiaryNotesAction,
+	fetchPetPhotosAction,
+	fetchPetsInfoAction,
+	updatePetAction,
+} from '../../store/api-action'
+import {
+	getClientAppointments,
+	getClientAppointmentsLoading,
+	getPetGalleryLoading,
+	getPetsInfo,
+	getPetsInfoLoading,
+	getUserData,
+} from '../../store/selectors'
+import { AddDiaryNoteFormData, AddPetFormData, PetDtoResponse } from '../../types/pet-info'
 import { isAdminUser, isDoctorUser } from '../../utils/routing'
 import './pets-page.css'
 import '../../components/pet-section-tabs/pet-section-tabs.css'
@@ -33,6 +52,9 @@ function PetsPage() {
 	const [isAddPetOpen, setIsAddPetOpen] = useState(false)
 	const [isEditPetOpen, setIsEditPetOpen] = useState(false)
 	const [isAddDiaryNoteOpen, setIsAddDiaryNoteOpen] = useState(false)
+	const [isCancelAppointmentModalOpen, setIsCancelAppointmentModalOpen] = useState(false)
+	const [cancelAppointmentId, setCancelAppointmentId] = useState<string | null>(null)
+	const [isCancelSubmitting, setIsCancelSubmitting] = useState(false)
 	const [sectionMode, setSectionMode] = useState<'diary' | 'history'>('diary')
 
 	const diaryNotes = useAppSelector((state) => state.diaryNotes)
@@ -130,19 +152,26 @@ function PetsPage() {
 	}, [activePet?.id, clientAppointments])
 
 	const handleCancelAppointment = async (appointmentId: string) => {
+		setCancelAppointmentId(appointmentId)
+		setIsCancelAppointmentModalOpen(true)
+	}
+
+	const handleCancelAppointmentConfirm = async () => {
 		const clientId = user?.client_id
-		if (!clientId) {
+		if (!clientId || !cancelAppointmentId) {
 			return
 		}
 
-		const confirmed = window.confirm('Отменить прием?')
-		if (!confirmed) {
-			return
-		}
-
-		const resultAction = await dispatch(cancelAppointmentAction({ appointmentId }))
-		if (cancelAppointmentAction.fulfilled.match(resultAction)) {
-			dispatch(fetchClientAppointmentsAction(clientId))
+		setIsCancelSubmitting(true)
+		try {
+			const resultAction = await dispatch(cancelAppointmentAction({ appointmentId: cancelAppointmentId }))
+			if (cancelAppointmentAction.fulfilled.match(resultAction)) {
+				setIsCancelAppointmentModalOpen(false)
+				setCancelAppointmentId(null)
+				dispatch(fetchClientAppointmentsAction(clientId))
+			}
+		} finally {
+			setIsCancelSubmitting(false)
 		}
 	}
 
@@ -299,6 +328,21 @@ function PetsPage() {
 						onSubmit={handleAddDiaryNoteSubmit}
 					/>
 				)}
+				<ConfirmActionModal
+					open={isCancelAppointmentModalOpen}
+					onOpenChange={(open) => {
+						setIsCancelAppointmentModalOpen(open)
+						if (!open) {
+							setCancelAppointmentId(null)
+						}
+					}}
+					title="Отменить запись?"
+					description="Вы уверены, что хотите отменить запись на прием?"
+					confirmText="Отменить запись"
+					cancelText="Назад"
+					isLoading={isCancelSubmitting}
+					onConfirm={handleCancelAppointmentConfirm}
+				/>
 				<AppFooter />
 			</div>
 		</div>

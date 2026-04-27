@@ -1,0 +1,72 @@
+.services-management {
+	display: grid;
+	grid-template-columns: 320px 1fr;
+	gap: 20px;
+}
+
+.services-management__list {
+	display: grid;
+	gap: 12px;
+	align-content: start;
+}
+
+.services-management__card {
+	padding: 16px;
+	border-radius: 18px;
+	border: 1px solid rgba(49, 72, 99, 0.14);
+	background: rgba(49, 72, 99, 0.04);
+	text-align: left;
+	display: grid;
+	gap: 6px;
+	cursor: pointer;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.services-management__card:hover {
+	transform: translateY(-1px);
+	border-color: #ee7d3c;
+	box-shadow: 0 8px 20px rgba(238, 125, 60, 0.12);
+}
+
+.services-management__card--active {
+	border-color: #ee7d3c;
+	background: rgba(238, 125, 60, 0.1);
+}
+
+.services-management__card strong {
+	font-size: 16px;
+	color: #314863;
+}
+
+.services-management__card span {
+	font-size: 14px;
+	color: rgba(49, 72, 99, 0.74);
+}
+
+.services-management__form {
+	display: grid;
+	gap: 16px;
+}
+
+.services-management__field {
+	display: grid;
+	gap: 8px;
+	font-size: 14px;
+	color: #314863;
+}
+
+.services-management__actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 4px;
+}
+
+.services-management__field .app-field-select--multiple {
+	min-height: 140px;
+}
+
+@media (max-width: 1120px) {
+	.services-management {
+		grid-template-columns: 1fr;
+	}
+}

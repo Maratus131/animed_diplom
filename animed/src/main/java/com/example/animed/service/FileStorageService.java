@@ -21,18 +21,28 @@ public class FileStorageService {
         if (file == null || file.isEmpty()) {
             return null;
         }
-
         try {
             String projectDir = System.getProperty("user.dir");
             File uploadDir = new File(projectDir + "/" + ROOT + "/" + folder);
-            if (!uploadDir.exists()) uploadDir.mkdirs();
 
-            String extension = StringUtils.getFilenameExtension(file.getOriginalFilename());
+            if (!uploadDir.exists() && !uploadDir.mkdirs()) {
+                throw new RuntimeException("Не удалось создать папку: " + uploadDir.getAbsolutePath());
+            }
+
+            String originalFilename = file.getOriginalFilename();
+            String extension = StringUtils.getFilenameExtension(originalFilename);
+
+            if (extension == null || extension.isBlank()) {
+                extension = "png";
+            }
+
             String filename = UUID.randomUUID() + "." + extension;
             File destination = new File(uploadDir, filename);
 
             file.transferTo(destination);
+
             return folder + "/" + filename;
+
         } catch (IOException e) {
             throw new RuntimeException("Ошибка сохранения файла", e);
         }
@@ -47,7 +57,10 @@ public class FileStorageService {
     }
 
     public void deleteFile(String relativePath) {
-        if (relativePath == null || relativePath.isBlank() || relativePath.startsWith("http")) {
+        if (relativePath == null
+                || relativePath.isBlank()
+                || relativePath.startsWith("http")
+                || relativePath.startsWith("/")) {
             return;
         }
 

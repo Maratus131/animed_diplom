@@ -24,15 +24,6 @@
 	min-width: 220px;
 }
 
-.app-field-select.ant-select-focused {
-  --ant-select-active-border-color: #314863;
-  --ant-select-active-outline-color: rgba(49, 72, 99, 0.2);
-}
-
-.app-field-select:hover, .app-field-select:focus {
-	--ant-select-hover-border-color: #314863;
-}
-
 .pet-diary__sort {
 	width: 100%;
 }

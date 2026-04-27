@@ -1,0 +1,18 @@
+.appointments-hero {
+	display: grid;
+	gap: 16px;
+}
+
+.appointments-hero__title {
+	margin: 0;
+	font-size: 34px;
+	font-weight: 600;
+	line-height: 1.25;
+	color: #314863;
+}
+
+@media (max-width: 760px) {
+	.appointments-hero__title {
+		font-size: 28px;
+	}
+}

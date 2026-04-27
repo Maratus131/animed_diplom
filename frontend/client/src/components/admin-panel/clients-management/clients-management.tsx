@@ -10,16 +10,6 @@ function ClientsManagement({ users }: ClientsManagementProps) {
 
   return (
     <section className="admin-page__panel" aria-label="Клиенты">
-      <div className="admin-page__panel-head">
-        <div>
-          <h2 className="admin-page__panel-title">Клиенты</h2>
-          <p className="admin-page__panel-text">
-            Отдельная страница клиентов уже выделена. Сейчас здесь доступен обзор аккаунтов
-            с ролью клиента, чтобы не смешивать их с врачами и настройкой расписания.
-          </p>
-        </div>
-      </div>
-
       {clientUsers.length === 0 ? (
         <Empty description="Клиенты не найдены" />
       ) : (

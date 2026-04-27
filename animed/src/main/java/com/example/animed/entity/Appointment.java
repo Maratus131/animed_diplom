@@ -28,6 +28,10 @@ public class Appointment {
     @JoinColumn(name = "pet_id")
     private Pet pet;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_id")
+    private ServiceCatalog service;
+
     @Column(nullable = false)
     private Date datetime;
 

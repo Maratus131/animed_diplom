@@ -8,6 +8,7 @@ import com.example.animed.entity.Client;
 import com.example.animed.entity.Doctor;
 import com.example.animed.entity.DoctorSlot;
 import com.example.animed.entity.Pet;
+import com.example.animed.entity.ServiceCatalog;
 import com.example.animed.entity.User;
 import com.example.animed.exception.AppointmentNotFoundException;
 import com.example.animed.exception.ClientNotFoundException;
@@ -39,6 +40,7 @@ public class AppointmentService {
     private final DoctorSlotService doctorSlotService;
     private final AppointmentCardService appointmentCardService;
     private final UserRepository userRepository;
+    private final ServiceCatalogService serviceCatalogService;
 
     @Transactional
     public AppointmentDtoResponse createAppointment(CreateAppointmentDtoRequest request) {
@@ -46,6 +48,7 @@ public class AppointmentService {
                 .orElseThrow(() -> new ClientNotFoundException(request.getClientId()));
         Pet pet = petRepository.findById(request.getPetId())
                 .orElseThrow(() -> new PetNotFoundException(request.getPetId()));
+        ServiceCatalog service = serviceCatalogService.getServiceEntityById(request.getServiceId());
 
         Doctor doctor;
         DoctorSlot slot = null;
@@ -61,6 +64,12 @@ public class AppointmentService {
                     .orElseThrow(() -> new DoctorNotFoundException(request.getDoctorId()));
         }
 
+        boolean doctorProvidesService = doctor.getServices().stream()
+                .anyMatch(doctorService -> doctorService.getId().equals(service.getId()));
+        if (!doctorProvidesService) {
+            throw new IllegalArgumentException("Selected doctor does not provide selected service");
+        }
+
         if (!pet.getClient().getClientId().equals(client.getClientId())) {
             throw new PetOwnershipMismatchException();
         }
@@ -72,6 +81,7 @@ public class AppointmentService {
         appointment.setDoctor(doctor);
         appointment.setClient(client);
         appointment.setPet(pet);
+        appointment.setService(service);
         appointment.setDatetime(Timestamp.valueOf(slot != null
                 ? slot.getDate().atTime(slot.getStartTime())
                 : request.getDatetime()));
@@ -165,6 +175,11 @@ public class AppointmentService {
         response.setClientId(appointment.getClient().getClientId());
         response.setPetId(appointment.getPet().getPetId());
         response.setPetName(appointment.getPet().getName());
+        if (appointment.getService() != null) {
+            response.setServiceId(appointment.getService().getId());
+            response.setServiceName(appointment.getService().getName());
+            response.setServicePrice(appointment.getService().getPrice());
+        }
         response.setDatetime(toLocalDateTime(appointment));
         response.setVisitReason(appointment.getVisitReason());
         response.setStatus(appointment.getStatus().name());

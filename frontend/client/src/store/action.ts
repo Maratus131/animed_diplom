@@ -6,6 +6,7 @@ import { AppointmentDto, DoctorSlotDto } from "../types/appointment";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
+import { ServiceCatalogDto } from "../types/service";
 
 const setError = createAction('setError', (error: string | null) => ({
     payload: error
@@ -46,6 +47,8 @@ const setAdminUsers = createAction<AdminUserOption[]>('admin/setAdminUsers');
 const setAdminUsersLoading = createAction<boolean>('admin/setAdminUsersLoading');
 const setSpecializations = createAction<SpecializationOption[]>('admin/setSpecializations');
 const setSpecializationsLoading = createAction<boolean>('admin/setSpecializationsLoading');
+const setServices = createAction<ServiceCatalogDto[]>('services/setServices');
+const setServicesLoading = createAction<boolean>('services/setServicesLoading');
 const resetAppState = createAction('app/resetAppState');
 
 export {
@@ -76,5 +79,7 @@ export {
     setAdminUsersLoading,
     setSpecializations,
     setSpecializationsLoading,
+    setServices,
+    setServicesLoading,
     resetAppState,
 };

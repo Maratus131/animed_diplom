@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { store } from '../store';
-import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from '../store/action';
+import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from '../store/action';
 import { APIRoute, TIMEOUT_SHOW_ERROR } from '../const';
 import { AppointmentDto, CreateAppointmentPayload, DoctorSlotDto } from "../types/appointment";
 import { LoginRequest, RegisterClientRequest, RegisterClientResponse } from "../types/auth";
@@ -14,6 +14,7 @@ import { ClientInfo } from "../types/client-info";
 import { EditClientFormData } from "../types/edit-info";
 import { AddDiaryNoteFormData, AddPetFormData, PetApiDtoResponse, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleFormData, DoctorScheduleOverrideDto, DoctorScheduleOverrideFormData, PublishDoctorSlotsPayload } from "../types/schedule";
+import { ServiceCatalogDto, ServiceCatalogFormData } from "../types/service";
 
 function adaptPetDto(pet: PetApiDtoResponse): PetDtoResponse {
     return {
@@ -709,6 +710,85 @@ const fetchSpecializationsAction = createAsyncThunk<
     }
 );
 
+const fetchServicesAction = createAsyncThunk<
+    void,
+    undefined,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'services/fetchServices',
+    async (_arg, { dispatch, extra: api, rejectWithValue }) => {
+        dispatch(setServicesLoading(true));
+        try {
+            const { data } = await api.get<ServiceCatalogDto[]>(APIRoute.Services);
+            dispatch(setServices(data));
+        } catch (error) {
+            dispatch(setServices([]));
+            return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch services');
+        } finally {
+            dispatch(setServicesLoading(false));
+        }
+    }
+);
+
+const fetchDoctorsByServiceAction = createAsyncThunk<
+    DoctorDto[],
+    { serviceId: number },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'services/fetchDoctorsByService',
+    async ({ serviceId }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.get<DoctorDto[]>(`${APIRoute.Services}/${serviceId}/doctors`);
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to fetch doctors by service';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const createServiceAction = createAsyncThunk<
+    ServiceCatalogDto,
+    ServiceCatalogFormData,
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'services/createService',
+    async (payload, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.post<ServiceCatalogDto>(APIRoute.Services, payload);
+            dispatch(fetchServicesAction());
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to create service';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
+const updateServiceAction = createAsyncThunk<
+    ServiceCatalogDto,
+    { serviceId: number; payload: ServiceCatalogFormData },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'services/updateService',
+    async ({ serviceId, payload }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            const { data } = await api.put<ServiceCatalogDto>(`${APIRoute.Services}/${serviceId}`, payload);
+            dispatch(fetchServicesAction());
+            return data;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to update service';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
 const createDoctorAction = createAsyncThunk<
     DoctorDto,
     DoctorFormData,
@@ -779,6 +859,25 @@ const updateDoctorDataAction = createAsyncThunk<
     }
 );
 
+const deleteDoctorAction = createAsyncThunk<
+    void,
+    { doctorId: string },
+    { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+    'admin/deleteDoctor',
+    async ({ doctorId }, { dispatch, extra: api, rejectWithValue }) => {
+        try {
+            await api.delete(`${APIRoute.Doctors}/${doctorId}`);
+            dispatch(fetchDoctorsAction());
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to delete doctor';
+            dispatch(setError(message));
+            dispatch(clearErrorAction());
+            return rejectWithValue(message);
+        }
+    }
+);
+
 export {
     checkAuthAction,
     clearErrorAction,
@@ -809,6 +908,11 @@ export {
     publishDoctorSlotsAction,
     fetchUsersAction,
     fetchSpecializationsAction,
+    fetchServicesAction,
+    fetchDoctorsByServiceAction,
+    createServiceAction,
+    updateServiceAction,
     createDoctorAction,
     updateDoctorDataAction,
+    deleteDoctorAction,
 }

@@ -1,5 +1,6 @@
 .app-field-input,
-.app-field-textarea {
+.app-field-textarea,
+.app-field-select {
 	width: 100%;
 	border: 1px solid rgba(49, 72, 99, 0.18);
 	border-radius: 14px;
@@ -16,6 +17,29 @@
 	height: 42px;
 }
 
+.app-field-select {
+	height: 42px;
+	appearance: none;
+	-webkit-appearance: none;
+	background-image: linear-gradient(45deg, transparent 50%, #314863 50%), linear-gradient(135deg, #314863 50%, transparent 50%);
+	background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px);
+	background-size: 6px 6px, 6px 6px;
+	background-repeat: no-repeat;
+	padding-right: 34px;
+}
+
+.app-field-select--multiple {
+	height: auto;
+	min-height: 110px;
+	padding: 10px 12px;
+	background-image: none;
+}
+
+.app-field-select option {
+	color: #314863;
+	background: #ffffff;
+}
+
 .app-field-textarea {
 	min-height: 110px;
 	padding: 12px 14px;
@@ -28,18 +52,27 @@
 }
 
 .app-field-input:focus,
-.app-field-textarea:focus {
+.app-field-textarea:focus,
+.app-field-select:focus {
 	outline: none;
-	border-color: rgba(49, 72, 99, 0.42);
+	border-color: #314863;
 	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.14);
 	background: rgba(255, 255, 255, 0.9);
 }
 
-.app-field-select.ant-select {
-	width: 100%;
+.app-field-select:hover {
+	border-color: rgb(49, 72, 99);
+	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+	outline: none;
 }
 
-.app-field-select .ant-select-selector,
+.app-field-select:disabled,
+.app-field-input:disabled,
+.app-field-textarea:disabled {
+	opacity: 0.7;
+	cursor: not-allowed;
+}
+
 .app-field-date.ant-picker {
 	min-height: 42px !important;
 	border: 1px solid rgba(49, 72, 99, 0.18) !important;
@@ -49,40 +82,12 @@
 	padding-inline: 14px !important;
 }
 
-.app-field-select.ant-select-single {
-	height: 42px;
-}
-
-.app-field-select.ant-select-single .ant-select-selector {
-	height: 42px !important;
-	display: flex;
-	align-items: center;
-	padding-top: 0 !important;
-	padding-bottom: 0 !important;
-}
-
-.app-field-select.ant-select-single .ant-select-selection-item,
-.app-field-select.ant-select-single .ant-select-selection-placeholder {
-	line-height: 40px !important;
-}
-
-.app-field-select.ant-select-single .ant-select-selection-search,
-.app-field-select.ant-select-single .ant-select-selection-search-input {
-	height: 40px !important;
-}
-
-.app-field-select.ant-select-multiple .ant-select-selector {
-	padding-block: 6px !important;
-}
-
-.app-field-select.ant-select-focused .ant-select-selector,
 .app-field-date.ant-picker-focused {
-	border-color: rgba(49, 72, 99, 0.42) !important;
+	border-color: #314863 !important;
 	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.14) !important;
 	background: rgba(255, 255, 255, 0.9) !important;
 }
 
-.app-field-select .ant-select-selection-placeholder,
 .app-field-date .ant-picker-input > input::placeholder {
 	color: rgba(49, 72, 99, 0.52) !important;
 }

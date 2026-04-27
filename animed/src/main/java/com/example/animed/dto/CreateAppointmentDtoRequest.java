@@ -17,6 +17,9 @@ public class CreateAppointmentDtoRequest {
     @NotNull
     private UUID petId;
 
+    @NotNull
+    private Long serviceId;
+
     private LocalDateTime datetime;
 
     private UUID slotId;

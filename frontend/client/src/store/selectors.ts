@@ -5,6 +5,7 @@ import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/docto
 import { UserData } from "../types/user-data";
 import { PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule.ts";
+import { ServiceCatalogDto } from "../types/service.ts";
 
 export const getAuthorizationStatus = (state: State): AuthorizationStatusType => state.authorizationStatus;
 
@@ -28,3 +29,5 @@ export const getAdminUsers = (state: State): AdminUserOption[] => state.adminUse
 export const getAdminUsersLoading = (state: State): boolean => state.isAdminUsersLoading;
 export const getSpecializations = (state: State): SpecializationOption[] => state.specializations;
 export const getSpecializationsLoading = (state: State): boolean => state.isSpecializationsLoading;
+export const getServices = (state: State): ServiceCatalogDto[] => state.services;
+export const getServicesLoading = (state: State): boolean => state.isServicesLoading;

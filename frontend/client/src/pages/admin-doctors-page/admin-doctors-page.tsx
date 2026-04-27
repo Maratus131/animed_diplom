@@ -8,6 +8,7 @@ import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import {
 	createDoctorAction,
+	deleteDoctorAction,
 	fetchDoctorsAction,
 	fetchSpecializationsAction,
 	fetchUsersAction,
@@ -69,9 +70,7 @@ function AdminDoctorsPage() {
 	}
 
 	return (
-		<AdminShell
-			title="Врачи"
-		>
+		<AdminShell title="Врачи">
 			{successMessage && (
 				<Alert
 					type="success"
@@ -101,6 +100,16 @@ function AdminDoctorsPage() {
 					const resultAction = await dispatch(updateDoctorDataAction({ doctorId, payload }))
 					if (updateDoctorDataAction.fulfilled.match(resultAction)) {
 						setSuccessMessage('Данные врача обновлены.')
+						return true
+					}
+
+					return false
+				}}
+				onDeleteDoctor={async (doctorId) => {
+					const resultAction = await dispatch(deleteDoctorAction({ doctorId }))
+					if (deleteDoctorAction.fulfilled.match(resultAction)) {
+						setSuccessMessage('Врач удален.')
+						setSelectedDoctorId(null)
 						return true
 					}
 

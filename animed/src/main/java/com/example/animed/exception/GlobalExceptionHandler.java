@@ -2,6 +2,7 @@ package com.example.animed.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -50,6 +51,11 @@ public class GlobalExceptionHandler {
         return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
+    @ExceptionHandler(ServiceCatalogNotFoundException.class)
+    public ProblemDetail handleServiceCatalogNotFound(ServiceCatalogNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
     @ExceptionHandler(UserNotFoundException.class)
     public ProblemDetail handleUserNotFound(UserNotFoundException exception) {
         return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
@@ -72,6 +78,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DoctorSlotNotAvailableException.class)
     public ProblemDetail handleDoctorSlotNotAvailable(DoctorSlotNotAvailableException exception) {
+        return buildProblemDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(DoctorDeletionNotAllowedException.class)
+    public ProblemDetail handleDoctorDeletionNotAllowed(DoctorDeletionNotAllowedException exception) {
         return buildProblemDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 
@@ -108,6 +119,19 @@ public class GlobalExceptionHandler {
                 .orElse("Validation failed");
 
         return buildProblemDetail(HttpStatus.BAD_REQUEST, message);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        String message = exception.getMostSpecificCause() != null
+                ? exception.getMostSpecificCause().getMessage()
+                : "Data integrity violation";
+        return buildProblemDetail(HttpStatus.CONFLICT, message);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpectedException(Exception exception) {
+        return buildProblemDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
     }
 
     private ProblemDetail buildProblemDetail(HttpStatus status, String detail) {

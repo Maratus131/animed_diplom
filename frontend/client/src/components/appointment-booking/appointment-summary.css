@@ -1,0 +1,95 @@
+.appointment-summary {
+	background: #f8f5ef;
+	border-radius: 24px;
+	padding: 22px 24px;
+}
+
+.appointment-summary__head {
+	display: grid;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.appointment-summary__title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: #314863;
+}
+
+.appointment-summary__text {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.55;
+	color: rgba(49, 72, 99, 0.72);
+}
+
+.appointment-summary__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.appointment-summary__item {
+	display: grid;
+	gap: 6px;
+	padding: 14px 16px;
+	border-radius: 18px;
+	background: #ffffff;
+}
+
+.appointment-summary__item span,
+.appointment-summary__reason span {
+	font-size: 14px;
+	color: rgba(49, 72, 99, 0.72);
+}
+
+.appointment-summary__item strong {
+	font-size: 16px;
+	color: #314863;
+}
+
+.appointment-summary__reason {
+	margin-top: 18px;
+	padding: 16px 18px;
+	border-radius: 18px;
+	background: #ffffff;
+}
+
+.appointment-summary__reason p {
+	margin: 8px 0 0;
+	font-size: 15px;
+	line-height: 1.6;
+	color: #314863;
+}
+
+.appointment-summary__submit {
+	margin-top: 18px;
+	height: 50px;
+	border-radius: 999px;
+	background: #ee7d3c;
+	border: 1px solid #ee7d3c;
+	font-weight: 600;
+	color: #fff;
+	font-size: 16px;
+	cursor: pointer;
+	width: 250px;
+	transition: background-color 0.2s ease;
+}
+
+.appointment-summary__submit:hover:not(:disabled) {
+	background: #df6f2f;
+	border-color: #df6f2f;
+}
+
+.appointment-summary__submit--disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+	.appointment-summary__grid {
+		grid-template-columns: 1fr;
+	}
+}

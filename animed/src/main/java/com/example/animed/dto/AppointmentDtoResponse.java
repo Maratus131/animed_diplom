@@ -2,6 +2,7 @@ package com.example.animed.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -14,6 +15,9 @@ public class AppointmentDtoResponse {
     private UUID clientId;
     private UUID petId;
     private String petName;
+    private Long serviceId;
+    private String serviceName;
+    private BigDecimal servicePrice;
     private LocalDateTime datetime;
     private String visitReason;
     private String status;

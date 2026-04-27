@@ -1,18 +1,23 @@
-import { DatePicker, Form, Input, Select } from 'antd'
+import { DatePicker } from 'antd'
 import dayjs from 'dayjs'
 import { useMemo } from 'react'
 import { DoctorDto } from '../../types/doctor'
 import { PetDtoResponse } from '../../types/pet-info'
+import { ServiceCatalogDto } from '../../types/service'
+import './appointment-filters.css'
 
 type AppointmentFiltersProps = {
 	pets: PetDtoResponse[]
+	services: ServiceCatalogDto[]
 	doctors: DoctorDto[]
 	selectedPetId: string | null
+	selectedServiceId: number | null
 	selectedDoctorId: string | null
 	selectedDate: string
 	availableSlotDates: string[]
 	visitReason: string
 	onPetChange: (value: string) => void
+	onServiceChange: (value: number) => void
 	onDoctorChange: (value: string) => void
 	onDateChange: (value: string) => void
 	onVisibleMonthChange: (month: string) => void
@@ -21,13 +26,16 @@ type AppointmentFiltersProps = {
 
 function AppointmentFilters({
 	pets,
+	services,
 	doctors,
 	selectedPetId,
+	selectedServiceId,
 	selectedDoctorId,
 	selectedDate,
 	availableSlotDates,
 	visitReason,
 	onPetChange,
+	onServiceChange,
 	onDoctorChange,
 	onDateChange,
 	onVisibleMonthChange,
@@ -40,46 +48,76 @@ function AppointmentFilters({
 			<div className="appointments-page__panel-head">
 				<h2 className="appointments-page__panel-title">Параметры записи</h2>
 				<p className="appointments-page__panel-text">
-					Выберите питомца, врача и дату приёма, чтобы увидеть доступное время.
+					Сначала выберите услугу, затем врача и дату приёма, чтобы увидеть доступное время.
 				</p>
 			</div>
 
-			<Form layout="vertical" className="appointments-page__form">
-				<Form.Item label="Питомец">
-					<Select
-						value={selectedPetId ?? undefined}
-						onChange={onPetChange}
-						options={pets.map((pet) => ({
-							value: pet.id,
-							label: pet.petName,
-						}))}
-						placeholder="Выберите питомца"
-					/>
-				</Form.Item>
+			<div className="appointments-page__form">
+				<label className="appointments-page__form-field">
+					<span>Питомец</span>
+					<select
+						className="app-field-select"
+						value={selectedPetId ?? ''}
+						onChange={(event) => onPetChange(event.target.value)}
+					>
+						<option value="" disabled>Выберите питомца</option>
+						{pets.map((pet) => (
+							<option key={pet.id} value={pet.id}>{pet.petName}</option>
+						))}
+					</select>
+				</label>
 
-				<Form.Item label="Врач">
-					<Select
-						value={selectedDoctorId ?? undefined}
-						onChange={onDoctorChange}
-						options={doctors.map((doctor) => ({
-							value: doctor.doctor_id,
-							label: `${doctor.last_name} ${doctor.first_name} • ${doctor.specialization_name}`,
-						}))}
-						placeholder="Выберите врача"
-						showSearch
-						optionFilterProp="label"
-					/>
-				</Form.Item>
+				<label className="appointments-page__form-field">
+					<span>Услуга</span>
+					<select
+						className="app-field-select"
+						value={selectedServiceId?.toString() ?? ''}
+						onChange={(event) => {
+							const value = Number(event.target.value)
+							if (!Number.isNaN(value)) {
+								onServiceChange(value)
+							}
+						}}
+					>
+						<option value="" disabled>Выберите услугу</option>
+						{services.map((service) => (
+							<option key={service.id} value={service.id}>
+								{service.name} · {service.price} ₽
+							</option>
+						))}
+					</select>
+				</label>
 
-				<Form.Item label="Дата приёма">
+				<label className="appointments-page__form-field">
+					<span>Врач</span>
+					<select
+						className="app-field-select"
+						value={selectedDoctorId ?? ''}
+						onChange={(event) => onDoctorChange(event.target.value)}
+						disabled={!selectedServiceId}
+					>
+						<option value="" disabled>
+							{selectedServiceId ? 'Выберите врача' : 'Сначала выберите услугу'}
+						</option>
+						{doctors.map((doctor) => (
+							<option key={doctor.doctor_id} value={doctor.doctor_id}>
+								{doctor.last_name} {doctor.first_name} • {doctor.specialization_name}
+							</option>
+						))}
+					</select>
+				</label>
+
+				<label className="appointments-page__form-field">
+					<span>Дата приёма</span>
 					<DatePicker
 						value={selectedDate ? dayjs(selectedDate, 'YYYY-MM-DD') : null}
 						onChange={(date) => onDateChange(date ? date.format('YYYY-MM-DD') : '')}
 						onPanelChange={(value) => onVisibleMonthChange(value.format('YYYY-MM'))}
 						format="DD.MM.YYYY"
-						className="appointments-page__date-picker"
+						className="appointments-page__date-picker app-field-date"
 						popupClassName="appointments-page__calendar-popup"
 						allowClear={false}
+						disabled={!selectedDoctorId}
 						disabledDate={(current) => current.isBefore(dayjs().startOf('day'))}
 						cellRender={(current, info) => {
 							if (info.type !== 'date') {
@@ -98,18 +136,20 @@ function AppointmentFilters({
 							)
 						}}
 					/>
-				</Form.Item>
+				</label>
 
-				<Form.Item label="Комментарий к визиту">
-					<Input.TextArea
+				<label className="appointments-page__form-field">
+					<span>Комментарий к визиту</span>
+					<textarea
+						className="app-field-textarea appointments-page__reason-input"
 						value={visitReason}
 						onChange={(event) => onVisitReasonChange(event.target.value)}
 						placeholder="Опишите причину визита"
 						rows={5}
 						maxLength={1000}
 					/>
-				</Form.Item>
-			</Form>
+				</label>
+			</div>
 		</section>
 	)
 }

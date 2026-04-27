@@ -1,6 +1,7 @@
 package com.example.animed.configuration;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -42,6 +43,8 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
@@ -50,6 +53,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/specializations/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/services/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/services/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/services/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/services/**").hasAnyRole("ADMIN", "DOCTOR", "CLIENT")
                         .requestMatchers(HttpMethod.POST, "/doctors").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/doctors/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/doctors/**").hasRole("ADMIN")

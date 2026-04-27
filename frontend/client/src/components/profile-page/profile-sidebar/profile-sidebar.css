@@ -1,0 +1,133 @@
+.profile-sidebar {
+	display: grid;
+	gap: 26px;
+}
+
+.profile-sidebar__card,
+.profile-sidebar__stats {
+	background: #f8f5ef;
+	border-radius: 20px;
+	border: 1px solid rgba(49, 72, 99, 0.25);
+}
+
+.profile-sidebar__card {
+	padding: 18px 18px 20px;
+	text-align: center;
+}
+
+.profile-sidebar__avatar {
+	width: 108px;
+	height: 108px;
+	border-radius: 999px;
+	background: #ffffff;
+	display: grid;
+	place-items: center;
+	margin: 4px auto 14px;
+}
+
+.profile-sidebar__avatar-inner {
+	width: 100px;
+	height: 100px;
+	border-radius: 999px;
+	background: #f5f3f0;
+	display: grid;
+	place-items: center;
+}
+
+.profile-sidebar__avatar-icon {
+	width: 52px;
+	height: 52px;
+}
+
+.profile-sidebar__avatar-icon path {
+	stroke: rgba(49, 72, 99, 0.3);
+	stroke-width: 2;
+	fill: none;
+}
+
+.profile-sidebar__name {
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 24px;
+	color: #314863;
+	margin-top: 2px;
+}
+
+.profile-sidebar__login {
+	margin-top: 6px;
+	font-size: 12px;
+	line-height: 15px;
+	color: rgba(49, 72, 99, 0.6);
+}
+
+.profile-sidebar__status {
+	margin: 12px auto 0;
+	width: fit-content;
+	padding: 4px 10px;
+	border-radius: 17px;
+	background: #cfffde;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.profile-sidebar__status-dot {
+	width: 5px;
+	height: 5px;
+	border-radius: 999px;
+	background: #16a34a;
+}
+
+.profile-sidebar__status-text {
+	font-size: 12px;
+	line-height: 1;
+	color: #16a34a;
+}
+
+.profile-sidebar__stats {
+	padding: 16px 16px 18px;
+}
+
+.profile-sidebar__stats-title {
+	margin: 0 0 18px;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 22px;
+	color: #314863;
+}
+
+.profile-sidebar__row {
+	display: grid;
+	gap: 6px;
+	margin-top: 14px;
+}
+
+.profile-sidebar__label {
+	font-size: 16px;
+	line-height: 19px;
+	color: rgba(49, 72, 99, 0.8);
+}
+
+.profile-sidebar__value {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 19px;
+	color: #314863;
+}
+
+@media (max-width: 1100px) {
+	.profile-sidebar {
+		grid-template-columns: 260px 1fr;
+		align-items: start;
+	}
+
+	.profile-sidebar__stats {
+		height: 100%;
+	}
+}
+
+@media (max-width: 760px) {
+	.profile-sidebar {
+		grid-template-columns: 1fr;
+	}
+}

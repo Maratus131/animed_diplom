@@ -1,10 +1,13 @@
 import { DoctorSlotDto } from '../../types/appointment'
 import { DoctorDto } from '../../types/doctor'
 import { PetDtoResponse } from '../../types/pet-info'
+import { ServiceCatalogDto } from '../../types/service'
 import { formatDateLong } from '../../utils/date'
+import './appointment-summary.css'
 
 type AppointmentSummaryProps = {
 	selectedPet: PetDtoResponse | null
+	selectedService: ServiceCatalogDto | null
 	selectedDoctor: DoctorDto | null
 	selectedDate: string
 	selectedSlot: DoctorSlotDto | null
@@ -15,6 +18,7 @@ type AppointmentSummaryProps = {
 
 function AppointmentSummary({
 	selectedPet,
+	selectedService,
 	selectedDoctor,
 	selectedDate,
 	selectedSlot,
@@ -22,50 +26,58 @@ function AppointmentSummary({
 	isSubmitting,
 	onSubmit,
 }: AppointmentSummaryProps) {
-	const isSubmitDisabled = !selectedPet || !selectedDoctor || !selectedSlot || !visitReason.trim()
+	const isSubmitDisabled = !selectedPet || !selectedService || !selectedDoctor || !selectedSlot || !visitReason.trim()
 
 	return (
-		<section className="appointments-page__panel appointments-page__panel--summary" aria-label="Подтверждение записи">
-			<div className="appointments-page__panel-head">
-				<h2 className="appointments-page__panel-title">Подтверждение записи</h2>
-				<p className="appointments-page__panel-text">
+		<section className="appointment-summary" aria-label="Подтверждение записи">
+			<div className="appointment-summary__head">
+				<h2 className="appointment-summary__title">Подтверждение записи</h2>
+				<p className="appointment-summary__text">
 					Проверьте выбранные данные перед созданием приема.
 				</p>
 			</div>
 
-			<div className="appointments-page__summary-grid">
-				<div className="appointments-page__summary-item">
+			<div className="appointment-summary__grid">
+				<div className="appointment-summary__item">
 					<span>Питомец</span>
 					<strong>{selectedPet?.petName ?? 'Не выбран'}</strong>
 				</div>
-				<div className="appointments-page__summary-item">
+				<div className="appointment-summary__item">
+					<span>Услуга</span>
+					<strong>{selectedService?.name ?? 'Не выбрана'}</strong>
+				</div>
+				<div className="appointment-summary__item">
+					<span>Стоимость</span>
+					<strong>{selectedService ? `${selectedService.price} ₽` : '—'}</strong>
+				</div>
+				<div className="appointment-summary__item">
 					<span>Врач</span>
 					<strong>
 						{selectedDoctor ? `${selectedDoctor.last_name} ${selectedDoctor.first_name}` : 'Не выбран'}
 					</strong>
 				</div>
-				<div className="appointments-page__summary-item">
+				<div className="appointment-summary__item">
 					<span>Специализация</span>
 					<strong>{selectedDoctor?.specialization_name ?? '—'}</strong>
 				</div>
-				<div className="appointments-page__summary-item">
+				<div className="appointment-summary__item">
 					<span>Дата</span>
 					<strong>{selectedDate ? formatDateLong(selectedDate) : 'Не выбрана'}</strong>
 				</div>
-				<div className="appointments-page__summary-item">
+				<div className="appointment-summary__item">
 					<span>Время</span>
 					<strong>{selectedSlot ? `${selectedSlot.start_time.slice(0, 5)} - ${selectedSlot.end_time.slice(0, 5)}` : 'Не выбрано'}</strong>
 				</div>
 			</div>
 
-			<div className="appointments-page__summary-reason">
+			<div className="appointment-summary__reason">
 				<span>Комментарий к визиту</span>
 				<p>{visitReason.trim() || 'Не заполнен'}</p>
 			</div>
 
 			<button
 				type="button"
-				className={`appointments-page__submit-button ${isSubmitDisabled ? 'appointments-page__submit-button--disabled' : ''}`}
+				className={`appointment-summary__submit ${isSubmitDisabled ? 'appointment-summary__submit--disabled' : ''}`}
 				onClick={onSubmit}
 				disabled={isSubmitDisabled}
 			>

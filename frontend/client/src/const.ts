@@ -15,6 +15,7 @@ const APIRoute = {
     Diary: '/diary',
     Doctors: '/doctors',
     Slots: '/slots',
+    Services: '/services',
     Appointments: '/appointments',
     Users: '/users',
     Specializations: '/specializations',

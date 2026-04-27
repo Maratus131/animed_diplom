@@ -32,13 +32,11 @@
 .admin-page__panel {
 	background: #f8f5ef;
 	border-radius: 24px;
-	padding: 24px;
 	box-shadow: 0 10px 32px rgba(49, 72, 99, 0.08);
 }
 
 .admin-page__panel .ant-input,
 .admin-page__panel .ant-input-affix-wrapper,
-.admin-page__panel .ant-select-selector,
 .admin-page__panel .ant-picker,
 .admin-page__panel .ant-input-number,
 .admin-page__panel .ant-input-number-affix-wrapper {
@@ -47,7 +45,6 @@
 }
 
 .admin-page__panel .ant-input-affix-wrapper,
-.admin-page__panel .ant-select-selector,
 .admin-page__panel .ant-picker,
 .admin-page__panel .ant-input-number {
 	border-color: rgba(49, 72, 99, 0.18);
@@ -55,7 +52,6 @@
 
 .admin-page__panel .ant-input:focus,
 .admin-page__panel .ant-input-affix-wrapper-focused,
-.admin-page__panel .ant-select-focused .ant-select-selector,
 .admin-page__panel .ant-picker-focused,
 .admin-page__panel .ant-input-number-focused {
 	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.14) !important;
@@ -155,9 +151,11 @@
 	grid-template-columns: 70px 1fr;
 	gap: 14px;
 	align-items: center;
-
 	cursor: pointer;
-	padding: 10px 0;
+}
+
+.admin-page__doctor-photo-input {
+	display: none;
 }
 
 .admin-page__doctor-photo--upload {
@@ -247,6 +245,10 @@
 	margin-top: 4px;
 }
 
+.admin-page__actions--gap {
+	gap: 10px;
+}
+
 .admin-page__overrides-layout {
 	display: grid;
 	grid-template-columns: 1.1fr 0.9fr;
@@ -316,7 +318,6 @@
 
 .admin-page__form-field input,
 .admin-page__form-field select {
-	height: 42px;
 	border: 1px solid #cbd5e1;
 	border-radius: 10px;
 	padding: 0 12px;
@@ -351,6 +352,16 @@
 
 .admin-page__button--primary:hover:not(:disabled) {
 	background: #d86a2e;
+}
+
+.admin-page__button--danger {
+	background: #ffffff;
+	color: #b42318;
+	border-color: rgba(180, 35, 24, 0.35);
+}
+
+.admin-page__button--danger:hover:not(:disabled) {
+	background: rgba(180, 35, 24, 0.1);
 }
 
 .admin-page__button:disabled {

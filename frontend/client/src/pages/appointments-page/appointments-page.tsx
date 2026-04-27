@@ -1,4 +1,3 @@
-import { Alert } from 'antd'
 import dayjs from 'dayjs'
 import { Navigate } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
@@ -7,12 +6,29 @@ import AppHeader from '../../components/app-header/app-header'
 import AppointmentFilters from '../../components/appointment-booking/appointment-filters'
 import AppointmentSlots from '../../components/appointment-booking/appointment-slots'
 import AppointmentSummary from '../../components/appointment-booking/appointment-summary'
+import AppointmentsHero from '../../components/appointments-page/appointments-hero/appointments-hero'
+import AppointmentsUnavailable from '../../components/appointments-page/appointments-unavailable/appointments-unavailable'
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
 import { APIRoute, AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { api } from '../../services/api'
-import { createAppointmentAction, fetchDoctorSlotsAction, fetchDoctorsAction, fetchPetsInfoAction } from '../../store/api-action'
-import { getDoctorSlots, getDoctorSlotsLoading, getDoctors, getDoctorsLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
+import {
+	createAppointmentAction,
+	fetchDoctorSlotsAction,
+	fetchDoctorsByServiceAction,
+	fetchPetsInfoAction,
+	fetchServicesAction,
+} from '../../store/api-action'
+import {
+	getDoctorSlots,
+	getDoctorSlotsLoading,
+	getPetsInfo,
+	getPetsInfoLoading,
+	getServices,
+	getServicesLoading,
+	getUserData,
+} from '../../store/selectors'
+import { DoctorDto } from '../../types/doctor'
 import { isAdminUser, isDoctorUser } from '../../utils/routing'
 import './appointments-page.css'
 
@@ -21,12 +37,15 @@ function AppointmentsPage() {
 	const user = useAppSelector(getUserData)
 	const pets = useAppSelector(getPetsInfo)
 	const isPetsLoading = useAppSelector(getPetsInfoLoading)
-	const doctors = useAppSelector(getDoctors)
-	const isDoctorsLoading = useAppSelector(getDoctorsLoading)
+	const services = useAppSelector(getServices)
+	const isServicesLoading = useAppSelector(getServicesLoading)
 	const doctorSlots = useAppSelector(getDoctorSlots)
 	const isDoctorSlotsLoading = useAppSelector(getDoctorSlotsLoading)
 
 	const [selectedPetId, setSelectedPetId] = useState<string | null>(null)
+	const [selectedServiceId, setSelectedServiceId] = useState<number | null>(null)
+	const [serviceDoctors, setServiceDoctors] = useState<DoctorDto[]>([])
+	const [isServiceDoctorsLoading, setIsServiceDoctorsLoading] = useState(false)
 	const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null)
 	const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10))
 	const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null)
@@ -43,7 +62,7 @@ function AppointmentsPage() {
 		}
 
 		dispatch(fetchPetsInfoAction(user.client_id))
-		dispatch(fetchDoctorsAction())
+		dispatch(fetchServicesAction())
 	}, [dispatch, user?.client_id])
 
 	useEffect(() => {
@@ -53,13 +72,56 @@ function AppointmentsPage() {
 	}, [pets, selectedPetId])
 
 	useEffect(() => {
-		if (!selectedDoctorId && doctors.length > 0) {
-			setSelectedDoctorId(doctors[0].doctor_id)
+		if (!selectedServiceId && services.length > 0) {
+			setSelectedServiceId(services[0].id)
 		}
-	}, [doctors, selectedDoctorId])
+	}, [services, selectedServiceId])
+
+	useEffect(() => {
+		if (!selectedServiceId) {
+			setServiceDoctors([])
+			setSelectedDoctorId(null)
+			return
+		}
+
+		let isMounted = true
+		setIsServiceDoctorsLoading(true)
+		dispatch(fetchDoctorsByServiceAction({ serviceId: selectedServiceId }))
+			.then((resultAction) => {
+				if (!isMounted) {
+					return
+				}
+
+				if (fetchDoctorsByServiceAction.fulfilled.match(resultAction)) {
+					const doctors = resultAction.payload
+					setServiceDoctors(doctors)
+
+					setSelectedDoctorId((prevDoctorId) => {
+						if (prevDoctorId && doctors.some((doctor) => doctor.doctor_id === prevDoctorId)) {
+							return prevDoctorId
+						}
+						return doctors[0]?.doctor_id ?? null
+					})
+					return
+				}
+
+				setServiceDoctors([])
+				setSelectedDoctorId(null)
+			})
+			.finally(() => {
+				if (isMounted) {
+					setIsServiceDoctorsLoading(false)
+				}
+			})
+
+		return () => {
+			isMounted = false
+		}
+	}, [dispatch, selectedServiceId])
 
 	useEffect(() => {
 		if (!selectedDoctorId || !selectedDate) {
+			setSelectedSlotId(null)
 			return
 		}
 
@@ -82,8 +144,8 @@ function AppointmentsPage() {
 
 		api.get<string[]>(`${APIRoute.Slots}/doctor/${selectedDoctorId}/available-dates`, {
 			params: {
-				dateFrom: monthStart.format('YYYY-MM-DD'),
-				dateTo: monthEnd.format('YYYY-MM-DD'),
+				date_from: monthStart.format('YYYY-MM-DD'),
+				date_to: monthEnd.format('YYYY-MM-DD'),
 			},
 		})
 			.then(({ data }) => {
@@ -103,8 +165,8 @@ function AppointmentsPage() {
 	}, [availableDatesVersion, selectedDoctorId, visibleMonth])
 
 	const availableSlots = useMemo(
-		() => doctorSlots.filter((slot) => slot.status === 'AVAILABLE'),
-		[doctorSlots]
+		() => (selectedDoctorId ? doctorSlots.filter((slot) => slot.status === 'AVAILABLE') : []),
+		[doctorSlots, selectedDoctorId]
 	)
 
 	const selectedPet = useMemo(
@@ -112,9 +174,14 @@ function AppointmentsPage() {
 		[pets, selectedPetId]
 	)
 
+	const selectedService = useMemo(
+		() => services.find((service) => service.id === selectedServiceId) ?? null,
+		[services, selectedServiceId]
+	)
+
 	const selectedDoctor = useMemo(
-		() => doctors.find((doctor) => doctor.doctor_id === selectedDoctorId) ?? null,
-		[doctors, selectedDoctorId]
+		() => serviceDoctors.find((doctor) => doctor.doctor_id === selectedDoctorId) ?? null,
+		[selectedDoctorId, serviceDoctors]
 	)
 
 	const selectedSlot = useMemo(
@@ -122,7 +189,7 @@ function AppointmentsPage() {
 		[availableSlots, selectedSlotId]
 	)
 
-	if (!user || isPetsLoading || isDoctorsLoading) {
+	if (!user || isPetsLoading || isServicesLoading) {
 		return <LoadingSpinner />
 	}
 
@@ -141,13 +208,7 @@ function AppointmentsPage() {
 					<AppHeader />
 
 					<main className="appointments-page__main">
-						<section className="appointments-page__panel">
-							<h1 className="appointments-page__title">Запись недоступна</h1>
-							<p className="appointments-page__subtitle">
-								Эта форма предназначена для клиентских профилей. Для управления врачами и
-								слотами используйте админ-панель.
-							</p>
-						</section>
+						<AppointmentsUnavailable />
 					</main>
 
 					<AppFooter />
@@ -162,35 +223,29 @@ function AppointmentsPage() {
 				<AppHeader />
 
 				<main className="appointments-page__main">
-					<div className="appointments-page__hero">
-						<div>
-							<h1 className="appointments-page__title">Запись на прием</h1>
-							<p className="appointments-page__subtitle">
-								Выберите врача, дату и удобный слот, а затем подтвердите запись.
-							</p>
-						</div>
-
-						{successMessage && (
-							<Alert
-								type="success"
-								showIcon
-								message={successMessage}
-								closable
-								onClose={() => setSuccessMessage(null)}
-							/>
-						)}
-					</div>
+					<AppointmentsHero
+						successMessage={successMessage}
+						onCloseMessage={() => setSuccessMessage(null)}
+					/>
 
 					<div className="appointments-page__grid">
 						<AppointmentFilters
 							pets={pets}
-							doctors={doctors}
+							services={services}
+							doctors={serviceDoctors}
 							selectedPetId={selectedPetId}
+							selectedServiceId={selectedServiceId}
 							selectedDoctorId={selectedDoctorId}
 							selectedDate={selectedDate}
 							availableSlotDates={availableSlotDates}
 							visitReason={visitReason}
 							onPetChange={setSelectedPetId}
+							onServiceChange={(serviceId) => {
+								setSelectedServiceId(serviceId)
+								setSelectedSlotId(null)
+								setSelectedDoctorId(null)
+								setAvailableSlotDates([])
+							}}
 							onDoctorChange={(doctorId) => {
 								setSelectedDoctorId(doctorId)
 								setSelectedSlotId(null)
@@ -208,20 +263,22 @@ function AppointmentsPage() {
 						<div className="appointments-page__content">
 							<AppointmentSlots
 								slots={availableSlots}
-								isLoading={isDoctorSlotsLoading}
+								isLoading={isDoctorSlotsLoading || isServiceDoctorsLoading}
+								isDoctorSelected={Boolean(selectedDoctorId)}
 								selectedSlotId={selectedSlotId}
 								onSelectSlot={setSelectedSlotId}
 							/>
 
 							<AppointmentSummary
 								selectedPet={selectedPet}
+								selectedService={selectedService}
 								selectedDoctor={selectedDoctor}
 								selectedDate={selectedDate}
 								selectedSlot={selectedSlot}
 								visitReason={visitReason}
 								isSubmitting={isSubmitting}
 								onSubmit={async () => {
-									if (!user.client_id || !selectedPetId || !selectedSlotId || !visitReason.trim()) {
+									if (!user.client_id || !selectedPetId || !selectedServiceId || !selectedSlotId || !visitReason.trim()) {
 										return
 									}
 
@@ -230,6 +287,7 @@ function AppointmentsPage() {
 										const resultAction = await dispatch(createAppointmentAction({
 											client_id: user.client_id,
 											pet_id: selectedPetId,
+											service_id: selectedServiceId,
 											slot_id: selectedSlotId,
 											visit_reason: visitReason.trim(),
 										}))

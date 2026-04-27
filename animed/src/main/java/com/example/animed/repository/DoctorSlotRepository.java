@@ -15,6 +15,8 @@ public interface DoctorSlotRepository extends JpaRepository<DoctorSlot, UUID> {
 
     List<DoctorSlot> findAllByDoctorDoctorIdAndDateOrderByStartTime(UUID doctorId, LocalDate date);
 
+    List<DoctorSlot> findAllByDoctorDoctorId(UUID doctorId);
+
     List<DoctorSlot> findAllByDoctorDoctorIdAndDateBetweenOrderByDateAscStartTimeAsc(UUID doctorId, LocalDate dateFrom, LocalDate dateTo);
 
     List<DoctorSlot> findAllByDoctorDoctorIdAndDateBetweenAndStatusOrderByDateAscStartTimeAsc(UUID doctorId, LocalDate dateFrom, LocalDate dateTo, DoctorSlotStatus status);

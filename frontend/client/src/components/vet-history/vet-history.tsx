@@ -14,11 +14,10 @@ type VetVisitDto = {
 type VetHistoryProps = {
 	visits: VetVisitDto[]
 	isLoading?: boolean
-	onAddVisit?: () => void
 	onCancelVisit?: (visitId: string) => void | Promise<void>
 }
 
-function VetHistory({ visits, isLoading, onAddVisit, onCancelVisit }: VetHistoryProps) {
+function VetHistory({ visits, isLoading, onCancelVisit }: VetHistoryProps) {
 	const [currentPage, setCurrentPage] = useState(1)
 	const itemsPerPage = 4
 
@@ -37,12 +36,6 @@ function VetHistory({ visits, isLoading, onAddVisit, onCancelVisit }: VetHistory
 
 	return (
 		<section className="vet-history">
-			{onAddVisit && (
-				<button className="vet-history__add-button" type="button" onClick={onAddVisit}>
-					Добавить визит к врачу
-				</button>
-			)}
-
 			{isLoading ? (
 				<p>Загрузка...</p>
 			) : visits?.length === 0 ? (
@@ -61,7 +54,7 @@ function VetHistory({ visits, isLoading, onAddVisit, onCancelVisit }: VetHistory
 										{item.statusLabel}
 									</span>
 								</div>
-								<p className="vet-history__vet">{item.vetName}</p>
+								<p className="vet-history__vet">Врач: {item.vetName}</p>
 								{item.notes ? <p className="vet-history__notes">{item.notes}</p> : null}
 
 								{onCancelVisit && item.statusTone === 'planned' && (item.datetimeMs ?? 0) > Date.now() ? (

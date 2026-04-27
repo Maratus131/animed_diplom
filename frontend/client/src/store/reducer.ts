@@ -1,13 +1,14 @@
 import { createReducer } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { AuthorizationStatus } from "../const";
-import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
+import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
 import { AppointmentDto, DoctorSlotDto } from "../types/appointment";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { UserData } from "../types/user-data";
 import { ClientInfo } from "../types/client-info";
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
+import { ServiceCatalogDto } from "../types/service";
 
 export type InitialState = {
   authorizationStatus: AuthorizationStatusType;
@@ -36,6 +37,8 @@ export type InitialState = {
   isAdminUsersLoading: boolean;
   specializations: SpecializationOption[];
   isSpecializationsLoading: boolean;
+  services: ServiceCatalogDto[];
+  isServicesLoading: boolean;
 }
 
 const initialState: InitialState = {
@@ -65,6 +68,8 @@ const initialState: InitialState = {
   isAdminUsersLoading: false,
   specializations: [],
   isSpecializationsLoading: false,
+  services: [],
+  isServicesLoading: false,
 };
 
 const reducer = createReducer(initialState, (builder) => {
@@ -157,6 +162,12 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setSpecializationsLoading, (state, action) => {
       state.isSpecializationsLoading = action.payload;
+    })
+    .addCase(setServices, (state, action) => {
+      state.services = action.payload;
+    })
+    .addCase(setServicesLoading, (state, action) => {
+      state.isServicesLoading = action.payload;
     })
 });
 
