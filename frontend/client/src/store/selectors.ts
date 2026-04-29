@@ -15,6 +15,8 @@ export const getPetsInfoLoading = (state: State): boolean => state.isPetsInfoLoa
 export const getPetGalleryLoading = (state: State): boolean => state.isPetGalleryLoading;
 export const getDoctors = (state: State): DoctorDto[] => state.doctors;
 export const getDoctorsLoading = (state: State): boolean => state.isDoctorsLoading;
+export const getDoctorInfo = (state: State): DoctorDto | null => state.doctorInfo;
+export const getDoctorInfoLoading = (state: State): boolean => state.isDoctorInfoLoading;
 export const getDoctorSlots = (state: State): DoctorSlotDto[] => state.doctorSlots;
 export const getDoctorSlotsLoading = (state: State): boolean => state.isDoctorSlotsLoading;
 export const getDoctorAppointments = (state: State): AppointmentDto[] => state.doctorAppointments;

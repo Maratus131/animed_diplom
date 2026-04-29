@@ -7,85 +7,85 @@ import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import {
-	createServiceAction,
-	fetchDoctorsAction,
-	fetchServicesAction,
-	updateServiceAction,
+  createServiceAction,
+  fetchDoctorsAction,
+  fetchServicesAction,
+  updateServiceAction,
 } from '../../store/api-actions'
 import {
-	getDoctors,
-	getDoctorsLoading,
-	getServices,
-	getServicesLoading,
-	getUserData,
+  getDoctors,
+  getDoctorsLoading,
+  getServices,
+  getServicesLoading,
+  getUserData,
 } from '../../store/selectors'
 import { ServiceCatalogFormData } from '../../types/service'
 import { isAdminUser } from '../../utils/routing'
 import '../admin-page/admin-page.css'
 
 function AdminServicesPage() {
-	const dispatch = useAppDispatch()
-	const user = useAppSelector(getUserData)
-	const doctors = useAppSelector(getDoctors)
-	const isDoctorsLoading = useAppSelector(getDoctorsLoading)
-	const services = useAppSelector(getServices)
-	const isServicesLoading = useAppSelector(getServicesLoading)
-	const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const dispatch = useAppDispatch()
+  const user = useAppSelector(getUserData)
+  const doctors = useAppSelector(getDoctors)
+  const isDoctorsLoading = useAppSelector(getDoctorsLoading)
+  const services = useAppSelector(getServices)
+  const isServicesLoading = useAppSelector(getServicesLoading)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
-	useEffect(() => {
-		if (!isAdminUser(user)) {
-			return
-		}
+  useEffect(() => {
+    if (!isAdminUser(user)) {
+      return
+    }
 
-		dispatch(fetchDoctorsAction())
-		dispatch(fetchServicesAction())
-	}, [dispatch, user])
+    dispatch(fetchDoctorsAction())
+    dispatch(fetchServicesAction())
+  }, [dispatch, user])
 
-	if (!user || isDoctorsLoading || isServicesLoading) {
-		return <LoadingSpinner />
-	}
+  if (!user || isDoctorsLoading || isServicesLoading) {
+    return <LoadingSpinner />
+  }
 
-	if (!isAdminUser(user)) {
-		return <Navigate to={AppRoute.Profile} />
-	}
+  if (!isAdminUser(user)) {
+    return <Navigate to={AppRoute.Profile} />
+  }
 
-	return (
-		<AdminShell
-			title="Каталог услуг"
-			subtitle="Создавайте и редактируйте услуги: описание, стоимость и врачей, которые оказывают услугу."
-		>
-			{successMessage && (
-				<Alert
-					type="success"
-					showIcon
-					message={successMessage}
-					closable
-					onClose={() => setSuccessMessage(null)}
-				/>
-			)}
+  return (
+    <AdminShell
+      title="Каталог услуг"
+      subtitle="Создавайте и редактируйте услуги: описание, стоимость и список врачей, которые проводят прием."
+    >
+      {successMessage && (
+        <Alert
+          type="success"
+          showIcon
+          message={successMessage}
+          closable
+          onClose={() => setSuccessMessage(null)}
+        />
+      )}
 
-			<ServicesManagement
-				services={services}
-				doctors={doctors}
-				onCreateService={async (payload: ServiceCatalogFormData) => {
-					const resultAction = await dispatch(createServiceAction(payload))
-					if (createServiceAction.fulfilled.match(resultAction)) {
-						setSuccessMessage('Услуга успешно создана.')
-						return true
-					}
-					return false
-				}}
-				onUpdateService={async (serviceId, payload) => {
-					const resultAction = await dispatch(updateServiceAction({ serviceId, payload }))
-					if (updateServiceAction.fulfilled.match(resultAction)) {
-						setSuccessMessage('Услуга успешно обновлена.')
-						return true
-					}
-					return false
-				}}
-			/>
-		</AdminShell>
-	)
+      <ServicesManagement
+        services={services}
+        doctors={doctors}
+        onCreateService={async (payload: ServiceCatalogFormData) => {
+          const resultAction = await dispatch(createServiceAction(payload))
+          if (createServiceAction.fulfilled.match(resultAction)) {
+            setSuccessMessage('Услуга успешно создана.')
+            return true
+          }
+          return false
+        }}
+        onUpdateService={async (serviceId, payload) => {
+          const resultAction = await dispatch(updateServiceAction({ serviceId, payload }))
+          if (updateServiceAction.fulfilled.match(resultAction)) {
+            setSuccessMessage('Услуга успешно обновлена.')
+            return true
+          }
+          return false
+        }}
+      />
+    </AdminShell>
+  )
 }
 
 export default AdminServicesPage

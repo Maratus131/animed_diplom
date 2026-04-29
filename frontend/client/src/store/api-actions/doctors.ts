@@ -3,7 +3,7 @@ import { AxiosInstance } from 'axios'
 import { APIRoute } from '../../const'
 import { AppDispatch, State } from '../../types/state'
 import { DoctorDto, DoctorFormData } from '../../types/doctor'
-import { setDoctors, setDoctorsLoading, setError } from '../action'
+import { setDoctors, setDoctorsLoading, setDoctorInfo, setDoctorInfoLoading, setError } from '../action'
 import { clearErrorAction } from './common'
 
 const fetchDoctorsAction = createAsyncThunk<
@@ -22,6 +22,26 @@ const fetchDoctorsAction = createAsyncThunk<
 			return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch doctors')
 		} finally {
 			dispatch(setDoctorsLoading(false))
+		}
+	},
+)
+
+const fetchDoctorInfoAction = createAsyncThunk<
+	void,
+	string,
+	{ dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+	'doctors/fetchDoctorInfo',
+	async (doctorId, { dispatch, extra: api, rejectWithValue }) => {
+		dispatch(setDoctorInfoLoading(true))
+		try {
+			const { data } = await api.get<DoctorDto>(`${APIRoute.Doctors}/${doctorId}`)
+			dispatch(setDoctorInfo(data))
+		} catch (error) {
+			dispatch(setDoctorInfo(null))
+			return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch doctor info')
+		} finally {
+			dispatch(setDoctorInfoLoading(false))
 		}
 	},
 )
@@ -115,4 +135,4 @@ const deleteDoctorAction = createAsyncThunk<
 	},
 )
 
-export { fetchDoctorsAction, createDoctorAction, updateDoctorDataAction, deleteDoctorAction }
+export { fetchDoctorsAction, fetchDoctorInfoAction, createDoctorAction, updateDoctorDataAction, deleteDoctorAction }

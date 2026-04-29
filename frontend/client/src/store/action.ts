@@ -33,6 +33,8 @@ const setDiaryNotes = createAction('diary/setDiaryNotes', (notes: DiaryNoteDto[]
 const setDiaryLoading = createAction<boolean>('diary/setDiaryLoading');
 const setDoctors = createAction<DoctorDto[]>('doctors/setDoctors');
 const setDoctorsLoading = createAction<boolean>('doctors/setDoctorsLoading');
+const setDoctorInfo = createAction<DoctorDto | null>('doctors/setDoctorInfo');
+const setDoctorInfoLoading = createAction<boolean>('doctors/setDoctorInfoLoading');
 const setDoctorSlots = createAction<DoctorSlotDto[]>('slots/setDoctorSlots');
 const setDoctorSlotsLoading = createAction<boolean>('slots/setDoctorSlotsLoading');
 const setDoctorAppointments = createAction<AppointmentDto[]>('appointments/setDoctorAppointments');
@@ -65,6 +67,8 @@ export {
     setDiaryLoading,
     setDoctors,
     setDoctorsLoading,
+    setDoctorInfo,
+    setDoctorInfoLoading,
     setDoctorSlots,
     setDoctorSlotsLoading,
     setDoctorAppointments,

@@ -24,39 +24,20 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	display: grid;
-	gap: 12px;
-}
-
-.profile-doctor-appointments__item {
-	padding: 12px 14px;
-	border-radius: 16px;
-	border: 1px solid rgba(0, 0, 0, 0.25);
-}
-
-.profile-doctor-appointments__item-main {
 	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: 12px;
+	gap: 10px;
 	flex-wrap: wrap;
 }
 
-.profile-doctor-appointments__pet {
-	font-size: 16px;
+.profile-doctor-appointments__item {
+	padding: 8px 12px;
+	border-radius: 999px;
+	border: 1px solid rgba(49, 72, 99, 0.24);
+	background: rgba(49, 72, 99, 0.04);
+}
+
+.profile-doctor-appointments__time {
+	font-size: 14px;
 	font-weight: 600;
 	color: #314863;
-}
-
-.profile-doctor-appointments__datetime {
-	font-size: 14px;
-	font-weight: 600;
-	color: rgba(49, 72, 99, 0.9);
-}
-
-.profile-doctor-appointments__reason {
-	margin-top: 6px;
-	font-size: 14px;
-	line-height: 1.45;
-	color: rgba(49, 72, 99, 0.8);
 }

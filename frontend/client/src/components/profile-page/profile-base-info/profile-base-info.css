@@ -31,6 +31,10 @@
 	align-items: start;
 }
 
+.profile-base-info__field--full {
+	grid-column: 1 / -1;
+}
+
 .profile-base-info__icon {
 	width: 24px;
 	height: 24px;

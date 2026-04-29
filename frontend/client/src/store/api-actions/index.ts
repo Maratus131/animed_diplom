@@ -21,7 +21,7 @@ export {
 	deleteDoctorScheduleOverrideAction,
 	publishDoctorSlotsAction,
 } from './appointments'
-export { fetchDoctorsAction, createDoctorAction, updateDoctorDataAction, deleteDoctorAction } from './doctors'
+export { fetchDoctorsAction, fetchDoctorInfoAction, createDoctorAction, updateDoctorDataAction, deleteDoctorAction } from './doctors'
 export { fetchUsersAction, fetchSpecializationsAction } from './admin'
 export { fetchServicesAction, fetchDoctorsByServiceAction, createServiceAction, updateServiceAction } from './services'
 export { fetchClientInfoAction, updateClientAction, fetchDiaryNotesAction, addDiaryNoteAction } from './client'

@@ -1,75 +1,251 @@
 :root {
-	color-scheme: light;
+  color-scheme: light;
 }
 
 html,
 body,
 #root {
-	min-height: 100%;
+  min-height: 100%;
 }
 
 body {
-	margin: 0;
-	background: #fdf9f3;
-	color: #314863;
+  margin: 0;
+  background: #fdf9f3;
+  color: #314863;
 }
 
 html[data-theme='dark'] {
-	color-scheme: dark;
+  color-scheme: dark;
 }
 
 html[data-theme='dark'] body {
-	background: #0f1722;
-	color: #d9e3ef;
-}
-
-html[data-theme='dark'] .page__container,
-html[data-theme='dark'] .admin-page__panel,
-html[data-theme='dark'] .auth-card {
-	background: #172233 !important;
-	color: #d9e3ef !important;
+  background: #0b1018;
+  color: #e8eff8;
 }
 
 html[data-theme='dark'] .header,
-html[data-theme='dark'] .app-footer,
+html[data-theme='dark'] .footer,
 html[data-theme='dark'] .auth-page {
-	background: #121d2b !important;
-	color: #d9e3ef !important;
+  background: #0f1522 !important;
+  color: #e8eff8 !important;
+  border-color: rgba(232, 239, 248, 0.1) !important;
 }
 
-html[data-theme='dark'] .header__brand,
-html[data-theme='dark'] .header__brand-title,
-html[data-theme='dark'] .header__phone,
-html[data-theme='dark'] .header__nav-link,
-html[data-theme='dark'] .admin-page__title,
-html[data-theme='dark'] .admin-page__panel-title,
-html[data-theme='dark'] .admin-page__panel-text {
-	color: #d9e3ef !important;
+html[data-theme='dark'] .admin-layout {
+  background: #0b1018 !important;
 }
 
-html[data-theme='dark'] .header__session-link,
-html[data-theme='dark'] .header__logout-button,
-html[data-theme='dark'] .header__theme-toggle,
-html[data-theme='dark'] .admin-page__button--danger,
-html[data-theme='dark'] .app-field-input,
-html[data-theme='dark'] .app-field-textarea,
-html[data-theme='dark'] .app-field-select {
-	background: #223248 !important;
-	color: #d9e3ef !important;
-	border-color: rgba(217, 227, 239, 0.3) !important;
+html[data-theme='dark'] :where(
+  .page__container,
+  .auth-card,
+  .appointments-page__panel,
+  .appointment-slots,
+  .appointment-summary,
+  .profile-sidebar__card,
+  .profile-sidebar__stats,
+  .profile-base-info,
+  .profile-client-appointments,
+  .profile-doctor-appointments,
+  .profile-blog,
+  .pets-page__empty,
+  .pet-overview__card,
+  .pet-gallery__trigger,
+  .pet-diary__item,
+  .pet-diary__empty,
+  .pet-diary__status,
+  .auth-form__control,
+  .auth-tabs,
+  .pet-section-tabs,
+  .services-management__list,
+  .services-management__form,
+  .services-management__card,
+  .admin-page__panel,
+  .admin-page__doctor-card,
+  .admin-page__schedule-card,
+  .admin-page__toggle-field,
+  .admin-page__override-card,
+  .admin-sidebar,
+  .admin-topbar,
+  .admin-topbar__profile-summary,
+  .admin-topbar__dropdown,
+  .header__account-summary,
+  .header__account-dropdown
+) {
+  background: #111827 !important;
+  border-color: rgba(232, 239, 248, 0.14) !important;
+  color: #e8eff8 !important;
 }
 
-html[data-theme='dark'] .header__appointment-button,
-html[data-theme='dark'] .admin-page__button--primary {
-	background: #4a8dff !important;
+html[data-theme='dark'] :where(
+  .app-field-input,
+  .app-field-textarea,
+  .app-field-select,
+  .header__session-link,
+  .header__theme-toggle,
+  .header__account-item,
+  .admin-topbar__icon-button,
+  .admin-sidebar__collapse,
+  .admin-topbar__dropdown-item,
+  .admin-page__button--ghost,
+  .admin-page__button--danger,
+  .profile-toolbar__edit-button,
+  .pet-overview__edit-button,
+  .pet-overview__action,
+  .footer__phone-badge,
+  .auth-form__submit
+) {
+  background: #1a232f !important;
+  color: #e8eff8 !important;
+  border-color: rgba(232, 239, 248, 0.16) !important;
 }
 
-html[data-theme='dark'] .header__appointment-button:hover,
-html[data-theme='dark'] .admin-page__button--primary:hover:not(:disabled) {
-	background: #3a7aeb !important;
+html[data-theme='dark'] :where(
+  .appointment-slots__button,
+  .appointment-summary__item,
+  .appointment-summary__reason,
+  .pet-gallery__image,
+  .profile-doctor-appointments__item,
+  .profile-client-appointments__item
+) {
+  background: #1a232f !important;
+  color: #e8eff8 !important;
+  border-color: rgba(232, 239, 248, 0.16) !important;
+}
+
+html[data-theme='dark'] :where(
+  [class*='__title'],
+  [class*='__name'],
+  [class*='__label'],
+  [class*='__value'],
+  [class*='__text'],
+  [class*='__meta'],
+  [class*='__subtitle'],
+  [class*='__time'],
+  [class*='__date'],
+  [class*='__reason'],
+  [class*='__doctor'],
+  [class*='__login'],
+  [class*='__brand-text'],
+  [class*='__copyright']
+) {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] :where(
+  .admin-page__subtitle,
+  .admin-topbar__breadcrumbs,
+  .admin-topbar__profile-meta small,
+  .services-management__card p,
+  .services-management__list-head p,
+  .services-management__form-head p,
+  .appointment-summary__text,
+  .appointments-page__panel-text,
+  .profile-client-appointments__text,
+  .profile-doctor-appointments__text,
+  .profile-blog__text,
+  .footer__copyright,
+  .pet-gallery__meta,
+  .pet-diary__new-subtitle
+) {
+  color: rgba(232, 239, 248, 0.72) !important;
+}
+
+html[data-theme='dark'] :where(
+  .app-field-input::placeholder,
+  .app-field-textarea::placeholder,
+  .auth-form__input::placeholder
+) {
+  color: rgba(232, 239, 248, 0.45) !important;
+}
+
+html[data-theme='dark'] :where(
+  .app-field-input,
+  .app-field-textarea,
+  .app-field-select,
+  .auth-form__input
+) {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .app-field-input:focus,
+html[data-theme='dark'] .app-field-textarea:focus,
+html[data-theme='dark'] .app-field-select:focus,
+html[data-theme='dark'] .auth-form__control:focus-within {
+  background: #1f2c3a !important;
+  border-color: rgba(238, 125, 60, 0.5) !important;
+  box-shadow: 0 0 0 3px rgba(238, 125, 60, 0.16) !important;
+}
+
+html[data-theme='dark'] .app-field-select option {
+  color: #e8eff8;
+  background: #111827;
 }
 
 html[data-theme='dark'] .header__nav-link:hover,
-html[data-theme='dark'] .header__nav-link--active {
-	color: #8fb8ff !important;
+html[data-theme='dark'] .header__nav-link--active,
+html[data-theme='dark'] .admin-sidebar__link--active {
+  color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .header__appointment-button,
+html[data-theme='dark'] .admin-page__button--primary,
+html[data-theme='dark'] .appointment-summary__submit {
+  background: #ee7d3c !important;
+  color: #ffffff !important;
+  border-color: #ee7d3c !important;
+}
+
+html[data-theme='dark'] .header__appointment-button:hover,
+html[data-theme='dark'] .admin-page__button--primary:hover:not(:disabled),
+html[data-theme='dark'] .appointment-summary__submit:hover:not(:disabled) {
+  background: #d96a2f !important;
+  border-color: #d96a2f !important;
+}
+
+html[data-theme='dark'] .admin-sidebar__link:hover,
+html[data-theme='dark'] .admin-topbar__dropdown-item:hover,
+html[data-theme='dark'] .admin-topbar__icon-button:hover,
+html[data-theme='dark'] .header__account-item:hover {
+  background: rgba(238, 125, 60, 0.16) !important;
+}
+
+html[data-theme='dark'] .admin-sidebar__link--active,
+html[data-theme='dark'] .services-management__create,
+html[data-theme='dark'] .services-management__create--active,
+html[data-theme='dark'] .appointment-slots__button--selected,
+html[data-theme='dark'] .pet-overview__action--active {
+  background: rgba(238, 125, 60, 0.2) !important;
+  border-color: rgba(238, 125, 60, 0.45) !important;
+  color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .pet-gallery__overlay {
+  background: rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme='dark'] .pet-gallery__overlay span {
+  background: rgba(17, 24, 39, 0.92) !important;
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-item,
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-prev button,
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-next button {
+  background: #1a232f !important;
+  border-color: rgba(232, 239, 248, 0.2) !important;
+}
+
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-item a,
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-prev button,
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-next button {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-item-active {
+  background: #ee7d3c !important;
+  border-color: #ee7d3c !important;
+}
+
+html[data-theme='dark'] .pet-diary__pagination .ant-pagination-item-active a {
+  color: #ffffff !important;
 }

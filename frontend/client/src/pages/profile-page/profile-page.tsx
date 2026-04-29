@@ -12,8 +12,8 @@ import ProfileSidebar from '../../components/profile-page/profile-sidebar/profil
 import ProfileToolbar from '../../components/profile-page/profile-toolbar/profile-toolbar'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-actions'
-import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
+import { fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchDoctorInfoAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-actions'
+import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getDoctorInfo, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
 import { AppointmentDto } from '../../types/appointment'
 import { EditClientFormData } from '../../types/edit-info'
 import { isAdminUser } from '../../utils/routing'
@@ -54,6 +54,7 @@ function ProfilePage() {
 	const isDoctorAppointmentsLoading = useAppSelector(getDoctorAppointmentsLoading)
 	const clientAppointments = useAppSelector(getClientAppointments)
 	const isClientAppointmentsLoading = useAppSelector(getClientAppointmentsLoading)
+	const doctorInfo = useAppSelector(getDoctorInfo)
 	const clientProfile = useAppSelector((state) => state.clientInfo)
 	const isLoadingProfile = useAppSelector((state) => state.isClientInfoLoading)
 
@@ -118,14 +119,6 @@ function ProfilePage() {
 		return Array.from(grouped.values())
 	}, [upcomingClientAppointments])
 
-	const doctorPetsCount = useMemo(() => {
-		const unique = new Set<string>()
-		upcomingDoctorAppointments.forEach((appointment) => unique.add(appointment.pet_id))
-		return unique.size
-	}, [upcomingDoctorAppointments])
-
-	const doctorAppointmentsCount = isDoctorAppointmentsLoading ? DASH : String(upcomingDoctorAppointments.length)
-	const clientAppointmentsCount = isClientAppointmentsLoading ? DASH : String(upcomingClientAppointments.length)
 
 	useEffect(() => {
 		const clientId = user?.client_id
@@ -159,8 +152,14 @@ function ProfilePage() {
 			return
 		}
 
+		dispatch(fetchDoctorInfoAction(doctorId))
 		dispatch(fetchDoctorAppointmentsAction(doctorId))
 	}, [dispatch, doctorId, isDoctor])
+
+	const doctorProfile = useMemo(
+		() => (doctorId ? doctorInfo : null),
+		[doctorId, doctorInfo]
+	)
 
 	if (!user || (canEditClientProfile && isLoadingProfile)) {
 		return <LoadingSpinner />
@@ -170,8 +169,12 @@ function ProfilePage() {
 		return <Navigate to={AppRoute.AdminAppointments} />
 	}
 
-	const firstName = valueOrDash(clientProfile?.first_name)
-	const lastName = valueOrDash(clientProfile?.last_name)
+	const firstName = isDoctor
+		? valueOrDash(doctorProfile?.first_name)
+		: valueOrDash(clientProfile?.first_name)
+	const lastName = isDoctor
+		? valueOrDash(doctorProfile?.last_name)
+		: valueOrDash(clientProfile?.last_name)
 	const email = valueOrDash(clientProfile?.email)
 	const login = valueOrDash(clientProfile?.login)
 	const phone = valueOrDash(clientProfile?.phone_number)
@@ -180,6 +183,8 @@ function ProfilePage() {
 	const fullName = fullNameParts.length > 0 ? fullNameParts.join(' ') : DASH
 	const rolesText = valueOrDash(formatRoles(user.roles))
 	const petsCount = isPetsLoading ? DASH : String(pets.length)
+	const doctorAppointmentsCount = isDoctorAppointmentsLoading ? DASH : String(upcomingDoctorAppointments.length)
+	const clientAppointmentsCount = isClientAppointmentsLoading ? DASH : String(upcomingClientAppointments.length)
 
 	const handleEditSubmit = async (formData: EditClientFormData) => {
 		const clientId = user?.client_id
@@ -216,8 +221,8 @@ function ProfilePage() {
 								login={login}
 								rolesText={rolesText}
 								isDoctor={isDoctor}
+								avatarUrl={doctorProfile?.avatar ?? null}
 								petsCount={petsCount}
-								doctorPetsCount={doctorPetsCount}
 								doctorAppointmentsCount={doctorAppointmentsCount}
 								clientAppointmentsCount={clientAppointmentsCount}
 							/>
@@ -226,6 +231,7 @@ function ProfilePage() {
 						<div className="profile-page__right">
 							<ProfileBaseInfo
 								isDoctor={isDoctor}
+								specialization={doctorProfile?.specialization_name}
 								firstName={firstName}
 								lastName={lastName}
 								email={email}

@@ -7,11 +7,8 @@ type ProfileDoctorAppointmentsProps = {
 	appointments: AppointmentDto[]
 }
 
-function formatDateTime(value: string): string {
-	return new Date(value).toLocaleString('ru-RU', {
-		day: '2-digit',
-		month: '2-digit',
-		year: 'numeric',
+function formatTime(value: string): string {
+	return new Date(value).toLocaleTimeString('ru-RU', {
 		hour: '2-digit',
 		minute: '2-digit',
 	})
@@ -40,15 +37,7 @@ function ProfileDoctorAppointments({
 				<ul className="profile-doctor-appointments__list">
 					{appointments.map((appointment) => (
 						<li key={appointment.id} className="profile-doctor-appointments__item">
-							<div className="profile-doctor-appointments__item-main">
-								<strong className="profile-doctor-appointments__pet">{appointment.pet_name}</strong>
-								<span className="profile-doctor-appointments__datetime">
-									{formatDateTime(appointment.datetime)}
-								</span>
-							</div>
-							{appointment.visit_reason ? (
-								<div className="profile-doctor-appointments__reason">{appointment.visit_reason}</div>
-							) : null}
+							<span className="profile-doctor-appointments__time">{formatTime(appointment.datetime)}</span>
 						</li>
 					))}
 				</ul>

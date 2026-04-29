@@ -1,38 +1,36 @@
-.admin-page__container {
-	overflow: hidden;
-}
-
 .admin-page__main {
-	padding: 32px 40px 28px;
-	display: grid;
-	gap: 24px;
+  padding: 26px;
+  display: grid;
+  gap: 20px;
 }
 
 .admin-page__hero {
-	display: grid;
-	gap: 16px;
+  display: grid;
+  gap: 8px;
 }
 
 .admin-page__title {
-	margin: 0;
-	font-size: 34px;
-	font-weight: 600;
-	line-height: 1.25;
-	color: #314863;
+  margin: 0;
+  color: #314863;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .admin-page__subtitle {
-	margin: 8px 0 0;
-	max-width: 760px;
-	font-size: 16px;
-	line-height: 1.6;
-	color: rgba(49, 72, 99, 0.78);
+  margin: 0;
+  max-width: 760px;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .admin-page__panel {
-	background: #f8f5ef;
-	border-radius: 24px;
-	box-shadow: 0 10px 32px rgba(49, 72, 99, 0.08);
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+  box-shadow: 0 14px 28px rgba(17, 24, 39, 0.05);
+  padding: 20px;
 }
 
 .admin-page__panel .ant-input,
@@ -40,195 +38,189 @@
 .admin-page__panel .ant-picker,
 .admin-page__panel .ant-input-number,
 .admin-page__panel .ant-input-number-affix-wrapper {
-	border-radius: 14px !important;
-	background: rgba(255, 255, 255, 0.65);
+  border-radius: 10px !important;
 }
 
 .admin-page__panel .ant-input-affix-wrapper,
 .admin-page__panel .ant-picker,
 .admin-page__panel .ant-input-number {
-	border-color: rgba(49, 72, 99, 0.18);
+  border-color: #e5e7eb;
 }
 
 .admin-page__panel .ant-input:focus,
 .admin-page__panel .ant-input-affix-wrapper-focused,
 .admin-page__panel .ant-picker-focused,
 .admin-page__panel .ant-input-number-focused {
-	box-shadow: 0 0 0 3px rgba(49, 72, 99, 0.14) !important;
-	border-color: rgba(49, 72, 99, 0.42) !important;
+  box-shadow: 0 0 0 3px rgba(238, 125, 60, 0.14) !important;
+  border-color: #ee7d3c !important;
 }
 
 .admin-page__panel .ant-form-item {
-	margin-bottom: 16px;
-}
-
-.admin-page__anchor-section {
-	scroll-margin-top: 28px;
+  margin-bottom: 14px;
 }
 
 .admin-page__panel-head {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 16px;
-	margin-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .admin-page__panel-title {
-	margin: 0;
-	font-size: 22px;
-	font-weight: 600;
-	line-height: 1.35;
-	color: #314863;
+  margin: 0;
+  color: #314863;
+  font-size: 21px;
+  line-height: 1.3;
 }
 
 .admin-page__panel-text {
-	margin: 8px 0 0;
-	font-size: 15px;
-	line-height: 1.55;
-	color: rgba(49, 72, 99, 0.72);
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .admin-page__doctors-layout {
-	display: grid;
-	grid-template-columns: 300px 1fr;
-	gap: 20px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 18px;
 }
 
 .admin-page__doctor-list {
-	display: grid;
-	gap: 12px;
-	align-content: start;
+  display: grid;
+  gap: 10px;
+  align-content: start;
 }
 
 .admin-page__doctor-card {
-	padding: 16px;
-	border-radius: 18px;
-	border: 1px solid rgba(49, 72, 99, 0.14);
-	background: rgba(49, 72, 99, 0.04);
-	text-align: left;
-	display: grid;
-	gap: 6px;
-	cursor: pointer;
-	transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #eaeaea;
+  background: #ffffff;
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .admin-page__doctor-card:hover {
-	transform: translateY(-1px);
-	border-color: rgba(49, 72, 99, 0.32);
-	box-shadow: 0 10px 24px rgba(49, 72, 99, 0.12);
+  border-color: rgba(238, 125, 60, 0.48);
+  background: rgba(238, 125, 60, 0.06);
 }
 
 .admin-page__doctor-card--active {
-	border-color: rgba(49, 72, 99, 0.42);
-	background: rgba(49, 72, 99, 0.08);
+  border-color: #ee7d3c;
+  background: rgba(238, 125, 60, 0.1);
 }
 
 .admin-page__doctor-card strong {
-	font-size: 16px;
-	color: #314863;
+  font-size: 15px;
+  color: #314863;
 }
 
 .admin-page__doctor-card span {
-	font-size: 14px;
-	color: rgba(49, 72, 99, 0.72);
+  font-size: 13px;
+  color: #6b7280;
 }
 
 .admin-page__doctor-form-grid,
 .admin-page__schedule-fields {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .admin-page__doctor-form {
-	display: grid;
-	gap: 18px;
+  display: grid;
+  gap: 14px;
 }
 
 .admin-page__doctor-photo {
-	display: grid;
-	grid-template-columns: 70px 1fr;
-	gap: 14px;
-	align-items: center;
-	cursor: pointer;
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
 }
 
 .admin-page__doctor-photo-input {
-	display: none;
+  display: none;
 }
 
 .admin-page__doctor-photo--upload {
-	padding: 0;
+  padding: 0;
 }
 
 .admin-page__doctor-photo-preview {
-	width: 70px;
-	height: 70px;
-	object-fit: contain;
-	padding: 12px;
-	background: transparent;
-	border: none;
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  padding: 12px;
+  background: transparent;
+  border: none;
 }
 
 .admin-page__doctor-photo-preview:not([src*="Vector.svg"]) {
-	object-fit: cover;
-	border-radius: 10px;
-	border: 1px dashed rgba(0, 0, 0, 0.35);
-	padding: 0;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px dashed #d1d5db;
+  padding: 0;
 }
 
 .admin-page__doctor-photo-text {
-	display: grid;
-	gap: 4px;
+  display: grid;
+  gap: 3px;
 }
 
 .admin-page__doctor-photo-text b {
-	font-size: 18px;
-	line-height: 1.35;
-	color: #314863;
+  font-size: 16px;
+  line-height: 1.35;
+  color: #314863;
 }
 
 .admin-page__doctor-photo-text small {
-	font-size: 14px;
-	line-height: 1.5;
-	color: rgba(49, 72, 99, 0.72);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b7280;
 }
 
 .admin-page__schedule-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .admin-page__schedule-card {
-	padding: 18px;
-	border-radius: 18px;
-	background: rgba(49, 72, 99, 0.04);
-	display: grid;
-	gap: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #eaeaea;
+  background: #ffffff;
+  display: grid;
+  gap: 14px;
 }
 
 .admin-page__schedule-card-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .admin-page__schedule-card-head h3 {
-	margin: 0;
-	font-size: 18px;
-	color: #314863;
+  margin: 0;
+  font-size: 16px;
+  color: #314863;
 }
 
 .admin-page__schedule-fields label,
 .admin-page__publication-controls label,
 .admin-page__override-form label {
-	display: grid;
-	gap: 8px;
-	font-size: 14px;
-	color: #314863;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #314863;
 }
 
 .admin-page__schedule-fields .ant-picker,
@@ -236,148 +228,166 @@
 .admin-page__publication-controls .ant-picker,
 .admin-page__override-form .ant-picker,
 .admin-page__override-form .ant-input-number {
-	width: 100%;
+  width: 100%;
 }
 
 .admin-page__actions {
-	display: flex;
-	justify-content: flex-end;
-	margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
 }
 
 .admin-page__actions--gap {
-	gap: 10px;
+  gap: 10px;
 }
 
 .admin-page__overrides-layout {
-	display: grid;
-	grid-template-columns: 1.1fr 0.9fr;
-	gap: 20px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 18px;
 }
 
 .admin-page__override-form,
 .admin-page__override-list {
-	display: grid;
-	gap: 16px;
-	align-content: start;
+  display: grid;
+  gap: 14px;
+  align-content: start;
 }
 
 .admin-page__toggle-field {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 14px 16px;
-	border-radius: 18px;
-	background: rgba(49, 72, 99, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #eaeaea;
+  background: #ffffff;
 }
 
 .admin-page__override-card {
-	padding: 16px;
-	border-radius: 18px;
-	background: rgba(49, 72, 99, 0.04);
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid #eaeaea;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .admin-page__override-card strong {
-	color: #314863;
+  color: #314863;
 }
 
 .admin-page__override-card p {
-	margin: 8px 0 0;
-	font-size: 14px;
-	color: rgba(49, 72, 99, 0.72);
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #6b7280;
 }
 
 .admin-page__override-actions {
-	display: flex;
-	gap: 8px;
+  display: flex;
+  gap: 8px;
 }
 
 .admin-page__publication-controls {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px;
-	align-items: end;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
 }
 
 .admin-page__appointments-layout {
-	display: grid;
-	gap: 24px;
+  display: grid;
+  gap: 20px;
 }
 
 .admin-page__button {
-	height: 40px;
-	border-radius: 10px;
-	padding: 0 18px;
-	border: 1px solid transparent;
-	font-size: 14px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.2s ease;
+  height: 40px;
+  border-radius: 10px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .admin-page__button--primary {
-	background: #ee7d3c;
-	color: #fff;
+  background: #ee7d3c;
+  color: #ffffff;
 }
 
 .admin-page__button--primary:hover:not(:disabled) {
-	background: #e06f2d;
+  background: #d96a2f;
+}
+
+.admin-page__button--ghost {
+  background: #ffffff;
+  color: #4b5563;
+  border-color: #e5e7eb;
+}
+
+.admin-page__button--ghost:hover:not(:disabled) {
+  border-color: rgba(238, 125, 60, 0.5);
+  color: #d96a2f;
 }
 
 .admin-page__button--danger {
-	background: #ffffff;
-	color: #b42318;
-	border-color: rgba(180, 35, 24, 0.35);
+  background: #ffffff;
+  color: #b42318;
+  border-color: rgba(180, 35, 24, 0.34);
 }
 
 .admin-page__button--danger:hover:not(:disabled) {
-	background: rgba(180, 35, 24, 0.1);
+  background: rgba(180, 35, 24, 0.1);
 }
 
 .admin-page__button:disabled {
-	opacity: 0.6;
-	cursor: not-allowed;
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 @media (max-width: 1180px) {
-	.admin-page__doctors-layout,
-	.admin-page__overrides-layout,
-	.admin-page__publication-controls,
-	.admin-page__schedule-grid {
-		grid-template-columns: 1fr;
-	}
+  .admin-page__doctors-layout,
+  .admin-page__overrides-layout,
+  .admin-page__publication-controls,
+  .admin-page__schedule-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {
-	.admin-page__main {
-		padding: 24px;
-	}
+  .admin-page__main {
+    padding: 18px 14px;
+    gap: 16px;
+  }
 
-	.admin-page__title {
-		font-size: 28px;
-	}
+  .admin-page__title {
+    font-size: 26px;
+  }
 
-	.admin-page__panel-head {
-		flex-direction: column;
-	}
+  .admin-page__panel {
+    padding: 14px;
+  }
 
-	.admin-page__doctor-form-grid,
-	.admin-page__schedule-fields {
-		grid-template-columns: 1fr;
-	}
+  .admin-page__panel-head {
+    flex-direction: column;
+  }
 
-	.admin-page__doctor-photo {
-		grid-template-columns: 1fr;
-		justify-items: start;
-	}
+  .admin-page__doctor-form-grid,
+  .admin-page__schedule-fields {
+    grid-template-columns: 1fr;
+  }
 
-	.admin-page__override-card {
-		flex-direction: column;
-		align-items: flex-start;
-	}
+  .admin-page__doctor-photo {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .admin-page__override-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
