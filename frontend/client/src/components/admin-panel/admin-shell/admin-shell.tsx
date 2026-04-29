@@ -291,13 +291,15 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
           </div>
         </header>
 
-        <main className="admin-page__main">
-          <div className="admin-page__hero">
-            <div>
+        <main className={`admin-page__main${subtitle ? '' : ' admin-page__main--no-subtitle'}`}>
+          {subtitle ? (
+            <header className="admin-page__hero">
               <h1 className="admin-page__title">{title}</h1>
-              {subtitle ? <p className="admin-page__subtitle">{subtitle}</p> : null}
-            </div>
-          </div>
+              <p className="admin-page__subtitle">{subtitle}</p>
+            </header>
+          ) : (
+            <h1 className="admin-page__title">{title}</h1>
+          )}
           {children}
         </main>
       </div>

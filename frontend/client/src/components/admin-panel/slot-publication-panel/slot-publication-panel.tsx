@@ -1,4 +1,4 @@
-import { Alert, Button, DatePicker } from 'antd'
+import { Alert, DatePicker } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
 
@@ -46,9 +46,10 @@ function SlotPublicationPanel({ doctorName, onPublish }: SlotPublicationPanelPro
           />
         </label>
 
-        <Button
-          type="primary"
-          loading={isPublishing}
+        <button
+          type="button"
+          className="admin-page__button admin-page__button--primary"
+          disabled={isPublishing}
           onClick={async () => {
             setIsPublishing(true)
             try {
@@ -62,8 +63,8 @@ function SlotPublicationPanel({ doctorName, onPublish }: SlotPublicationPanelPro
             }
           }}
         >
-          Опубликовать слоты
-        </Button>
+          {isPublishing ? 'Публикация...' : 'Опубликовать слоты'}
+        </button>
       </div>
 
       {resultCount !== null && (

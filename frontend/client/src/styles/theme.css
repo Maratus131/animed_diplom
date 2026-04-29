@@ -8,10 +8,15 @@ body,
   min-height: 100%;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: #fdf9f3;
   color: #314863;
+  overflow-y: scroll;
 }
 
 html[data-theme='dark'] {
@@ -38,6 +43,9 @@ html[data-theme='dark'] .admin-layout {
 html[data-theme='dark'] :where(
   .page__container,
   .auth-card,
+  .pets-sidebar,
+  .services__item,
+  .features__item,
   .appointments-page__panel,
   .appointment-slots,
   .appointment-summary,
@@ -68,6 +76,11 @@ html[data-theme='dark'] :where(
   .admin-topbar,
   .admin-topbar__profile-summary,
   .admin-topbar__dropdown,
+  .add-pet-modal__content,
+  .edit-profile-modal__content,
+  .pet-gallery-modal__content,
+  .add-diary-note-modal__content,
+  .confirm-action-modal__content,
   .header__account-summary,
   .header__account-dropdown
 ) {
@@ -103,6 +116,9 @@ html[data-theme='dark'] :where(
   .appointment-slots__button,
   .appointment-summary__item,
   .appointment-summary__reason,
+  .pets-sidebar__item,
+  .pets-sidebar__avatar,
+  .hero__button-secondary,
   .pet-gallery__image,
   .profile-doctor-appointments__item,
   .profile-client-appointments__item
@@ -110,6 +126,21 @@ html[data-theme='dark'] :where(
   background: #1a232f !important;
   color: #e8eff8 !important;
   border-color: rgba(232, 239, 248, 0.16) !important;
+}
+
+html[data-theme='dark'] :where(
+  .header,
+  .footer,
+  .hero,
+  .services,
+  .features,
+  .pets-page__main,
+  .profile-page__main,
+  .appointments-page__main,
+  .services-management,
+  .admin-page__main
+) :where(h1, h2, h3, h4, p, span, strong, small, label, li, a, button) {
+  color: #e8eff8 !important;
 }
 
 html[data-theme='dark'] :where(
@@ -144,6 +175,13 @@ html[data-theme='dark'] :where(
   .profile-doctor-appointments__text,
   .profile-blog__text,
   .footer__copyright,
+  .hero__description,
+  .hero__subtitle,
+  .services__item-description,
+  .features__item-description,
+  .pets-sidebar__item-meta,
+  .pets-sidebar__empty,
+  .profile-sidebar__login,
   .pet-gallery__meta,
   .pet-diary__new-subtitle
 ) {
@@ -209,9 +247,25 @@ html[data-theme='dark'] .header__account-item:hover {
   background: rgba(238, 125, 60, 0.16) !important;
 }
 
+html[data-theme='dark'] .services-management__card:hover,
+html[data-theme='dark'] .admin-page__doctor-card:hover {
+  background: rgba(238, 125, 60, 0.14) !important;
+  border-color: rgba(238, 125, 60, 0.38) !important;
+}
+
+html[data-theme='dark'] .services__item:hover,
+html[data-theme='dark'] .features__item:hover,
+html[data-theme='dark'] .pets-sidebar__item:hover,
+html[data-theme='dark'] .pets-sidebar__item:focus-visible {
+  background: rgba(238, 125, 60, 0.1) !important;
+  border-color: rgba(238, 125, 60, 0.4) !important;
+}
+
 html[data-theme='dark'] .admin-sidebar__link--active,
 html[data-theme='dark'] .services-management__create,
 html[data-theme='dark'] .services-management__create--active,
+html[data-theme='dark'] .services-management__card--active,
+html[data-theme='dark'] .admin-page__doctor-card--active,
 html[data-theme='dark'] .appointment-slots__button--selected,
 html[data-theme='dark'] .pet-overview__action--active {
   background: rgba(238, 125, 60, 0.2) !important;
@@ -248,4 +302,18 @@ html[data-theme='dark'] .pet-diary__pagination .ant-pagination-item-active {
 
 html[data-theme='dark'] .pet-diary__pagination .ant-pagination-item-active a {
   color: #ffffff !important;
+}
+
+html[data-theme='dark'] .admin-layout .admin-page__doctor-photo-text b {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .admin-layout .admin-page__doctor-photo-text small {
+  color: rgba(232, 239, 248, 0.72) !important;
+}
+
+html[data-theme='dark'] .admin-layout .admin-page__doctor-photo-preview--placeholder {
+  background: rgba(232, 239, 248, 0.06) !important;
+  color: #e8eff8 !important;
+  border-color: rgba(232, 239, 248, 0.24) !important;
 }

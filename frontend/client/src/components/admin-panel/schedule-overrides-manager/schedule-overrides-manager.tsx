@@ -1,4 +1,4 @@
-import { Button, DatePicker, Empty, InputNumber, Switch, TimePicker } from 'antd'
+import { DatePicker, Empty, InputNumber, Switch, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useState } from 'react'
 import type {
@@ -87,7 +87,13 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
             Используйте исключения для праздничных дней или нестандартного расписания на конкретную дату.
           </p>
         </div>
-        <Button onClick={resetForm}>Новое исключение</Button>
+        <button
+          type="button"
+          className="admin-page__button admin-page__button--ghost"
+          onClick={resetForm}
+        >
+          Новое исключение
+        </button>
       </div>
 
       <div className="admin-page__overrides-layout">
@@ -206,10 +212,10 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
           </div>
 
           <div className="admin-page__actions">
-            <Button
-              type="primary"
-              loading={isSaving}
-              disabled={isSubmitDisabled}
+            <button
+              type="button"
+              className="admin-page__button admin-page__button--primary"
+              disabled={isSubmitDisabled || isSaving}
               onClick={async () => {
                 setIsSaving(true)
                 try {
@@ -222,8 +228,8 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
                 }
               }}
             >
-              {editingOverrideId ? 'Сохранить исключение' : 'Добавить исключение'}
-            </Button>
+              {isSaving ? 'Сохранение...' : editingOverrideId ? 'Сохранить исключение' : 'Добавить исключение'}
+            </button>
           </div>
         </div>
 
@@ -243,10 +249,17 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
                 </div>
 
                 <div className="admin-page__override-actions">
-                  <Button onClick={() => handleEdit(override)}>Изменить</Button>
-                  <Button
-                    danger
-                    loading={deletingOverrideId === override.id}
+                  <button
+                    type="button"
+                    className="admin-page__button admin-page__button--ghost"
+                    onClick={() => handleEdit(override)}
+                  >
+                    Изменить
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-page__button admin-page__button--danger"
+                    disabled={deletingOverrideId === override.id}
                     onClick={async () => {
                       setDeletingOverrideId(override.id)
                       try {
@@ -259,8 +272,8 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
                       }
                     }}
                   >
-                    Удалить
-                  </Button>
+                    {deletingOverrideId === override.id ? 'Удаление...' : 'Удалить'}
+                  </button>
                 </div>
               </div>
             ))

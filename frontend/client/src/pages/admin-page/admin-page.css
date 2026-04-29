@@ -2,11 +2,16 @@
   padding: 26px;
   display: grid;
   gap: 20px;
+  align-content: start;
+}
+
+.admin-page__main--no-subtitle {
+  gap: 10px;
 }
 
 .admin-page__hero {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .admin-page__title {
@@ -156,17 +161,27 @@
 .admin-page__doctor-photo-preview {
   width: 70px;
   height: 70px;
-  object-fit: contain;
-  padding: 12px;
-  background: transparent;
-  border: none;
+  border-radius: 10px;
 }
 
-.admin-page__doctor-photo-preview:not([src*="Vector.svg"]) {
+.admin-page__doctor-photo-preview--image {
+  display: block;
   object-fit: cover;
-  border-radius: 10px;
   border: 1px dashed #d1d5db;
-  padding: 0;
+}
+
+.admin-page__doctor-photo-preview--placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #d1d5db;
+  background: rgba(49, 72, 99, 0.05);
+  color: #6b7280;
+}
+
+.admin-page__doctor-photo-preview--placeholder svg {
+  width: 30px;
+  height: 30px;
 }
 
 .admin-page__doctor-photo-text {
@@ -296,6 +311,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   align-items: end;
+}
+
+.admin-page__publication-controls .admin-page__button {
+  width: 100%;
 }
 
 .admin-page__appointments-layout {

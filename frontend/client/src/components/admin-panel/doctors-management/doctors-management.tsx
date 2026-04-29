@@ -33,7 +33,7 @@ function DoctorsManagement({
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
 	const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null)
-	const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string>('../../../../public/img/Vector.svg')
+	const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null)
 	const [formValues, setFormValues] = useState({
 		first_name: '',
 		last_name: '',
@@ -63,7 +63,7 @@ function DoctorsManagement({
 			return
 		}
 
-		setAvatarPreviewUrl('../../../../public/img/Vector.svg')
+		setAvatarPreviewUrl(null)
 	}, [isCreateMode, selectedAvatarFile, selectedDoctor])
 
 	useEffect(() => {
@@ -235,11 +235,20 @@ function DoctorsManagement({
 							}}
 						/>
 
-						<img
-							className="admin-page__doctor-photo-preview"
-							src={avatarPreviewUrl}
-							alt="Фото врача"
-						/>
+						{avatarPreviewUrl ? (
+							<img
+								className="admin-page__doctor-photo-preview admin-page__doctor-photo-preview--image"
+								src={avatarPreviewUrl}
+								alt="Фото врача"
+							/>
+						) : (
+							<span className="admin-page__doctor-photo-preview admin-page__doctor-photo-preview--placeholder" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none">
+									<path d="M4.5 8.5h3l1.2-2h6.6l1.2 2h3A1.8 1.8 0 0 1 21.3 10v8A1.8 1.8 0 0 1 19.5 19.8h-15A1.8 1.8 0 0 1 2.7 18v-8a1.8 1.8 0 0 1 1.8-1.5Z" stroke="currentColor" strokeWidth="1.8" />
+									<circle cx="12" cy="13.2" r="3.3" stroke="currentColor" strokeWidth="1.8" />
+								</svg>
+							</span>
+						)}
 
 						<span className="admin-page__doctor-photo-text">
 							<b>Фото врача</b>

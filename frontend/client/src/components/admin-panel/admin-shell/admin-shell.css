@@ -177,16 +177,21 @@
 .admin-workspace {
   min-height: 100vh;
   margin-left: 272px;
-  display: grid;
-  grid-template-rows: auto 1fr;
+  width: calc(100% - 272px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .admin-workspace--expanded {
   margin-left: 88px;
+  width: calc(100% - 88px);
 }
 
 .admin-topbar {
   min-height: 74px;
+  width: 100%;
+  box-sizing: border-box;
   padding: 14px 28px;
   border-bottom: 1px solid var(--admin-border);
   background: rgba(255, 255, 255, 0.84);
@@ -369,6 +374,7 @@
 
   .admin-workspace {
     margin-left: 88px;
+    width: calc(100% - 88px);
   }
 }
 
@@ -430,6 +436,7 @@
   .admin-workspace,
   .admin-workspace--expanded {
     margin-left: 0;
+    width: 100%;
   }
 
   .admin-topbar {

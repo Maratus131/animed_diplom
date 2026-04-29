@@ -11,15 +11,21 @@ const THEME_STORAGE_KEY = 'animed-theme'
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-function ThemeProvider({ children }: { children: ReactNode }) {
-	const [theme, setTheme] = useState<ThemeMode>('light')
+function getInitialTheme(): ThemeMode {
+	if (typeof window === 'undefined') {
+		return 'light'
+	}
 
-	useEffect(() => {
-		const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
-		if (savedTheme === 'dark' || savedTheme === 'light') {
-			setTheme(savedTheme)
-		}
-	}, [])
+	const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
+	if (savedTheme === 'dark' || savedTheme === 'light') {
+		return savedTheme
+	}
+
+	return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+function ThemeProvider({ children }: { children: ReactNode }) {
+	const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
 
 	useEffect(() => {
 		document.documentElement.setAttribute('data-theme', theme)

@@ -1,4 +1,4 @@
-import { Button, InputNumber, Switch, TimePicker } from 'antd'
+import { InputNumber, Switch, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useState } from 'react'
 import type { DoctorScheduleDto, DoctorScheduleFormData } from '../../../types/schedule'
@@ -158,9 +158,10 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
               </div>
 
               <div className="admin-page__actions">
-                <Button
-                  type="primary"
-                  loading={savingDay === row.dayOfWeek}
+                <button
+                  type="button"
+                  className="admin-page__button admin-page__button--primary"
+                  disabled={savingDay === row.dayOfWeek}
                   onClick={async () => {
                     setSavingDay(row.dayOfWeek)
                     try {
@@ -170,8 +171,8 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
                     }
                   }}
                 >
-                  Сохранить день
-                </Button>
+                  {savingDay === row.dayOfWeek ? 'Сохранение...' : 'Сохранить день'}
+                </button>
               </div>
             </div>
           )

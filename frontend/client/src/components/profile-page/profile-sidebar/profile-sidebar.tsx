@@ -44,11 +44,6 @@ function ProfileSidebar({
 
 				<div className="profile-sidebar__name">{fullName}</div>
 				{!isDoctor && <div className="profile-sidebar__login">{login}</div>}
-
-				<div className="profile-sidebar__status">
-					<span className="profile-sidebar__status-dot" aria-hidden="true" />
-					<span className="profile-sidebar__status-text">{rolesText}</span>
-				</div>
 			</section>
 
 			{!isDoctor && (
