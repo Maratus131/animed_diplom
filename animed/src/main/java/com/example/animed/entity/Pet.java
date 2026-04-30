@@ -1,7 +1,6 @@
 package com.example.animed.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.Constraint;
 import lombok.Getter;
 import lombok.Setter;
 

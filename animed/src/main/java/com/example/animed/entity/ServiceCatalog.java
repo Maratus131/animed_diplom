@@ -26,6 +26,11 @@ public class ServiceCatalog {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    @ManyToMany(mappedBy = "services", fetch = FetchType.LAZY)
+    @ManyToMany
+    @JoinTable(
+            name = "doctor_service",
+            joinColumns = @JoinColumn(name = "service_id"),
+            inverseJoinColumns = @JoinColumn(name = "doctor_id")
+    )
     private Set<Doctor> doctors = new LinkedHashSet<>();
 }

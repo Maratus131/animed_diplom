@@ -71,7 +71,10 @@ public class ServiceCatalogService {
         service.setName(request.getName().trim());
         service.setDescription(request.getDescription() == null ? null : request.getDescription().trim());
         service.setPrice(request.getPrice());
-        service.setDoctors(resolveDoctors(request.getDoctorIds()));
+
+        Set<Doctor> updatedDoctors = resolveDoctors(request.getDoctorIds());
+        service.getDoctors().clear();
+        service.getDoctors().addAll(updatedDoctors);
     }
 
     private Set<Doctor> resolveDoctors(List<UUID> doctorIds) {

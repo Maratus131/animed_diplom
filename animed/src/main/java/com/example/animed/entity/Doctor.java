@@ -31,12 +31,7 @@ public class Doctor {
     @JoinColumn(name = "specialization_id", nullable = false)
     private Specialization specialization;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "doctor_service",
-            joinColumns = @JoinColumn(name = "doctor_id"),
-            inverseJoinColumns = @JoinColumn(name = "service_id")
-    )
+    @ManyToMany(mappedBy = "doctors")
     private Set<ServiceCatalog> services = new LinkedHashSet<>();
 
     private String avatar;

@@ -1,7 +1,6 @@
 package com.example.animed.controller;
 
 import com.example.animed.dto.AddPetDtoRequest;
-import com.example.animed.dto.DeletePetPhotoDtoRequest;
 import com.example.animed.dto.PetDtoResponse;
 import com.example.animed.dto.UpdatePetDtoRequest;
 import com.example.animed.service.PetService;
