@@ -2,6 +2,9 @@ import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { DoctorDto } from '../../../types/doctor'
 import { ServiceCatalogDto, ServiceCatalogFormData } from '../../../types/service'
 import './services-management.css'
+import { Select } from 'antd'
+
+const { Option } = Select;
 
 type ServicesManagementProps = {
   services: ServiceCatalogDto[]
@@ -15,6 +18,7 @@ function getInitialFormValues(): ServiceCatalogFormData {
     name: '',
     description: '',
     price: 0,
+    duration_minutes: 30,
     doctor_ids: [],
   }
 }
@@ -52,6 +56,7 @@ function ServicesManagement({
         name: selectedService.name,
         description: selectedService.description ?? '',
         price: selectedService.price,
+        duration_minutes: selectedService.duration_minutes,
         doctor_ids: selectedService.doctor_ids,
       })
     }
@@ -75,12 +80,18 @@ function ServicesManagement({
       return
     }
 
+    if (!Number.isFinite(formValues.duration_minutes) || formValues.duration_minutes < 5) {
+      alert('Введите корректную длительность услуги (минимум 5 минут)')
+      return
+    }
+
     setIsSubmitting(true)
     try {
       const payload: ServiceCatalogFormData = {
         name: formValues.name.trim(),
         description: formValues.description.trim(),
         price: Number(formValues.price),
+        duration_minutes: Number(formValues.duration_minutes),
         doctor_ids: formValues.doctor_ids,
       }
 
@@ -114,6 +125,7 @@ function ServicesManagement({
         name: selectedService.name,
         description: selectedService.description ?? '',
         price: selectedService.price,
+        duration_minutes: selectedService.duration_minutes,
         doctor_ids: selectedService.doctor_ids,
       })
     }
@@ -157,6 +169,7 @@ function ServicesManagement({
                     <span>{service.price} ₽</span>
                   </div>
                   <p>{service.description || 'Описание пока не добавлено.'}</p>
+                  <p style={{ fontSize: '0.85em', color: '#999', marginTop: '0.5em' }}>Время: {service.duration_minutes} мин</p>
                 </button>
               )
             })}
@@ -209,22 +222,43 @@ function ServicesManagement({
           </label>
 
           <label className="app-field-wrapper">
-            <span>Выбор врача</span>
-            <select
-              className="app-field-select app-field-select--multiple"
-              multiple
-              value={formValues.doctor_ids}
+            <span>Длительность (минуты)</span>
+            <input
+              className="app-field-input"
+              type="number"
+              min="5"
+              step="5"
+              value={formValues.duration_minutes}
               onChange={(event) => {
-                const values = Array.from(event.target.selectedOptions).map((option) => option.value)
-                setFormValues((prev) => ({ ...prev, doctor_ids: values }))
+                const value = Number(event.target.value)
+                setFormValues((prev) => ({ ...prev, duration_minutes: Number.isNaN(value) ? 30 : value }))
               }}
+              required
+            />
+          </label>
+
+          <label className="app-field-wrapper">
+            <span>Выбор врача</span>
+            <Select
+              mode="multiple" // ключевая штука
+              placeholder="Выберите врачей"
+              value={formValues.doctor_ids}
+              onChange={(values) => {
+                setFormValues((prev) => ({
+                  ...prev,
+                  doctor_ids: values,
+                }));
+              }}
+              style={{ width: "100%" }}
+              optionFilterProp="children" // поиск по тексту
+              showSearch
             >
               {doctors.map((doctor) => (
-                <option key={doctor.doctor_id} value={doctor.doctor_id}>
+                <Option key={doctor.doctor_id} value={doctor.doctor_id}>
                   {doctor.last_name} {doctor.first_name} • {doctor.specialization_name}
-                </option>
+                </Option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <div className="services-management__actions">

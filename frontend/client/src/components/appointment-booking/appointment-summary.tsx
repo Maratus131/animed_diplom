@@ -47,6 +47,10 @@ function AppointmentSummary({
 					<strong>{selectedService?.name ?? 'Не выбрана'}</strong>
 				</div>
 				<div className="appointment-summary__item">
+					<span>Длительность</span>
+					<strong>{selectedService ? `${selectedService.duration_minutes} мин` : '—'}</strong>
+				</div>
+				<div className="appointment-summary__item">
 					<span>Стоимость</span>
 					<strong>{selectedService ? `${selectedService.price} ₽` : '—'}</strong>
 				</div>

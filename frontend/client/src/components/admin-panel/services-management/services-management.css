@@ -131,6 +131,14 @@
   margin-top: 4px;
 }
 
+.services-management__card:last-child {
+  margin-bottom: 5px;
+}
+
+.services-management .ant-select {
+  align-items: center;
+}
+
 @media (max-width: 1120px) {
   .services-management {
     grid-template-columns: 1fr;

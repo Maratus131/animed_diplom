@@ -82,7 +82,7 @@ function AppointmentFilters({
 						<option value="" disabled>Выберите услугу</option>
 						{services.map((service) => (
 							<option key={service.id} value={service.id}>
-								{service.name} · {service.price} ₽
+								{service.name} · {service.price} ₽ · {service.duration_minutes} мин
 							</option>
 						))}
 					</select>

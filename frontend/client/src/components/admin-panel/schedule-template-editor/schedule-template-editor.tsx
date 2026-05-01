@@ -147,8 +147,8 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
                 <label>
                   <span>Длительность слота, мин</span>
                   <InputNumber
-                    min={5}
-                    step={5}
+                    min={15}
+                    step={15}
                     value={row.slotDurationMinutes}
                     onChange={(value) =>
                       updateRow(row.dayOfWeek, { slotDurationMinutes: Number(value ?? 30) })

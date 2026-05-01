@@ -38,6 +38,14 @@ function ProfileDoctorAppointments({
 					{appointments.map((appointment) => (
 						<li key={appointment.id} className="profile-doctor-appointments__item">
 							<span className="profile-doctor-appointments__time">{formatTime(appointment.datetime)}</span>
+							{appointment.service_name && (
+								<span className="profile-doctor-appointments__service">
+									{appointment.service_name}
+									{appointment.service_duration_minutes && (
+										<span> ({appointment.service_duration_minutes} мин)</span>
+									)}
+								</span>
+							)}
 						</li>
 					))}
 				</ul>

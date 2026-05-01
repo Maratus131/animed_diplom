@@ -58,6 +58,14 @@ function ProfileClientAppointments({
 											<span className="profile-client-appointments__doctor">
 												Врач: {appointment.doctor_last_name} {appointment.doctor_first_name}
 											</span>
+											{appointment.service_name && (
+												<span className="profile-client-appointments__service">
+													Услуга: {appointment.service_name}
+													{appointment.service_duration_minutes && (
+														<span> ({appointment.service_duration_minutes} мин)</span>
+													)}
+												</span>
+											)}
 										</div>
 										{appointment.visit_reason ? (
 											<div className="profile-client-appointments__reason">{appointment.visit_reason}</div>
