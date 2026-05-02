@@ -71,7 +71,7 @@ function SlotPublicationPanel({ doctorName, onPublish }: SlotPublicationPanelPro
         <Alert
           type="success"
           showIcon
-          message={`Слоты опубликованы. Всего в ответе получено ${resultCount} записей.`}
+          message={`Слоты опубликованы. Всего в ответе получено ${resultCount} слотов.`}
         />
       )}
     </section>

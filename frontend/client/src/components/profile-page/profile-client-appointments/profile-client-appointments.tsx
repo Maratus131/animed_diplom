@@ -61,8 +61,8 @@ function ProfileClientAppointments({
 											{appointment.service_name && (
 												<span className="profile-client-appointments__service">
 													Услуга: {appointment.service_name}
-													{appointment.service_duration_minutes && (
-														<span> ({appointment.service_duration_minutes} мин)</span>
+													{appointment.duration_minutes != null && (
+														<span> ({appointment.duration_minutes} мин)</span>
 													)}
 												</span>
 											)}

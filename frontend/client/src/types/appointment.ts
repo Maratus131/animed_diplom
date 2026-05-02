@@ -20,7 +20,7 @@ export type AppointmentDto = {
     service_id?: number | null;
     service_name?: string | null;
     service_price?: number | null;
-    service_duration_minutes?: number | null;
+    duration_minutes?: number | null;
     datetime: string;
     visit_reason: string;
     status: string;

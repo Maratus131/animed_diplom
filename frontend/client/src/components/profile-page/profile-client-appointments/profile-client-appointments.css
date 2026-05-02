@@ -78,3 +78,9 @@
 	line-height: 1.45;
 	color: rgba(49, 72, 99, 0.8);
 }
+
+.profile-client-appointments__service {
+	font-size: 14px;
+	font-weight: 600;
+	color: rgba(49, 72, 99, 0.8);
+}
