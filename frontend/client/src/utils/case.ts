@@ -78,4 +78,53 @@ export function snakeCaseKey(key: string): string {
   return toSnakeCaseKey(key)
 }
 
+function toCamelCaseKey(key: string): string {
+  return key
+    .split('_')
+    .map((word, index) => 
+      index === 0 ? word : word[0].toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join('')
+}
+
+export function toCamelCaseDeep<T>(input: T): T {
+  if (input == null) {
+    return input
+  }
+
+  const value = input as unknown
+
+  if (typeof value !== 'object') {
+    return input
+  }
+
+  if (value instanceof Date) {
+    return input
+  }
+
+  if (typeof FormData !== 'undefined' && value instanceof FormData) {
+    return input
+  }
+
+  if (typeof Blob !== 'undefined' && value instanceof Blob) {
+    return input
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => toCamelCaseDeep(item)) as T
+  }
+
+  if (!isPlainObject(value)) {
+    return input
+  }
+
+  const out: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(value)) {
+    const nextKey = toCamelCaseKey(k)
+    out[nextKey] = toCamelCaseDeep(v)
+  }
+
+  return out as T
+}
+
 export type { Primitive }

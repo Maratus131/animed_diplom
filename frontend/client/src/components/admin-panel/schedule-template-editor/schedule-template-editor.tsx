@@ -35,15 +35,15 @@ function toDayjsTime(time: string | null | undefined): Dayjs | null {
 
 function buildScheduleRows(schedules: DoctorScheduleDto[]): ScheduleRow[] {
   return WEEK_DAYS.map((day) => {
-    const schedule = schedules.find((item) => item.dayOfWeek === day.value)
+    const schedule = schedules.find((item) => item.day_of_week === day.value)
 
     return {
-      dayOfWeek: day.value,
-      startTime: schedule?.startTime ?? '09:00:00',
-      endTime: schedule?.endTime ?? '18:00:00',
-      breakStartTime: schedule?.breakStartTime ?? '13:00:00',
-      breakEndTime: schedule?.breakEndTime ?? '14:00:00',
-      slotDurationMinutes: schedule?.slotDurationMinutes ?? 30,
+      day_of_week: day.value,
+      start_time: schedule?.start_time ?? '09:00:00',
+      end_time: schedule?.end_time ?? '18:00:00',
+      break_start_time: schedule?.break_start_time ?? '13:00:00',
+      break_end_time: schedule?.break_end_time ?? '14:00:00',
+      slot_duration_minutes: schedule?.slot_duration_minutes ?? 30,
       active: schedule?.active ?? false,
     }
   })
@@ -51,16 +51,30 @@ function buildScheduleRows(schedules: DoctorScheduleDto[]): ScheduleRow[] {
 
 function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorProps) {
   const [rows, setRows] = useState<ScheduleRow[]>(() => buildScheduleRows(schedules))
+  const [originalRows, setOriginalRows] = useState<ScheduleRow[]>(() => buildScheduleRows(schedules))
   const [savingDay, setSavingDay] = useState<string | null>(null)
+  const [editingDay, setEditingDay] = useState<string | null>(null)
 
   useEffect(() => {
-    setRows(buildScheduleRows(schedules))
+    const data = buildScheduleRows(schedules)
+    setRows(data)
+    setOriginalRows(data)
   }, [schedules])
 
   const updateRow = (dayOfWeek: string, patch: Partial<ScheduleRow>) => {
     setRows((currentRows) =>
-      currentRows.map((row) => (row.dayOfWeek === dayOfWeek ? { ...row, ...patch } : row)),
+      currentRows.map((row) => (row.day_of_week === dayOfWeek ? { ...row, ...patch } : row)),
     )
+  }
+
+  const cancelEdit = (dayOfWeek: string) => {
+    const originalRow = originalRows.find((r) => r.day_of_week === dayOfWeek)
+    if (originalRow) {
+      setRows((current) =>
+        current.map((r) => (r.day_of_week === dayOfWeek ? { ...originalRow } : r)),
+      )
+    }
+    setEditingDay(null)
   }
 
   return (
@@ -77,15 +91,18 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
       <div className="admin-page__schedule-grid">
         {rows.map((row) => {
           const dayLabel =
-            WEEK_DAYS.find((day) => day.value === row.dayOfWeek)?.label ?? row.dayOfWeek
+            WEEK_DAYS.find((day) => day.value === row.day_of_week)?.label ?? row.day_of_week
+
+          const isEditing = editingDay === row.day_of_week
 
           return (
-            <div key={row.dayOfWeek} className="admin-page__schedule-card">
+            <div key={row.day_of_week} className="admin-page__schedule-card">
               <div className="admin-page__schedule-card-head">
                 <h3>{dayLabel}</h3>
                 <Switch
+                  disabled={!isEditing}
                   checked={row.active}
-                  onChange={(checked) => updateRow(row.dayOfWeek, { active: checked })}
+                  onChange={(checked) => updateRow(row.day_of_week, { active: checked })}
                 />
               </div>
 
@@ -93,10 +110,11 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
                 <label>
                   <span>Начало</span>
                   <TimePicker
-                    value={toDayjsTime(row.startTime)}
+                    disabled={!isEditing}
+                    value={toDayjsTime(row.start_time)}
                     onChange={(value) =>
-                      updateRow(row.dayOfWeek, {
-                        startTime: value ? value.format('HH:mm:ss') : row.startTime,
+                      updateRow(row.day_of_week, {
+                        start_time: value ? value.format('HH:mm:ss') : row.start_time,
                       })
                     }
                     format="HH:mm"
@@ -106,10 +124,11 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
                 <label>
                   <span>Конец</span>
                   <TimePicker
-                    value={toDayjsTime(row.endTime)}
+                    disabled={!isEditing}
+                    value={toDayjsTime(row.end_time)}
                     onChange={(value) =>
-                      updateRow(row.dayOfWeek, {
-                        endTime: value ? value.format('HH:mm:ss') : row.endTime,
+                      updateRow(row.day_of_week, {
+                        end_time: value ? value.format('HH:mm:ss') : row.end_time,
                       })
                     }
                     format="HH:mm"
@@ -119,11 +138,12 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
                 <label>
                   <span>Начало обеда</span>
                   <TimePicker
+                    disabled={!isEditing}
                     allowClear
-                    value={toDayjsTime(row.breakStartTime)}
+                    value={toDayjsTime(row.break_start_time)}
                     onChange={(value) =>
-                      updateRow(row.dayOfWeek, {
-                        breakStartTime: value ? value.format('HH:mm:ss') : null,
+                      updateRow(row.day_of_week, {
+                        break_start_time: value ? value.format('HH:mm:ss') : null,
                       })
                     }
                     format="HH:mm"
@@ -133,11 +153,12 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
                 <label>
                   <span>Конец обеда</span>
                   <TimePicker
+                    disabled={!isEditing}
                     allowClear
-                    value={toDayjsTime(row.breakEndTime)}
+                    value={toDayjsTime(row.break_end_time)}
                     onChange={(value) =>
-                      updateRow(row.dayOfWeek, {
-                        breakEndTime: value ? value.format('HH:mm:ss') : null,
+                      updateRow(row.day_of_week, {
+                        break_end_time: value ? value.format('HH:mm:ss') : null,
                       })
                     }
                     format="HH:mm"
@@ -149,36 +170,64 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
                   <InputNumber
                     min={15}
                     step={15}
-                    value={row.slotDurationMinutes}
+                    value={row.slot_duration_minutes}
                     onChange={(value) =>
-                      updateRow(row.dayOfWeek, { slotDurationMinutes: Number(value ?? 30) })
+                      updateRow(row.day_of_week, { slot_duration_minutes: Number(value ?? 30) })
                     }
+                    disabled={!isEditing}
                   />
                 </label>
               </div>
 
               <div className="admin-page__actions">
-                <button
-                  type="button"
-                  className="admin-page__button admin-page__button--primary"
-                  disabled={savingDay === row.dayOfWeek}
-                  onClick={async () => {
-                    setSavingDay(row.dayOfWeek)
-                    try {
-                      await onSave(row)
-                    } finally {
-                      setSavingDay(null)
-                    }
-                  }}
-                >
-                  {savingDay === row.dayOfWeek ? 'Сохранение...' : 'Сохранить день'}
-                </button>
+                {!isEditing ? (
+                  <button
+                    type="button"
+                    className="admin-page__button admin-page__button--primary"
+                    onClick={() => setEditingDay(row.day_of_week)}
+                  >
+                    Изменить
+                  </button>
+                ) : (
+                  <div>
+
+                    <button
+                      type="button"
+                      className="admin-page__button admin-page__button--danger"
+                      style={{ marginRight: 8 }}
+                      onClick={() => cancelEdit(row.day_of_week)}
+                    >
+                      Отменить
+                    </button>
+                    < button
+                      type="button"
+                      className="admin-page__button admin-page__button--primary"
+                      disabled={savingDay === row.day_of_week}
+                      onClick={async () => {
+                        setSavingDay(row.day_of_week)
+                        try {
+                          const success = await onSave(row)
+                          if (success) {
+                            setOriginalRows((current) =>
+                              current.map((r) => (r.day_of_week === row.day_of_week ? { ...row } : r)),
+                            )
+                            setEditingDay(null)
+                          }
+                        } finally {
+                          setSavingDay(null)
+                        }
+                      }}
+                    >
+                      {savingDay === row.day_of_week ? 'Сохранение...' : 'Сохранить день'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )
         })}
       </div>
-    </section>
+    </section >
   )
 }
 
