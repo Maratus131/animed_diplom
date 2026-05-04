@@ -1,4 +1,4 @@
-import { DoctorSlotDto } from '../../types/appointment'
+﻿import { DoctorSlotDto } from '../../types/appointment'
 import { DoctorDto } from '../../types/doctor'
 import { PetDtoResponse } from '../../types/pet-info'
 import { ServiceCatalogDto } from '../../types/service'
@@ -92,3 +92,4 @@ function AppointmentSummary({
 }
 
 export default AppointmentSummary
+

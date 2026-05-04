@@ -1,4 +1,4 @@
-import './profile-sidebar.css'
+﻿import './profile-sidebar.css'
 
 type PetVisitStat = {
 	petId: string
@@ -108,3 +108,4 @@ function ProfileSidebar({
 }
 
 export default ProfileSidebar
+

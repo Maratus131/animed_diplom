@@ -1,3 +1,5 @@
+﻿import './pet-section-tabs.css'
+
 type PetSectionTabsProps = {
 	mode: 'diary' | 'history'
 	onModeChange: (mode: 'diary' | 'history') => void
@@ -31,3 +33,4 @@ function PetSectionTabs({ mode, onModeChange }: PetSectionTabsProps) {
 }
 
 export { PetSectionTabs }
+

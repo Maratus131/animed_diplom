@@ -1,4 +1,4 @@
-import './profile-blog.css'
+﻿import './profile-blog.css'
 
 function ProfileBlog() {
 	return (
@@ -19,3 +19,4 @@ function ProfileBlog() {
 }
 
 export default ProfileBlog
+

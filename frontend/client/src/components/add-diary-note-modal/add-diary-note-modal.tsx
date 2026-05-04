@@ -1,4 +1,4 @@
-import * as Dialog from '@radix-ui/react-dialog'
+﻿import * as Dialog from '@radix-ui/react-dialog'
 import { FormEvent, useMemo, useState } from 'react'
 import { AddDiaryNoteFormData } from '../../types/pet-info'
 import './add-diary-note-modal.css'
@@ -100,3 +100,4 @@ function AddDiaryNoteModal({
 }
 
 export default AddDiaryNoteModal
+

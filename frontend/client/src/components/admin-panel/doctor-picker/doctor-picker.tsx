@@ -1,4 +1,4 @@
-import { Empty } from 'antd'
+﻿import { Empty } from 'antd'
 import type { DoctorDto } from '../../../types/doctor'
 
 type DoctorPickerProps = {
@@ -48,3 +48,4 @@ function DoctorPicker({ doctors, selectedDoctorId, onSelectDoctor }: DoctorPicke
 }
 
 export default DoctorPicker
+

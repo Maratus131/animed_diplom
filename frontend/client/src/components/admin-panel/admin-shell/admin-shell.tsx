@@ -1,4 +1,4 @@
-import { useState, type PropsWithChildren, type ReactElement } from 'react'
+﻿import { useState, type PropsWithChildren, type ReactElement } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { AppRoute } from '../../../const'
 import { useAppDispatch, useAppSelector } from '../../../hooks'
@@ -6,6 +6,7 @@ import { logoutAction } from '../../../store/api-actions'
 import { getUserData } from '../../../store/selectors'
 import { useTheme } from '../../../theme/theme-context'
 import './admin-shell.css'
+import './admin-page.css'
 
 type AdminShellProps = PropsWithChildren<{
   title: string
@@ -275,3 +276,4 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
 }
 
 export default AdminShell
+

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+﻿import { Link } from 'react-router-dom'
 import './auth-tabs.css'
 
 type AuthTabsProps = {
@@ -31,3 +31,4 @@ function AuthTabs({ mode }: AuthTabsProps) {
 }
 
 export { AuthTabs }
+

@@ -1,4 +1,4 @@
-import "./app-footer.css"
+﻿import "./app-footer.css"
 
 function AppFooter() {
 	return (
@@ -53,3 +53,4 @@ function AppFooter() {
 }
 
 export default AppFooter
+

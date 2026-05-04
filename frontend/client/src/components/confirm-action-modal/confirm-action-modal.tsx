@@ -1,4 +1,4 @@
-import * as Dialog from '@radix-ui/react-dialog'
+﻿import * as Dialog from '@radix-ui/react-dialog'
 import './confirm-action-modal.css'
 
 type ConfirmActionModalProps = {
@@ -61,3 +61,4 @@ function ConfirmActionModal({
 }
 
 export default ConfirmActionModal
+

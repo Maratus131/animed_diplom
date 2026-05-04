@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import PetGalleryModal from '../pet-gallery-modal/pet-gallery-modal'
 import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './pet-gallery.css'
@@ -81,3 +81,4 @@ function PetGallery({
 }
 
 export default PetGallery
+

@@ -1,4 +1,4 @@
-import * as Dialog from '@radix-ui/react-dialog'
+﻿import * as Dialog from '@radix-ui/react-dialog'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { APIRoute } from '../../const'
 import { api } from '../../services/api'
@@ -353,3 +353,4 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 }
 
 export default EditPetModal
+

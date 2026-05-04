@@ -1,4 +1,4 @@
-import { AppointmentDto } from '../../../types/appointment'
+﻿import { AppointmentDto } from '../../../types/appointment'
 import './profile-doctor-appointments.css'
 
 type ProfileDoctorAppointmentsProps = {
@@ -60,3 +60,4 @@ function ProfileDoctorAppointments({
 }
 
 export default ProfileDoctorAppointments
+

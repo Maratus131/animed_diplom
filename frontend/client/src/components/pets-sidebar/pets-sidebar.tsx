@@ -1,4 +1,4 @@
-import { PetDtoResponse } from '../../types/pet-info'
+﻿import { PetDtoResponse } from '../../types/pet-info'
 import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './pets-sidebar.css'
 
@@ -61,3 +61,4 @@ function PetsSidebar({ pets, selectedPetId, onSelectPet, onAddPet }: PetsSidebar
 }
 
 export default PetsSidebar
+

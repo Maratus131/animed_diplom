@@ -1,4 +1,4 @@
-import type { ServiceCatalogDto } from '../../../types/service'
+﻿import type { ServiceCatalogDto } from '../../../types/service'
 import './services-catalog.css'
 
 type ServicesCatalogProps = {
@@ -63,3 +63,4 @@ function ServicesCatalog({ services, isLoading }: ServicesCatalogProps) {
 }
 
 export default ServicesCatalog
+

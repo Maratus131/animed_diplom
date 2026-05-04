@@ -1,4 +1,4 @@
-function ServicesOverview() {
+﻿function ServicesOverview() {
   return (
     <section className="admin-page__panel" aria-label="Услуги">
       <div className="admin-page__panel-head">
@@ -34,3 +34,4 @@ function ServicesOverview() {
 }
 
 export default ServicesOverview
+

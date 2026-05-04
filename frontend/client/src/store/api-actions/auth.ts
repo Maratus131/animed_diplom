@@ -1,4 +1,4 @@
-import { createAsyncThunk } from '@reduxjs/toolkit'
+﻿import { createAsyncThunk } from '@reduxjs/toolkit'
 import { AxiosInstance } from 'axios'
 import { APIRoute } from '../../const'
 import { AuthorizationStatus } from '../../const'
@@ -125,3 +125,4 @@ const checkAuthAction = createAsyncThunk<
 )
 
 export { registerClientAction, loginAction, logoutAction, checkAuthAction }
+

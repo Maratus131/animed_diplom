@@ -1,4 +1,4 @@
-import "./services-section.css"
+﻿import "./services-section.css"
 
 const services = [
 	{
@@ -49,3 +49,4 @@ function ServicesSection() {
 }
 
 export default ServicesSection
+

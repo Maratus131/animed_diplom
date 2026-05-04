@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import './vet-history.css'
 
 type VetVisitDto = {
@@ -100,3 +100,4 @@ function VetHistory({ visits, isLoading, onCancelVisit }: VetHistoryProps) {
 }
 
 export default VetHistory
+

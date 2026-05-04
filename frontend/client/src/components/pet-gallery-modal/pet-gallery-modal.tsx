@@ -1,4 +1,4 @@
-import * as Dialog from '@radix-ui/react-dialog'
+﻿import * as Dialog from '@radix-ui/react-dialog'
 import { ChangeEvent, useEffect, useState } from 'react'
 import { applyPetImageFallback } from '../../utils/images'
 import './pet-gallery-modal.css'
@@ -165,3 +165,4 @@ function PetGalleryModal({
 }
 
 export default PetGalleryModal
+

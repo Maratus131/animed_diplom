@@ -1,4 +1,4 @@
-import { InputNumber, Switch, TimePicker } from 'antd'
+﻿import { InputNumber, Switch, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useState } from 'react'
 import type { DoctorScheduleDto, DoctorScheduleFormData } from '../../../types/schedule'
@@ -232,3 +232,4 @@ function ScheduleTemplateEditor({ schedules, onSave }: ScheduleTemplateEditorPro
 }
 
 export default ScheduleTemplateEditor
+

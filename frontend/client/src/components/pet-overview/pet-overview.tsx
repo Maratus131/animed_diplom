@@ -1,4 +1,4 @@
-import { PetDtoResponse } from '../../types/pet-info'
+﻿import { PetDtoResponse } from '../../types/pet-info'
 import { formatDateShort } from '../../utils/date'
 import './pet-overview.css'
 
@@ -60,3 +60,4 @@ function PetOverview({ pet, onEditPet }: PetOverviewProps) {
 }
 
 export default PetOverview
+

@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+﻿import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { DoctorDto } from '../../../types/doctor'
 import { ServiceCatalogDto, ServiceCatalogFormData } from '../../../types/service'
 import './services-management.css'
@@ -285,3 +285,4 @@ function ServicesManagement({
 }
 
 export default ServicesManagement
+

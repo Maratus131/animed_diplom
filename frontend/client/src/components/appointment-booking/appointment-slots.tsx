@@ -1,4 +1,4 @@
-import { Empty, Spin } from 'antd'
+﻿import { Empty, Spin } from 'antd'
 import { DoctorSlotDto } from '../../types/appointment'
 import './appointment-slots.css'
 
@@ -61,3 +61,4 @@ function AppointmentSlots({
 }
 
 export default AppointmentSlots
+

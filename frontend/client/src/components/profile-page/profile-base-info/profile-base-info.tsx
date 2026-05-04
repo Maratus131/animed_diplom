@@ -1,4 +1,4 @@
-import './profile-base-info.css'
+﻿import './profile-base-info.css'
 
 type ProfileBaseInfoProps = {
 	isDoctor: boolean
@@ -104,3 +104,4 @@ function ProfileBaseInfo({
 }
 
 export default ProfileBaseInfo
+
