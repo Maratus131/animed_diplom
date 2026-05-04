@@ -1,0 +1,82 @@
+.admin-appointment-booking {
+	display: grid;
+	gap: 14px;
+}
+
+.admin-appointment-booking__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.admin-appointment-booking__grid label {
+	display: grid;
+	gap: 8px;
+}
+
+.admin-appointment-booking__grid label span {
+	font-size: 14px;
+	line-height: 1.4;
+	color: #314863;
+}
+
+.admin-appointment-booking__slots-wrap {
+	display: grid;
+	gap: 10px;
+}
+
+.admin-appointment-booking__slots-title {
+	font-size: 15px;
+	font-weight: 600;
+	color: #314863;
+}
+
+.admin-appointment-booking__slots {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 8px;
+}
+
+.admin-appointment-booking__slot {
+	height: 38px;
+	border-radius: 10px;
+	border: 1px solid #e5e7eb;
+	background: #ffffff;
+	color: #314863;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-appointment-booking__slot:hover {
+	border-color: rgba(238, 125, 60, 0.5);
+	background: rgba(238, 125, 60, 0.08);
+}
+
+.admin-appointment-booking__slot--active {
+	border-color: #ee7d3c;
+	background: rgba(238, 125, 60, 0.14);
+	color: #d96a2f;
+}
+
+.admin-appointment-booking__error,
+.admin-appointment-booking__success {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.admin-appointment-booking__error {
+	color: #b42318;
+}
+
+.admin-appointment-booking__success {
+	color: #166534;
+}
+
+@media (max-width: 760px) {
+	.admin-appointment-booking__grid {
+		grid-template-columns: 1fr;
+	}
+}

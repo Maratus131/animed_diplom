@@ -17,6 +17,7 @@ const APIRoute = {
     Slots: '/slots',
     Services: '/services',
     Appointments: '/appointments',
+    GuestAppointmentRequests: '/guest-appointment-requests',
     Users: '/users',
     Specializations: '/specializations',
     Admin: '/admin',
@@ -24,6 +25,7 @@ const APIRoute = {
 
 const AppRoute = {
     Main: '/',
+    Services: '/services',
     Login: '/login',
     Profile: '/profile',
     Register: '/register',

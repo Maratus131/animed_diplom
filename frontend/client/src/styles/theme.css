@@ -46,6 +46,7 @@ html[data-theme='dark'] :where(
   .pets-sidebar,
   .services__item,
   .features__item,
+  .services-catalog__table-wrap,
   .appointments-page__panel,
   .appointment-slots,
   .appointment-summary,
@@ -77,6 +78,7 @@ html[data-theme='dark'] :where(
   .admin-topbar__profile-summary,
   .admin-topbar__dropdown,
   .add-pet-modal__content,
+  .guest-appointment-request-modal__content,
   .edit-profile-modal__content,
   .pet-gallery-modal__content,
   .add-diary-note-modal__content,
@@ -169,6 +171,8 @@ html[data-theme='dark'] :where(
   .services-management__card p,
   .services-management__list-head p,
   .services-management__form-head p,
+  .services-catalog__subtitle,
+  .services-catalog__state,
   .appointment-summary__text,
   .appointments-page__panel-text,
   .profile-client-appointments__text,
@@ -182,6 +186,9 @@ html[data-theme='dark'] :where(
   .pets-sidebar__item-meta,
   .pets-sidebar__empty,
   .profile-sidebar__login,
+  .profile-sidebar__stats-subtitle,
+  .profile-sidebar__stats-empty,
+  .guest-appointment-request-modal__description,
   .pet-gallery__meta,
   .pet-diary__new-subtitle
 ) {
@@ -248,7 +255,8 @@ html[data-theme='dark'] .header__account-item:hover {
 }
 
 html[data-theme='dark'] .services-management__card:hover,
-html[data-theme='dark'] .admin-page__doctor-card:hover {
+html[data-theme='dark'] .admin-page__doctor-card:hover,
+html[data-theme='dark'] .admin-appointment-booking__slot:hover {
   background: rgba(238, 125, 60, 0.14) !important;
   border-color: rgba(238, 125, 60, 0.38) !important;
 }
@@ -261,16 +269,39 @@ html[data-theme='dark'] .pets-sidebar__item:focus-visible {
   border-color: rgba(238, 125, 60, 0.4) !important;
 }
 
+html[data-theme='dark'] .services-catalog__table th {
+  background: #1a232f !important;
+  color: rgba(232, 239, 248, 0.72) !important;
+  border-color: rgba(232, 239, 248, 0.12) !important;
+}
+
+html[data-theme='dark'] .services-catalog__table td {
+  border-color: rgba(232, 239, 248, 0.12) !important;
+}
+
+html[data-theme='dark'] .services-catalog__table tbody tr:hover {
+  background: rgba(238, 125, 60, 0.14) !important;
+}
+
+html[data-theme='dark'] .profile-sidebar__bar-track {
+  background: rgba(232, 239, 248, 0.16) !important;
+}
+
 html[data-theme='dark'] .admin-sidebar__link--active,
 html[data-theme='dark'] .services-management__create,
 html[data-theme='dark'] .services-management__create--active,
 html[data-theme='dark'] .services-management__card--active,
 html[data-theme='dark'] .admin-page__doctor-card--active,
+html[data-theme='dark'] .admin-appointment-booking__slot--active,
 html[data-theme='dark'] .appointment-slots__button--selected,
 html[data-theme='dark'] .pet-overview__action--active {
   background: rgba(238, 125, 60, 0.2) !important;
   border-color: rgba(238, 125, 60, 0.45) !important;
   color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .admin-appointment-booking__success {
+  color: #bbf7d0 !important;
 }
 
 html[data-theme='dark'] .pet-gallery__overlay {
@@ -279,6 +310,20 @@ html[data-theme='dark'] .pet-gallery__overlay {
 
 html[data-theme='dark'] .pet-gallery__overlay span {
   background: rgba(17, 24, 39, 0.92) !important;
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .guest-appointment-request-modal__success {
+  background: rgba(22, 163, 74, 0.14) !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+}
+
+html[data-theme='dark'] .guest-appointment-request-modal__success p {
+  color: #bbf7d0 !important;
+}
+
+html[data-theme='dark'] .guest-appointment-request-modal__close {
+  background: #1a232f !important;
   color: #e8eff8 !important;
 }
 

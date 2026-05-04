@@ -5,8 +5,9 @@ import ClientsManagement from '../../components/admin-panel/clients-management/c
 import LoadingSpinner from '../../components/loading-spinner/loading-spinner'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchUsersAction } from '../../store/api-actions'
+import { fetchUsersAction, registerClientAction } from '../../store/api-actions'
 import { getAdminUsers, getAdminUsersLoading, getUserData } from '../../store/selectors'
+import { RegisterClientRequest } from '../../types/auth'
 import { isAdminUser } from '../../utils/routing'
 import '../admin-page/admin-page.css'
 
@@ -32,11 +33,25 @@ function AdminClientsPage() {
 		return <Navigate to={AppRoute.Profile} />
 	}
 
+	const handleCreateClient = async (payload: RegisterClientRequest) => {
+		const resultAction = await dispatch(registerClientAction(payload))
+
+		if (!registerClientAction.fulfilled.match(resultAction)) {
+			return {
+				success: false,
+				message: resultAction.payload ?? 'Не удалось создать клиента.',
+			}
+		}
+
+		dispatch(fetchUsersAction())
+		return { success: true }
+	}
+
 	return (
 		<AdminShell
-			title="РљР»РёРµРЅС‚С‹"
+			title="Клиенты"
 		>
-			<ClientsManagement users={adminUsers} />
+			<ClientsManagement users={adminUsers} onCreateClient={handleCreateClient} />
 		</AdminShell>
 	)
 }

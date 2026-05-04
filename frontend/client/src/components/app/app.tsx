@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 import MainPage from '../../pages/main-page/main-page'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '../../pages/login-page/login-page'
 import { RegisterPage } from '../../pages/register-page/register-page'
 import { AppRoute, AuthorizationStatus } from '../../const'
@@ -15,9 +15,12 @@ import AdminServicesPage from '../../pages/admin-services-page/admin-services-pa
 import AdminDoctorsPage from '../../pages/admin-doctors-page/admin-doctors-page'
 import AdminClientsPage from '../../pages/admin-clients-page/admin-clients-page'
 import AdminAppointmentsPage from '../../pages/admin-appointments-page/admin-appointments-page'
+import { getAuthorizedHomeRoute } from '../../utils/routing'
+import ServicesPage from '../../pages/services-page/services-page'
 
 function App(): JSX.Element {
 	const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
+	const user = useAppSelector((state) => state.userData);
 
 	if (authorizationStatus === AuthorizationStatus.Unknown) {
 		return <LoadingSpinner />
@@ -27,9 +30,17 @@ function App(): JSX.Element {
 	return (
 		<BrowserRouter>
 			<Routes>
-				<Route path={AppRoute.Main} element={<MainPage />} />
+				<Route
+					path={AppRoute.Main}
+					element={
+						authorizationStatus === AuthorizationStatus.Auth
+							? <Navigate to={getAuthorizedHomeRoute(user)} replace />
+							: <MainPage />
+					}
+				/>
 				<Route path={AppRoute.Login} element={<LoginPage />} />
 				<Route path={AppRoute.Register} element={<RegisterPage />} />
+				<Route path={AppRoute.Services} element={<ServicesPage />} />
 				<Route
 					path={AppRoute.Profile}
 					element={

@@ -1,0 +1,55 @@
+.clients-management {
+  display: grid;
+  gap: 16px;
+}
+
+.clients-management__form {
+  display: grid;
+  gap: 14px;
+}
+
+.clients-management__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.clients-management__grid label {
+  display: grid;
+  gap: 8px;
+}
+
+.clients-management__grid label span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #314863;
+}
+
+.clients-management__error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #b42318;
+}
+
+.clients-management__credentials {
+  border-radius: 10px;
+  border: 1px solid rgba(22, 163, 74, 0.4);
+  background: rgba(22, 163, 74, 0.08);
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.clients-management__credentials p {
+  margin: 0;
+  color: #14532d;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  .clients-management__grid {
+    grid-template-columns: 1fr;
+  }
+}

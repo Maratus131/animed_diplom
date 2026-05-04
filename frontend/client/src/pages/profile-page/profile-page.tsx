@@ -13,18 +13,13 @@ import ProfileToolbar from '../../components/profile-page/profile-toolbar/profil
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchDoctorInfoAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-actions'
-import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getDoctorInfo, getPetsInfo, getPetsInfoLoading, getUserData } from '../../store/selectors'
+import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getDoctorInfo, getPetsInfo, getUserData } from '../../store/selectors'
 import { AppointmentDto } from '../../types/appointment'
 import { EditClientFormData } from '../../types/edit-info'
 import { isAdminUser } from '../../utils/routing'
 import './profile-page.css'
 
-const ROLE_LABELS: Record<string, string> = {
-	Client: 'Клиент',
-	Doctor: 'Врач',
-}
-
-const DASH = '—'
+const DASH = '-'
 
 type ClientAppointmentGroup = {
 	pet_id: string
@@ -32,8 +27,10 @@ type ClientAppointmentGroup = {
 	items: AppointmentDto[]
 }
 
-function formatRoles(roles: string[]): string {
-	return roles.map((role) => ROLE_LABELS[role] ?? role).join(', ')
+type PetVisitStat = {
+	petId: string
+	petName: string
+	visitsCount: number
 }
 
 function valueOrDash(value: string | null | undefined): string {
@@ -49,7 +46,6 @@ function ProfilePage() {
 	const dispatch = useAppDispatch()
 	const user = useAppSelector(getUserData)
 	const pets = useAppSelector(getPetsInfo)
-	const isPetsLoading = useAppSelector(getPetsInfoLoading)
 	const doctorAppointments = useAppSelector(getDoctorAppointments)
 	const isDoctorAppointmentsLoading = useAppSelector(getDoctorAppointmentsLoading)
 	const clientAppointments = useAppSelector(getClientAppointments)
@@ -181,10 +177,59 @@ function ProfilePage() {
 
 	const fullNameParts = [lastName, firstName].filter((part) => part !== DASH)
 	const fullName = fullNameParts.length > 0 ? fullNameParts.join(' ') : DASH
-	const rolesText = valueOrDash(formatRoles(user.roles))
-	const petsCount = isPetsLoading ? DASH : String(pets.length)
 	const doctorAppointmentsCount = isDoctorAppointmentsLoading ? DASH : String(upcomingDoctorAppointments.length)
-	const clientAppointmentsCount = isClientAppointmentsLoading ? DASH : String(upcomingClientAppointments.length)
+	const completedMonthlyAppointments = useMemo(() => {
+		if (isDoctor) {
+			return []
+		}
+
+		const now = new Date()
+		const currentMonth = now.getMonth()
+		const currentYear = now.getFullYear()
+
+		return clientAppointments.filter((appointment) => {
+			if (appointment.status !== 'COMPLETED') {
+				return false
+			}
+
+			const appointmentDate = new Date(appointment.datetime)
+			if (Number.isNaN(appointmentDate.getTime())) {
+				return false
+			}
+
+			return (
+				appointmentDate.getMonth() === currentMonth &&
+				appointmentDate.getFullYear() === currentYear
+			)
+		})
+	}, [clientAppointments, isDoctor])
+
+	const monthlyPetVisitStats = useMemo<PetVisitStat[]>(() => {
+		const visitCountByPetId = new Map<string, number>()
+
+		completedMonthlyAppointments.forEach((appointment) => {
+			visitCountByPetId.set(
+				appointment.pet_id,
+				(visitCountByPetId.get(appointment.pet_id) ?? 0) + 1,
+			)
+		})
+
+		return pets
+			.map((pet) => ({
+				petId: pet.id,
+				petName: pet.petName,
+				visitsCount: visitCountByPetId.get(pet.id) ?? 0,
+			}))
+			.sort((a, b) => b.visitsCount - a.visitsCount || a.petName.localeCompare(b.petName))
+	}, [completedMonthlyAppointments, pets])
+
+	const monthlyLabel = useMemo(
+		() =>
+			new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(new Date()),
+		[],
+	)
+
+	const totalMonthlyVisits = completedMonthlyAppointments.length
 
 	const handleEditSubmit = async (formData: EditClientFormData) => {
 		const clientId = user?.client_id
@@ -219,12 +264,12 @@ function ProfilePage() {
 							<ProfileSidebar
 								fullName={fullName}
 								login={login}
-								rolesText={rolesText}
 								isDoctor={isDoctor}
 								avatarUrl={doctorProfile?.avatar ?? null}
-								petsCount={petsCount}
 								doctorAppointmentsCount={doctorAppointmentsCount}
-								clientAppointmentsCount={clientAppointmentsCount}
+								petVisitStats={monthlyPetVisitStats}
+								monthlyLabel={monthlyLabel}
+								totalMonthlyVisits={totalMonthlyVisits}
 							/>
 						</div>
 
@@ -278,3 +323,5 @@ function ProfilePage() {
 }
 
 export default ProfilePage
+
+

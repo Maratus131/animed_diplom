@@ -1,26 +1,37 @@
 import './profile-sidebar.css'
 
+type PetVisitStat = {
+	petId: string
+	petName: string
+	visitsCount: number
+}
+
 type ProfileSidebarProps = {
 	fullName: string
 	login: string
-	rolesText: string
 	isDoctor: boolean
 	avatarUrl?: string | null
-	petsCount: string
 	doctorAppointmentsCount: string
-	clientAppointmentsCount: string
+	petVisitStats: PetVisitStat[]
+	monthlyLabel: string
+	totalMonthlyVisits: number
 }
 
 function ProfileSidebar({
 	fullName,
 	login,
-	rolesText,
 	isDoctor,
 	avatarUrl,
-	petsCount,
 	doctorAppointmentsCount,
-	clientAppointmentsCount,
+	petVisitStats,
+	monthlyLabel,
+	totalMonthlyVisits,
 }: ProfileSidebarProps) {
+	const maxVisits = petVisitStats.reduce(
+		(currentMax, currentStat) => Math.max(currentMax, currentStat.visitsCount),
+		0,
+	)
+
 	return (
 		<div className="profile-sidebar">
 			<section className="profile-sidebar__card" aria-label="Карточка профиля">
@@ -47,23 +58,43 @@ function ProfileSidebar({
 			</section>
 
 			{!isDoctor && (
-				<section className="profile-sidebar__stats" aria-label="Информация об аккаунте">
-					<h2 className="profile-sidebar__stats-title">Информация об аккаунте</h2>
+				<section className="profile-sidebar__stats" aria-label="Статистика посещений">
+					<h2 className="profile-sidebar__stats-title">Статистика питомцев</h2>
+					<p className="profile-sidebar__stats-subtitle">
+						Завершенные приемы за {monthlyLabel}: <b>{totalMonthlyVisits}</b>
+					</p>
 
-					<div className="profile-sidebar__row">
-						<div className="profile-sidebar__label">Количество питомцев</div>
-						<div className="profile-sidebar__value">{petsCount}</div>
-					</div>
+					{petVisitStats.length === 0 ? (
+						<p className="profile-sidebar__stats-empty">
+							Добавьте питомца, чтобы видеть статистику посещений.
+						</p>
+					) : (
+						<div className="profile-sidebar__bars">
+							{petVisitStats.map((stat) => {
+								const widthPercent =
+									maxVisits > 0
+										? Math.max((stat.visitsCount / maxVisits) * 100, stat.visitsCount > 0 ? 8 : 0)
+										: 0
 
-					<div className="profile-sidebar__row">
-						<div className="profile-sidebar__label">Количество приемов</div>
-						<div className="profile-sidebar__value">{clientAppointmentsCount}</div>
-					</div>
+								return (
+									<div key={stat.petId} className="profile-sidebar__bar-row">
+										<div className="profile-sidebar__bar-head">
+											<span className="profile-sidebar__bar-name">{stat.petName}</span>
+											<span className="profile-sidebar__bar-value">{stat.visitsCount}</span>
+										</div>
+										<div className="profile-sidebar__bar-track" aria-hidden="true">
+											<span className="profile-sidebar__bar-fill" style={{ width: `${widthPercent}%` }} />
+										</div>
+									</div>
+								)
+							})}
+						</div>
+					)}
 				</section>
 			)}
 
 			{isDoctor && (
-				<section className="profile-sidebar__stats" aria-label="Информация о врачах">
+				<section className="profile-sidebar__stats" aria-label="Информация о приемах">
 					<h2 className="profile-sidebar__stats-title">Приемы</h2>
 
 					<div className="profile-sidebar__row">

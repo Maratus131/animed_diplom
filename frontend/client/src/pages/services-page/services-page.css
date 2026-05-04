@@ -1,0 +1,13 @@
+.services-page__container {
+  overflow: hidden;
+}
+
+.services-page__main {
+  padding: 30px 40px 28px;
+}
+
+@media (max-width: 760px) {
+  .services-page__main {
+    padding: 20px 16px;
+  }
+}
