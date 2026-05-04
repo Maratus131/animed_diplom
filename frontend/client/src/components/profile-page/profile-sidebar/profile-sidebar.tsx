@@ -61,7 +61,7 @@ function ProfileSidebar({
 				<section className="profile-sidebar__stats" aria-label="Статистика посещений">
 					<h2 className="profile-sidebar__stats-title">Статистика питомцев</h2>
 					<p className="profile-sidebar__stats-subtitle">
-						Завершенные приемы за {monthlyLabel}: <b>{totalMonthlyVisits}</b>
+						Приемы за {monthlyLabel}: <b>{totalMonthlyVisits}</b>
 					</p>
 
 					{petVisitStats.length === 0 ? (

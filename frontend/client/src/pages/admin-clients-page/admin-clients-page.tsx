@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom'
+п»їimport { Navigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import AdminShell from '../../components/admin-panel/admin-shell/admin-shell'
 import ClientsManagement from '../../components/admin-panel/clients-management/clients-management'
@@ -39,7 +39,7 @@ function AdminClientsPage() {
 		if (!registerClientAction.fulfilled.match(resultAction)) {
 			return {
 				success: false,
-				message: resultAction.payload ?? 'Не удалось создать клиента.',
+				message: resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ РєР»РёРµРЅС‚Р°.',
 			}
 		}
 
@@ -49,7 +49,7 @@ function AdminClientsPage() {
 
 	return (
 		<AdminShell
-			title="Клиенты"
+			title="РљР»РёРµРЅС‚С‹"
 		>
 			<ClientsManagement users={adminUsers} onCreateClient={handleCreateClient} />
 		</AdminShell>

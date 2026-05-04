@@ -1,4 +1,4 @@
-import axios, {
+﻿import axios, {
   AxiosError,
   type AxiosInstance,
   type InternalAxiosRequestConfig,
@@ -20,6 +20,9 @@ const isPublicAuthRoute = (url?: string) =>
   url?.includes('/auth/login') ||
   url?.includes('/auth/refresh') ||
   url?.includes('/clients/register')
+
+const isPublicApiRoute = (url?: string) =>
+  url?.includes('/services')
 
 export const createAPI = (): AxiosInstance => {
   const api = axios.create({
@@ -51,7 +54,9 @@ export const createAPI = (): AxiosInstance => {
 
       const isUnauthorized = error.response?.status === StatusCodes.UNAUTHORIZED
       const shouldSkipRefresh =
-        isPublicAuthRoute(originalRequest.url) || originalRequest._retry
+        isPublicAuthRoute(originalRequest.url) ||
+        isPublicApiRoute(originalRequest.url) ||
+        originalRequest._retry
 
       if (isUnauthorized && !shouldSkipRefresh) {
         originalRequest._retry = true
@@ -84,3 +89,4 @@ export const createAPI = (): AxiosInstance => {
 }
 
 export const api = createAPI()
+

@@ -112,8 +112,21 @@ function PetsPage() {
 			return []
 		}
 
-		const statusToMeta = (statusRaw: string) => {
+		const statusToMeta = (statusRaw: string, isWalkIn: boolean) => {
 			const normalized = statusRaw?.toUpperCase?.() ?? String(statusRaw).toUpperCase()
+
+			if (isWalkIn) {
+				if (normalized === 'NEW' || normalized === 'CONFIRMED') {
+					return { tone: 'planned' as const, label: 'Экстренный' }
+				}
+				if (normalized === 'COMPLETED') {
+					return { tone: 'completed' as const, label: 'Экстренный' }
+				}
+				if (normalized === 'CANCELLED') {
+					return { tone: 'cancelled' as const, label: 'Экстренный' }
+				}
+			}
+
 			if (normalized === 'NEW' || normalized === 'CONFIRMED') {
 				return { tone: 'planned' as const, label: 'Запланирован' }
 			}
@@ -129,7 +142,7 @@ function PetsPage() {
 		return clientAppointments
 			.filter((appointment) => appointment.pet_id === petId)
 			.map((appointment) => {
-				const meta = statusToMeta(appointment.status)
+				const meta = statusToMeta(appointment.status, Boolean(appointment.walk_in))
 				const datetime = new Date(appointment.datetime)
 				const datetimeMs = Number.isNaN(datetime.getTime()) ? 0 : datetime.getTime()
 				return {

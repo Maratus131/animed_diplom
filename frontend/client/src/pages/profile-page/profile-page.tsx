@@ -157,14 +157,6 @@ function ProfilePage() {
 		[doctorId, doctorInfo]
 	)
 
-	if (!user || (canEditClientProfile && isLoadingProfile)) {
-		return <LoadingSpinner />
-	}
-
-	if (isAdminUser(user)) {
-		return <Navigate to={AppRoute.AdminAppointments} />
-	}
-
 	const firstName = isDoctor
 		? valueOrDash(doctorProfile?.first_name)
 		: valueOrDash(clientProfile?.first_name)
@@ -184,23 +176,33 @@ function ProfilePage() {
 		}
 
 		const now = new Date()
+		const nowMs = now.getTime()
 		const currentMonth = now.getMonth()
 		const currentYear = now.getFullYear()
 
 		return clientAppointments.filter((appointment) => {
-			if (appointment.status !== 'COMPLETED') {
-				return false
-			}
-
 			const appointmentDate = new Date(appointment.datetime)
 			if (Number.isNaN(appointmentDate.getTime())) {
 				return false
 			}
 
-			return (
+			const isSameMonth =
 				appointmentDate.getMonth() === currentMonth &&
 				appointmentDate.getFullYear() === currentYear
-			)
+
+			if (!isSameMonth) {
+				return false
+			}
+
+			if (appointment.status === 'COMPLETED') {
+				return true
+			}
+
+			if (appointment.walk_in) {
+				return appointmentDate.getTime() <= nowMs
+			}
+
+			return false
 		})
 	}, [clientAppointments, isDoctor])
 
@@ -230,6 +232,14 @@ function ProfilePage() {
 	)
 
 	const totalMonthlyVisits = completedMonthlyAppointments.length
+
+	if (!user || (canEditClientProfile && isLoadingProfile)) {
+		return <LoadingSpinner />
+	}
+
+	if (isAdminUser(user)) {
+		return <Navigate to={AppRoute.AdminAppointments} />
+	}
 
 	const handleEditSubmit = async (formData: EditClientFormData) => {
 		const clientId = user?.client_id

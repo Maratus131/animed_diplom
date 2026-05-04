@@ -3,6 +3,27 @@
 	gap: 14px;
 }
 
+.admin-appointment-booking__walkin-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	border: 1px solid #eaeaea;
+	background: rgba(49, 72, 99, 0.03);
+	color: #314863;
+	font-size: 13px;
+	line-height: 1.35;
+	cursor: pointer;
+	user-select: none;
+}
+
+.admin-appointment-booking__walkin-toggle input {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+}
+
 .admin-appointment-booking__grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));

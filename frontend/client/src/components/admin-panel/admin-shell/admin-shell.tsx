@@ -56,14 +56,6 @@ function ThemeToggleButton() {
   )
 }
 
-function SidebarIconOverview() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 5h16v5H4zM4 14h7v5H4zM13 14h7v5h-7z" stroke="currentColor" strokeWidth="1.7" />
-    </svg>
-  )
-}
-
 function SidebarIconServices() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -100,36 +92,10 @@ function SidebarIconAppointments() {
   )
 }
 
-function SidebarIconPrice() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 7.5h12M6 12h12M6 16.5h8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function SidebarIconPayments() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3.8" y="6" width="16.4" height="12" rx="2.8" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M3.8 10h16.4" stroke="currentColor" strokeWidth="1.7" />
-    </svg>
-  )
-}
-
 function SidebarIconSettings() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M10 4h10M4 4h2M8 4a2 2 0 1 0 4 0M14 12h6M4 12h8M10 12a2 2 0 1 0 4 0M8 20h12M4 20h2M6 20a2 2 0 1 0 4 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function SidebarIconUsers() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="9" cy="8.4" r="2.4" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M4.5 18c1.1-2.1 2.7-3.2 4.5-3.2s3.4 1.1 4.5 3.2M16.2 10.8a2.2 2.2 0 1 0 0-4.4M18.8 18c-.8-1.6-1.9-2.5-3.4-2.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   )
 }
@@ -178,6 +144,7 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
     { label: 'Врачи', to: AppRoute.AdminDoctors, icon: <SidebarIconDoctor /> },
     { label: 'Клиенты', to: AppRoute.AdminClients, icon: <SidebarIconClients /> },
     { label: 'Приемы', to: AppRoute.AdminAppointments, icon: <SidebarIconAppointments /> },
+    { label: 'Запись', to: AppRoute.AdminBooking, icon: <SidebarIconAppointments /> },
   ]
 
   // const financeItems: SidebarItem[] = [

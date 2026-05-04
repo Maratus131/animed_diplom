@@ -30,11 +30,11 @@ function createDefaultOverride(): DoctorScheduleOverrideFormData {
   return {
     date: dayjs().format('YYYY-MM-DD'),
     active: true,
-    startTime: '09:00:00',
-    endTime: '18:00:00',
-    breakStartTime: '13:00:00',
-    breakEndTime: '14:00:00',
-    slotDurationMinutes: 30,
+    start_time: '09:00:00',
+    end_time: '18:00:00',
+    break_start_time: '13:00:00',
+    break_end_time: '14:00:00',
+    slot_duration_minutes: 30,
   }
 }
 
@@ -66,17 +66,17 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
     setFormState({
       date: override.date,
       active: override.active,
-      startTime: override.startTime,
-      endTime: override.endTime,
-      breakStartTime: override.breakStartTime,
-      breakEndTime: override.breakEndTime,
-      slotDurationMinutes: override.slotDurationMinutes,
+      start_time: override.start_time,
+      end_time: override.end_time,
+      break_start_time: override.break_start_time,
+      break_end_time: override.break_end_time,
+      slot_duration_minutes: override.slot_duration_minutes,
     })
   }
 
   const isSubmitDisabled =
     !formState.date ||
-    (formState.active && (!formState.startTime || !formState.endTime || !formState.slotDurationMinutes))
+    (formState.active && (!formState.start_time || !formState.end_time || !formState.slot_duration_minutes))
 
   return (
     <section className="admin-page__panel" aria-label="Исключения по датам">
@@ -121,11 +121,11 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
                 setFormState((currentState) => ({
                   ...currentState,
                   active: checked,
-                  startTime: checked ? currentState.startTime ?? '09:00:00' : null,
-                  endTime: checked ? currentState.endTime ?? '18:00:00' : null,
-                  breakStartTime: checked ? currentState.breakStartTime ?? '13:00:00' : null,
-                  breakEndTime: checked ? currentState.breakEndTime ?? '14:00:00' : null,
-                  slotDurationMinutes: checked ? currentState.slotDurationMinutes ?? 30 : null,
+                  start_time: checked ? currentState.start_time ?? '09:00:00' : null,
+                  end_time: checked ? currentState.end_time ?? '18:00:00' : null,
+                  break_start_time: checked ? currentState.break_start_time ?? '13:00:00' : null,
+                  break_end_time: checked ? currentState.break_end_time ?? '14:00:00' : null,
+                  slot_duration_minutes: checked ? currentState.slot_duration_minutes ?? 30 : null,
                 }))
               }
             />
@@ -136,11 +136,11 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
               <span>Начало</span>
               <TimePicker
                 disabled={!formState.active}
-                value={toDayjsTime(formState.startTime)}
+                value={toDayjsTime(formState.start_time)}
                 onChange={(value) =>
                   setFormState((currentState) => ({
                     ...currentState,
-                    startTime: value ? value.format('HH:mm:ss') : null,
+                    start_time: value ? value.format('HH:mm:ss') : null,
                   }))
                 }
                 format="HH:mm"
@@ -151,11 +151,11 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
               <span>Конец</span>
               <TimePicker
                 disabled={!formState.active}
-                value={toDayjsTime(formState.endTime)}
+                value={toDayjsTime(formState.end_time)}
                 onChange={(value) =>
                   setFormState((currentState) => ({
                     ...currentState,
-                    endTime: value ? value.format('HH:mm:ss') : null,
+                    end_time: value ? value.format('HH:mm:ss') : null,
                   }))
                 }
                 format="HH:mm"
@@ -167,11 +167,11 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
               <TimePicker
                 allowClear
                 disabled={!formState.active}
-                value={toDayjsTime(formState.breakStartTime)}
+                value={toDayjsTime(formState.break_start_time)}
                 onChange={(value) =>
                   setFormState((currentState) => ({
                     ...currentState,
-                    breakStartTime: value ? value.format('HH:mm:ss') : null,
+                    break_start_time: value ? value.format('HH:mm:ss') : null,
                   }))
                 }
                 format="HH:mm"
@@ -183,11 +183,11 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
               <TimePicker
                 allowClear
                 disabled={!formState.active}
-                value={toDayjsTime(formState.breakEndTime)}
+                value={toDayjsTime(formState.break_end_time)}
                 onChange={(value) =>
                   setFormState((currentState) => ({
                     ...currentState,
-                    breakEndTime: value ? value.format('HH:mm:ss') : null,
+                    break_end_time: value ? value.format('HH:mm:ss') : null,
                   }))
                 }
                 format="HH:mm"
@@ -200,11 +200,11 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
                 disabled={!formState.active}
                 min={5}
                 step={5}
-                value={formState.slotDurationMinutes ?? undefined}
+                value={formState.slot_duration_minutes ?? undefined}
                 onChange={(value) =>
                   setFormState((currentState) => ({
                     ...currentState,
-                    slotDurationMinutes: Number(value ?? 30),
+                    slot_duration_minutes: Number(value ?? 30),
                   }))
                 }
               />
@@ -243,7 +243,7 @@ function ScheduleOverridesManager({ overrides, onSave, onDelete }: ScheduleOverr
                   <strong>{formatDateLong(override.date)}</strong>
                   <p>
                     {override.active
-                      ? `${override.startTime?.slice(0, 5)} - ${override.endTime?.slice(0, 5)}`
+                      ? `${override.start_time?.slice(0, 5)} - ${override.end_time?.slice(0, 5)}`
                       : 'Нерабочий день'}
                   </p>
                 </div>

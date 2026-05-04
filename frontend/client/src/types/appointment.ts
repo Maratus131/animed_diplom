@@ -25,13 +25,16 @@ export type AppointmentDto = {
     visit_reason: string;
     status: string;
     createdAt: string;
+    walk_in?: boolean;
 }
 
 export type CreateAppointmentPayload = {
     client_id: string;
     pet_id: string;
     service_id: number;
-    slot_id: string;
+    slot_id?: string;
+    doctor_id?: string;
+    datetime?: string;
     visit_reason: string;
     bot_summary?: string;
 }

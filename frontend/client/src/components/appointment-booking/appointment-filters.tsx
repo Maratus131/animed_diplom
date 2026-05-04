@@ -112,19 +112,19 @@ function AppointmentFilters({
 					<DatePicker
 						value={selectedDate ? dayjs(selectedDate, 'YYYY-MM-DD') : null}
 						onChange={(date) => onDateChange(date ? date.format('YYYY-MM-DD') : '')}
-						onPanelChange={(value) => onVisibleMonthChange(value.format('YYYY-MM'))}
+						onPanelChange={(value) => onVisibleMonthChange(dayjs(value).format('YYYY-MM'))}
 						format="DD.MM.YYYY"
 						className="appointments-page__date-picker app-field-date"
 						popupClassName="appointments-page__calendar-popup"
 						allowClear={false}
 						disabled={!selectedDoctorId}
-						disabledDate={(current) => current.isBefore(dayjs().startOf('day'))}
+						disabledDate={(current) => dayjs(current).isBefore(dayjs().startOf('day'))}
 						cellRender={(current, info) => {
 							if (info.type !== 'date') {
 								return info.originNode
 							}
 
-							if (!availableDatesSet.has(current.format('YYYY-MM-DD'))) {
+							if (!availableDatesSet.has(dayjs(current).format('YYYY-MM-DD'))) {
 								return info.originNode
 							}
 

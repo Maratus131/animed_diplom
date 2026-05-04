@@ -181,7 +181,7 @@ function AuthorizedNavigation() {
 		? []
 		: isDoctor
 			? [
-				{ label: '\u041f\u0440\u0438\u0435\u043c\u044b', to: `${AppRoute.Profile}#appointments` },
+				{ label: '\u041f\u0440\u0438\u0435\u043c\u044b', to: AppRoute.DoctorAppointments },
 				{ label: '\u041f\u0440\u043e\u0444\u0438\u043b\u044c', to: AppRoute.Profile, end: true },
 				{ label: '\u0411\u043b\u043e\u0433', to: `${AppRoute.Profile}#blog` },
 			]

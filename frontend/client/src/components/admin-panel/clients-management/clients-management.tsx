@@ -1,4 +1,4 @@
-import { Empty } from 'antd'
+п»їimport { Empty } from 'antd'
 import { FormEvent, useMemo, useState } from 'react'
 import { RegisterClientRequest } from '../../../types/auth'
 import type { AdminUserOption } from '../../../types/doctor'
@@ -25,6 +25,8 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
   const [lastName, setLastName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [email, setEmail] = useState('')
+  const [login, setLogin] = useState('')
+  const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [createdCredentials, setCreatedCredentials] = useState<{
@@ -38,6 +40,18 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
     [clientUsers],
   )
 
+  const handleGenerateCredentials = () => {
+    const phoneDigits = phoneNumber.replace(/\D/g, '')
+    if (phoneDigits.length !== 11) {
+      setErrorMessage('Р”Р»СЏ РіРµРЅРµСЂР°С†РёРё Р»РѕРіРёРЅР° РЅСѓР¶РµРЅ С‚РµР»РµС„РѕРЅ РёР· 11 С†РёС„СЂ.')
+      return
+    }
+
+    setErrorMessage('')
+    setLogin(`client${phoneDigits}`)
+    setPassword(generateTemporaryPassword(10))
+  }
+
   const handleCreateClient = async (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault()
     if (isSubmitting) {
@@ -49,18 +63,18 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
     const phoneDigits = phoneNumber.replace(/\D/g, '')
 
     if (!normalizedFirstName || !normalizedLastName) {
-      setErrorMessage('Заполните имя и фамилию клиента.')
+      setErrorMessage('Р—Р°РїРѕР»РЅРёС‚Рµ РёРјСЏ Рё С„Р°РјРёР»РёСЋ РєР»РёРµРЅС‚Р°.')
       return
     }
 
     if (phoneDigits.length !== 11) {
-      setErrorMessage('Телефон должен содержать 11 цифр.')
+      setErrorMessage('РўРµР»РµС„РѕРЅ РґРѕР»Р¶РµРЅ СЃРѕРґРµСЂР¶Р°С‚СЊ 11 С†РёС„СЂ.')
       return
     }
 
-    const login = `client${phoneDigits}`
-    const password = generateTemporaryPassword(10)
-    const normalizedEmail = email.trim().length > 0 ? email.trim() : `${login}@animed.local`
+    const normalizedLogin = login.trim().length > 0 ? login.trim() : `client${phoneDigits}`
+    const normalizedPassword = password.trim().length > 0 ? password.trim() : generateTemporaryPassword(10)
+    const normalizedEmail = email.trim().length > 0 ? email.trim() : `${normalizedLogin}@animed.local`
 
     setIsSubmitting(true)
     setErrorMessage('')
@@ -70,33 +84,35 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
       lastName: normalizedLastName,
       phoneNumber: phoneDigits,
       email: normalizedEmail,
-      login,
-      password,
+      login: normalizedLogin,
+      password: normalizedPassword,
     })
 
     setIsSubmitting(false)
 
     if (!result.success) {
       setCreatedCredentials(null)
-      setErrorMessage(result.message ?? 'Не удалось создать аккаунт клиента.')
+      setErrorMessage(result.message ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚ РєР»РёРµРЅС‚Р°.')
       return
     }
 
-    setCreatedCredentials({ login, password })
+    setCreatedCredentials({ login: normalizedLogin, password: normalizedPassword })
     setFirstName('')
     setLastName('')
     setPhoneNumber('')
     setEmail('')
+    setLogin('')
+    setPassword('')
   }
 
   return (
     <div className="clients-management">
-      <section className="admin-page__panel" aria-label="Создание клиента">
+      <section className="admin-page__panel" aria-label="РЎРѕР·РґР°РЅРёРµ РєР»РёРµРЅС‚Р°">
         <div className="admin-page__panel-head">
           <div>
-            <h2 className="admin-page__panel-title">Новый клиент</h2>
+            <h2 className="admin-page__panel-title">РќРѕРІС‹Р№ РєР»РёРµРЅС‚</h2>
             <p className="admin-page__panel-text">
-              Для быстрого оформления на стойке регистрации.
+              Р”Р»СЏ Р±С‹СЃС‚СЂРѕРіРѕ РѕС„РѕСЂРјР»РµРЅРёСЏ РЅР° СЃС‚РѕР№РєРµ СЂРµРіРёСЃС‚СЂР°С†РёРё.
             </p>
           </div>
         </div>
@@ -104,29 +120,29 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
         <form className="clients-management__form" onSubmit={handleCreateClient}>
           <div className="clients-management__grid">
             <label>
-              <span>Имя</span>
+              <span>РРјСЏ</span>
               <input
                 className="app-field-input"
                 value={firstName}
                 onChange={(evt) => setFirstName(evt.target.value)}
-                placeholder="Иван"
+                placeholder="РРІР°РЅ"
                 required
               />
             </label>
 
             <label>
-              <span>Фамилия</span>
+              <span>Р¤Р°РјРёР»РёСЏ</span>
               <input
                 className="app-field-input"
                 value={lastName}
                 onChange={(evt) => setLastName(evt.target.value)}
-                placeholder="Иванов"
+                placeholder="РРІР°РЅРѕРІ"
                 required
               />
             </label>
 
             <label>
-              <span>Телефон</span>
+              <span>РўРµР»РµС„РѕРЅ</span>
               <input
                 className="app-field-input"
                 value={phoneNumber}
@@ -137,7 +153,7 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
             </label>
 
             <label>
-              <span>Email (опционально)</span>
+              <span>Email (РѕРїС†РёРѕРЅР°Р»СЊРЅРѕ)</span>
               <input
                 className="app-field-input"
                 value={email}
@@ -146,37 +162,66 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
                 type="email"
               />
             </label>
+
+            <label>
+              <span>Р›РѕРіРёРЅ</span>
+              <input
+                className="app-field-input"
+                value={login}
+                onChange={(evt) => setLogin(evt.target.value)}
+                placeholder="client79001234567"
+              />
+            </label>
+
+            <label>
+              <span>РџР°СЂРѕР»СЊ</span>
+              <input
+                className="app-field-input"
+                value={password}
+                onChange={(evt) => setPassword(evt.target.value)}
+                placeholder="РЎРіРµРЅРµСЂРёСЂСѓР№С‚Рµ РёР»Рё Р·Р°РґР°Р№С‚Рµ РІСЂСѓС‡РЅСѓСЋ"
+                type="text"
+              />
+            </label>
           </div>
 
           {errorMessage && <p className="clients-management__error">{errorMessage}</p>}
 
           {createdCredentials && (
             <div className="clients-management__credentials" role="status">
-              <p>Аккаунт создан. Передайте клиенту данные для входа:</p>
+              <p>РђРєРєР°СѓРЅС‚ СЃРѕР·РґР°РЅ. РџРµСЂРµРґР°Р№С‚Рµ РєР»РёРµРЅС‚Сѓ РґР°РЅРЅС‹Рµ РґР»СЏ РІС…РѕРґР°:</p>
               <p>
-                Логин: <b>{createdCredentials.login}</b>
+                Р›РѕРіРёРЅ: <b>{createdCredentials.login}</b>
               </p>
               <p>
-                Временный пароль: <b>{createdCredentials.password}</b>
+                Р’СЂРµРјРµРЅРЅС‹Р№ РїР°СЂРѕР»СЊ: <b>{createdCredentials.password}</b>
               </p>
             </div>
           )}
 
           <div className="admin-page__actions">
             <button
+              className="admin-page__button admin-page__button--ghost"
+              type="button"
+              onClick={handleGenerateCredentials}
+              disabled={isSubmitting}
+            >
+              РЎРіРµРЅРµСЂРёСЂРѕРІР°С‚СЊ Р»РѕРіРёРЅ Рё РїР°СЂРѕР»СЊ
+            </button>
+            <button
               className="admin-page__button admin-page__button--primary"
               type="submit"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Создание...' : 'Создать клиента'}
+              {isSubmitting ? 'РЎРѕР·РґР°РЅРёРµ...' : 'РЎРѕР·РґР°С‚СЊ РєР»РёРµРЅС‚Р°'}
             </button>
           </div>
         </form>
       </section>
 
-      <section className="admin-page__panel" aria-label="Список клиентов">
+      <section className="admin-page__panel" aria-label="РЎРїРёСЃРѕРє РєР»РёРµРЅС‚РѕРІ">
         {sortedClientUsers.length === 0 ? (
-          <Empty description="Клиенты не найдены" />
+          <Empty description="РљР»РёРµРЅС‚С‹ РЅРµ РЅР°Р№РґРµРЅС‹" />
         ) : (
           <div className="admin-page__doctor-list">
             {sortedClientUsers.map((user) => (

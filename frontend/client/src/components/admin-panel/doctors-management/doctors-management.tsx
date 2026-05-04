@@ -1,4 +1,4 @@
-import { Empty } from 'antd'
+﻿import { Empty } from 'antd'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import ConfirmActionModal from '../../confirm-action-modal/confirm-action-modal'
 import type {
@@ -376,3 +376,4 @@ function DoctorsManagement({
 }
 
 export default DoctorsManagement
+

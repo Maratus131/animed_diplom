@@ -66,6 +66,11 @@ function ProfileClientAppointments({
 													)}
 												</span>
 											)}
+											{appointment.walk_in ? (
+												<span className="profile-client-appointments__service">
+													Экстренный
+												</span>
+											) : null}
 										</div>
 										{appointment.visit_reason ? (
 											<div className="profile-client-appointments__reason">{appointment.visit_reason}</div>

@@ -31,11 +31,13 @@ const AppRoute = {
     Register: '/register',
     Pets: '/pets',
     Appointments: '/appointments',
+    DoctorAppointments: '/doctors/appointments',
     Admin: '/admin',
     AdminServices: '/admin/services',
     AdminDoctors: '/admin/doctors',
     AdminClients: '/admin/clients',
     AdminAppointments: '/admin/appointments',
+    AdminBooking: '/admin/booking',
 }
 
 const TIMEOUT_SHOW_ERROR = 2000;

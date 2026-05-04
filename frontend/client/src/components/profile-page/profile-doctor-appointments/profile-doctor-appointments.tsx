@@ -41,11 +41,16 @@ function ProfileDoctorAppointments({
 							{appointment.service_name && (
 								<span className="profile-doctor-appointments__service">
 									{appointment.service_name}
-									{appointment.service_duration_minutes && (
-										<span> ({appointment.service_duration_minutes} мин)</span>
+									{appointment.duration_minutes && (
+										<span> ({appointment.duration_minutes} мин)</span>
 									)}
 								</span>
 							)}
+							{appointment.walk_in ? (
+								<span className="profile-doctor-appointments__service">
+									Экстренный
+								</span>
+							) : null}
 						</li>
 					))}
 				</ul>
