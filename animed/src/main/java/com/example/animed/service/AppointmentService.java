@@ -10,6 +10,7 @@ import com.example.animed.entity.DoctorSlot;
 import com.example.animed.entity.Pet;
 import com.example.animed.entity.ServiceCatalog;
 import com.example.animed.entity.User;
+import com.example.animed.repository.AppointmentCardRepository;
 import com.example.animed.exception.AppointmentNotFoundException;
 import com.example.animed.exception.ClientNotFoundException;
 import com.example.animed.exception.DoctorNotFoundException;
@@ -40,12 +41,12 @@ public class AppointmentService {
     private final ClientRepository clientRepository;
     private final PetRepository petRepository;
     private final DoctorSlotService doctorSlotService;
-    private final AppointmentCardService appointmentCardService;
+    private final AppointmentCardRepository appointmentCardRepository;
     private final UserRepository userRepository;
     private final ServiceCatalogService serviceCatalogService;
 
     @Transactional
-    public AppointmentDtoResponse createAppointment(CreateAppointmentDtoRequest request) {
+    public AppointmentDtoResponse createAppointment(CreateAppointmentDtoRequest request, boolean allowPastDatetime) {
         Client client = clientRepository.findById(request.getClientId())
                 .orElseThrow(() -> new ClientNotFoundException(request.getClientId()));
         Pet pet = petRepository.findById(request.getPetId())
@@ -75,8 +76,20 @@ public class AppointmentService {
         if (!pet.getClient().getClientId().equals(client.getClientId())) {
             throw new PetOwnershipMismatchException();
         }
-        if (request.getSlotId() == null && (request.getDatetime() == null || request.getDatetime().isBefore(LocalDateTime.now()))) {
-            throw new IllegalArgumentException("Appointment datetime must be in the future");
+
+        if (request.getSlotId() == null) {
+            if (request.getDatetime() == null) {
+                throw new IllegalArgumentException("Appointment datetime is required when slot id is not provided");
+            }
+
+            if (!allowPastDatetime && request.getDatetime().isBefore(LocalDateTime.now())) {
+                throw new IllegalArgumentException("Appointment datetime must be in the future");
+            }
+        }
+
+        // Validate service has durationMinutes
+        if (service.getDurationMinutes() == null || service.getDurationMinutes() <= 0) {
+            throw new IllegalArgumentException("Service must have valid duration in minutes");
         }
 
         Appointment appointment = new Appointment();
@@ -84,19 +97,37 @@ public class AppointmentService {
         appointment.setClient(client);
         appointment.setPet(pet);
         appointment.setService(service);
-        appointment.setDatetime(Timestamp.valueOf(slot != null
+        LocalDateTime appointmentDateTime = slot != null
                 ? slot.getDate().atTime(slot.getStartTime())
-                : request.getDatetime()));
+                : request.getDatetime();
+        appointment.setDatetime(Timestamp.valueOf(appointmentDateTime));
+        if (request.getBotSummary() != null && !request.getBotSummary().isBlank()) {
+            appointment.setBotSummary(request.getBotSummary().trim());
+        } else {
+            appointment.setBotSummary(null);
+        }
         appointment.setVisitReason(request.getVisitReason().trim());
         appointment.setStatus(AppointmentStatus.NEW);
         appointment.setSlot(slot);
 
-        Appointment saved = appointmentRepository.saveAndFlush(appointment);
-        if (slot != null) {
-            doctorSlotService.markAsBooked(slot);
+        if (slot == null && allowPastDatetime && appointmentDateTime != null && !appointmentDateTime.isAfter(LocalDateTime.now())) {
+            appointment.setStatus(AppointmentStatus.COMPLETED);
         }
-        appointmentCardService.createCardForAppointment(saved, request.getBotSummary());
 
+        Appointment saved = appointmentRepository.saveAndFlush(appointment);
+        
+        if (slot != null) {
+            // Reserve multiple slots based on service duration
+            List<DoctorSlot> reservedSlots = doctorSlotService.reserveSlots(
+                    slot.getId(),
+                    service.getDurationMinutes(),
+                    saved.getId()
+            );
+            // Set the first slot as the appointment's main slot
+            saved.setSlot(reservedSlots.get(0));
+            saved = appointmentRepository.saveAndFlush(saved);
+        }
+        
         return mapToAppointmentDtoResponse(saved);
     }
 
@@ -165,7 +196,8 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.saveAndFlush(appointment);
 
         if (slot != null) {
-            doctorSlotService.markAsAvailable(slot);
+            // Release all slots associated with this appointment
+            doctorSlotService.releaseSlotsByAppointmentId(saved.getId());
         }
 
         return mapToAppointmentDtoResponse(saved);
@@ -174,6 +206,84 @@ public class AppointmentService {
     public Appointment getAppointmentEntityById(UUID appointmentId) {
         return appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new AppointmentNotFoundException(appointmentId));
+    }
+
+    @Transactional
+    public AppointmentDtoResponse completeAppointment(UUID appointmentId, String login, boolean isAdmin) {
+        Appointment appointment = getAppointmentEntityById(appointmentId);
+        assertCanManageAppointmentAsDoctorOrAdmin(appointment, login, isAdmin);
+
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new IllegalArgumentException("Cancelled appointment cannot be completed");
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            return mapToAppointmentDtoResponse(appointment);
+        }
+
+        var card = appointmentCardRepository.findByAppointmentId(appointmentId)
+                .orElseThrow(() -> new IllegalArgumentException("Appointment card is required to complete appointment"));
+
+        var missingFields = new java.util.ArrayList<String>();
+        if (!hasText(card.getComplaints())) missingFields.add("complaints");
+        if (!hasText(card.getInspectionResult())) missingFields.add("inspection_result");
+        if (!hasText(card.getDiagnosis())) missingFields.add("diagnosis");
+        if (!hasText(card.getRecommendations())) missingFields.add("recommendations");
+        if (!hasText(card.getTreatment())) missingFields.add("treatment");
+        if (!hasText(card.getDoctorNotes())) missingFields.add("doctor_notes");
+
+        if (!missingFields.isEmpty()) {
+            throw new IllegalArgumentException("Appointment card is incomplete: " + String.join(", ", missingFields));
+        }
+
+        appointment.setStatus(AppointmentStatus.COMPLETED);
+        Appointment saved = appointmentRepository.saveAndFlush(appointment);
+        return mapToAppointmentDtoResponse(saved);
+    }
+
+    @Transactional
+    public AppointmentDtoResponse markAppointmentNoShow(UUID appointmentId, String login, boolean isAdmin) {
+        Appointment appointment = getAppointmentEntityById(appointmentId);
+        assertCanManageAppointmentAsDoctorOrAdmin(appointment, login, isAdmin);
+
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            return mapToAppointmentDtoResponse(appointment);
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            throw new IllegalArgumentException("Completed appointment cannot be cancelled");
+        }
+
+        LocalDateTime appointmentDateTime = toLocalDateTime(appointment);
+        if (appointmentDateTime.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Appointment cannot be marked as no-show before it happens");
+        }
+
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+        Appointment saved = appointmentRepository.saveAndFlush(appointment);
+        return mapToAppointmentDtoResponse(saved);
+    }
+
+    private void assertCanManageAppointmentAsDoctorOrAdmin(Appointment appointment, String login, boolean isAdmin) {
+        if (isAdmin) {
+            return;
+        }
+
+        if (!hasText(login)) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (user.getDoctor() == null) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        UUID currentDoctorId = user.getDoctor().getDoctorId();
+        UUID appointmentDoctorId = appointment.getDoctor().getDoctorId();
+        if (!currentDoctorId.equals(appointmentDoctorId)) {
+            throw new AccessDeniedException("Access denied");
+        }
     }
 
     private void assertCanAccessClient(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
@@ -259,6 +369,10 @@ public class AppointmentService {
         return false;
     }
 
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+
     private AppointmentDtoResponse mapToAppointmentDtoResponse(Appointment appointment) {
         AppointmentDtoResponse response = new AppointmentDtoResponse();
         response.setId(appointment.getId());
@@ -272,11 +386,13 @@ public class AppointmentService {
             response.setServiceId(appointment.getService().getId());
             response.setServiceName(appointment.getService().getName());
             response.setServicePrice(appointment.getService().getPrice());
+            response.setDurationMinutes(appointment.getService().getDurationMinutes());
         }
         response.setDatetime(toLocalDateTime(appointment));
         response.setVisitReason(appointment.getVisitReason());
         response.setStatus(appointment.getStatus().name());
         response.setCreatedAt(new Timestamp(appointment.getCreatedAt().getTime()).toLocalDateTime());
+        response.setWalkIn(appointment.getSlot() == null);
         return response;
     }
 

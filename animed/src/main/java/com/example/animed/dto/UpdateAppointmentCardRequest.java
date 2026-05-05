@@ -4,7 +4,6 @@ import lombok.Data;
 
 @Data
 public class UpdateAppointmentCardRequest {
-    private String botSummary;
     private String complaints;
     private String inspectionResult;
     private String diagnosis;

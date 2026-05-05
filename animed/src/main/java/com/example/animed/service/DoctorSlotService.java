@@ -131,9 +131,94 @@ public class DoctorSlotService {
         doctorSlotRepository.save(slot);
     }
 
+    @Transactional
+    public List<DoctorSlot> reserveSlots(UUID startSlotId, int durationMinutes, UUID appointmentId) {
+        // Найти стартовый слот по ID
+        DoctorSlot startSlot = doctorSlotRepository.findById(startSlotId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor slot not found"));
+
+        // Проверить, что он AVAILABLE
+        if (startSlot.getStatus() != DoctorSlotStatus.AVAILABLE) {
+            throw new DoctorSlotNotAvailableException(startSlotId);
+        }
+
+        // Определить slotDurationMinutes
+        EffectiveSchedule schedule = resolveEffectiveSchedule(startSlot.getDoctor().getDoctorId(), startSlot.getDate());
+        if (schedule == null) {
+            throw new IllegalArgumentException("No schedule found for this slot date");
+        }
+        int slotDurationMinutes = schedule.slotDurationMinutes();
+
+        // Посчитать количество слотов, которые нужны
+        int slotsNeeded = (int) Math.ceil((double) durationMinutes / slotDurationMinutes);
+
+        // Получить список слотов этого врача на эту дату, начиная со стартового слота
+        List<DoctorSlot> allSlotsForDate = doctorSlotRepository.findAllByDoctorDoctorIdAndDateOrderByStartTime(
+                startSlot.getDoctor().getDoctorId(),
+                startSlot.getDate()
+        );
+
+        // Найти индекс стартового слота
+        int startIndex = -1;
+        for (int i = 0; i < allSlotsForDate.size(); i++) {
+            if (allSlotsForDate.get(i).getId().equals(startSlotId)) {
+                startIndex = i;
+                break;
+            }
+        }
+
+        if (startIndex == -1) {
+            throw new IllegalArgumentException("Start slot not found in schedule");
+        }
+
+        // Проверить, что есть нужное количество слотов подряд и они все AVAILABLE
+        if (startIndex + slotsNeeded > allSlotsForDate.size()) {
+            throw new IllegalArgumentException("Not enough available slots for requested duration");
+        }
+
+        List<DoctorSlot> slotsToReserve = allSlotsForDate.subList(startIndex, startIndex + slotsNeeded);
+
+        // Проверить, что все слоты AVAILABLE и нет разрывов по времени
+        for (int i = 0; i < slotsToReserve.size(); i++) {
+            DoctorSlot slot = slotsToReserve.get(i);
+            if (slot.getStatus() != DoctorSlotStatus.AVAILABLE) {
+                throw new DoctorSlotNotAvailableException(slot.getId());
+            }
+
+            // Проверить непрерывность: end одного слота == start следующего
+            if (i > 0) {
+                DoctorSlot prevSlot = slotsToReserve.get(i - 1);
+                if (!prevSlot.getEndTime().equals(slot.getStartTime())) {
+                    throw new IllegalArgumentException("Slots are not continuous in time");
+                }
+            }
+        }
+
+        // Пометить все слоты как BOOKED и сохранить appointmentId
+        for (DoctorSlot slot : slotsToReserve) {
+            slot.setStatus(DoctorSlotStatus.BOOKED);
+            slot.setAppointmentId(appointmentId);
+        }
+        doctorSlotRepository.saveAll(slotsToReserve);
+
+        return slotsToReserve;
+    }
+
     public void markAsAvailable(DoctorSlot slot) {
         slot.setStatus(DoctorSlotStatus.AVAILABLE);
         doctorSlotRepository.save(slot);
+    }
+
+    @Transactional
+    public void releaseSlotsByAppointmentId(UUID appointmentId) {
+        List<DoctorSlot> slots = doctorSlotRepository.findAllByAppointmentId(appointmentId);
+        for (DoctorSlot slot : slots) {
+            slot.setStatus(DoctorSlotStatus.AVAILABLE);
+            slot.setAppointmentId(null);
+        }
+        if (!slots.isEmpty()) {
+            doctorSlotRepository.saveAll(slots);
+        }
     }
 
     private EffectiveSchedule resolveEffectiveSchedule(UUID doctorId, LocalDate date) {

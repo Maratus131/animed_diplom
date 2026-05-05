@@ -35,6 +35,9 @@ public class Appointment {
     @Column(nullable = false)
     private Date datetime;
 
+    @Column(name = "bot_summary", length = 2000)
+    private String botSummary;
+
     @Column(nullable = false)
     private String visitReason;
 

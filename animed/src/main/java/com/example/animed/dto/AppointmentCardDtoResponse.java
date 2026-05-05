@@ -29,6 +29,7 @@ public class AppointmentCardDtoResponse {
     private Double petWeight;
     private Boolean sterilized;
     private Long breedId;
+    private String breedName;
     private Long speciesId;
 
     private LocalDateTime appointmentDatetime;

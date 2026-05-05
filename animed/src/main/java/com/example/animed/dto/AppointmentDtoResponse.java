@@ -22,4 +22,6 @@ public class AppointmentDtoResponse {
     private String visitReason;
     private String status;
     private LocalDateTime createdAt;
+    private int durationMinutes;
+    private boolean walkIn;
 }

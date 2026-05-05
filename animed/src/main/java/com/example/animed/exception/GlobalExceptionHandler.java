@@ -3,6 +3,7 @@ package com.example.animed.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -136,6 +137,11 @@ public class GlobalExceptionHandler {
                 ? exception.getMostSpecificCause().getMessage()
                 : "Data integrity violation";
         return buildProblemDetail(HttpStatus.CONFLICT, message);
+    }
+
+    @ExceptionHandler(InvalidDataAccessApiUsageException.class)
+    public ProblemDetail handleInvalidDataAccessApiUsage(InvalidDataAccessApiUsageException exception) {
+        return buildProblemDetail(HttpStatus.BAD_REQUEST, "Invalid request");
     }
 
     @ExceptionHandler(Exception.class)

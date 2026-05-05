@@ -12,5 +12,6 @@ public class ServiceCatalogDtoResponse {
     private String name;
     private String description;
     private BigDecimal price;
+    private Integer durationMinutes;
     private List<UUID> doctorIds;
 }

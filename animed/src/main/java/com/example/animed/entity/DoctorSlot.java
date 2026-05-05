@@ -33,4 +33,7 @@ public class DoctorSlot {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DoctorSlotStatus status;
+
+    @Column(name = "appointment_id")
+    private UUID appointmentId;
 }

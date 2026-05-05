@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,8 +22,11 @@ public class AppointmentController {
 
     @PostMapping
     public ResponseEntity<AppointmentDtoResponse> createAppointment(
-            @Valid @RequestBody CreateAppointmentDtoRequest request) {
-        return ResponseEntity.ok(appointmentService.createAppointment(request));
+            @Valid @RequestBody CreateAppointmentDtoRequest request,
+            Authentication authentication) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        return ResponseEntity.ok(appointmentService.createAppointment(request, isAdmin));
     }
 
     @GetMapping("/{appointmentId}")
@@ -63,8 +67,37 @@ public class AppointmentController {
             @PathVariable UUID appointmentId,
             Authentication authentication
     ) {
+        if (authentication == null) {
+            throw new AccessDeniedException("Access denied");
+        }
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
         return ResponseEntity.ok(appointmentService.cancelAppointment(appointmentId, authentication.getName(), isAdmin));
+    }
+
+    @PutMapping("/{appointmentId}/complete")
+    public ResponseEntity<AppointmentDtoResponse> completeAppointment(
+            @PathVariable UUID appointmentId,
+            Authentication authentication
+    ) {
+        if (authentication == null) {
+            throw new AccessDeniedException("Access denied");
+        }
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        return ResponseEntity.ok(appointmentService.completeAppointment(appointmentId, authentication.getName(), isAdmin));
+    }
+
+    @PutMapping("/{appointmentId}/no-show")
+    public ResponseEntity<AppointmentDtoResponse> markAppointmentNoShow(
+            @PathVariable UUID appointmentId,
+            Authentication authentication
+    ) {
+        if (authentication == null) {
+            throw new AccessDeniedException("Access denied");
+        }
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        return ResponseEntity.ok(appointmentService.markAppointmentNoShow(appointmentId, authentication.getName(), isAdmin));
     }
 }

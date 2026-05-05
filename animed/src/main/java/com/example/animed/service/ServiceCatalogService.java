@@ -71,6 +71,7 @@ public class ServiceCatalogService {
         service.setName(request.getName().trim());
         service.setDescription(request.getDescription() == null ? null : request.getDescription().trim());
         service.setPrice(request.getPrice());
+        service.setDurationMinutes(request.getDurationMinutes());
 
         Set<Doctor> updatedDoctors = resolveDoctors(request.getDoctorIds());
         service.getDoctors().clear();
@@ -100,6 +101,7 @@ public class ServiceCatalogService {
         response.setName(service.getName());
         response.setDescription(service.getDescription());
         response.setPrice(service.getPrice());
+        response.setDurationMinutes(service.getDurationMinutes());
         response.setDoctorIds(service.getDoctors().stream().map(Doctor::getDoctorId).toList());
         return response;
     }
