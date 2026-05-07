@@ -22,9 +22,6 @@ public class AppointmentCard {
     @JoinColumn(name = "appointment_id", nullable = false, unique = true)
     private Appointment appointment;
 
-    @Column(name = "bot_summary", length = 2000)
-    private String botSummary;
-
     @Column(length = 2000)
     private String complaints;
 

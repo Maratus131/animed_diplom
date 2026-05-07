@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.doctor;
 
 import com.example.animed.dto.DoctorScheduleDtoResponse;
 import com.example.animed.dto.DoctorScheduleRequest;

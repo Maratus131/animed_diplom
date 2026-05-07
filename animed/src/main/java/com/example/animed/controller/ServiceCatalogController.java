@@ -3,7 +3,7 @@ package com.example.animed.controller;
 import com.example.animed.dto.DoctorDtoResponse;
 import com.example.animed.dto.ServiceCatalogDtoResponse;
 import com.example.animed.dto.ServiceCatalogUpsertRequest;
-import com.example.animed.service.DoctorService;
+import com.example.animed.service.doctor.DoctorService;
 import com.example.animed.service.ServiceCatalogService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

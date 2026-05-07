@@ -2,7 +2,7 @@ package com.example.animed.controller;
 
 import com.example.animed.dto.AddDiaryNoteRequest;
 import com.example.animed.dto.DiaryNoteDto;
-import com.example.animed.service.PetDiaryService;
+import com.example.animed.service.pet.PetDiaryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

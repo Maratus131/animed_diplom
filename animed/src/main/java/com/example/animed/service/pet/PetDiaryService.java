@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.pet;
 
 import com.example.animed.dto.AddDiaryNoteRequest;
 import com.example.animed.dto.DiaryNoteDto;

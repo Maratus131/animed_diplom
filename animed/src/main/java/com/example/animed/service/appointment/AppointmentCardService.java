@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.appointment;
 
 import com.example.animed.dto.AppointmentCardDtoResponse;
 import com.example.animed.dto.UpdateAppointmentCardRequest;

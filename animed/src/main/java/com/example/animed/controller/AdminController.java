@@ -2,7 +2,7 @@ package com.example.animed.controller;
 
 import com.example.animed.dto.DoctorSlotDtoResponse;
 import com.example.animed.dto.GenerateDoctorSlotsRequest;
-import com.example.animed.service.DoctorSlotService;
+import com.example.animed.service.doctor.DoctorSlotService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

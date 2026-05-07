@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.doctor;
 
 import com.example.animed.dto.DoctorSlotDtoResponse;
 import com.example.animed.dto.GenerateDoctorSlotsRequest;
@@ -132,7 +132,7 @@ public class DoctorSlotService {
     }
 
     @Transactional
-    public List<DoctorSlot> reserveSlots(UUID startSlotId, int durationMinutes, UUID appointmentId) {
+    public List<DoctorSlot> reserveSlots(UUID startSlotId, int durationMinutes) {
         // Найти стартовый слот по ID
         DoctorSlot startSlot = doctorSlotRepository.findById(startSlotId)
                 .orElseThrow(() -> new IllegalArgumentException("Doctor slot not found"));
@@ -194,10 +194,9 @@ public class DoctorSlotService {
             }
         }
 
-        // Пометить все слоты как BOOKED и сохранить appointmentId
+        // Пометить все слоты как BOOKED
         for (DoctorSlot slot : slotsToReserve) {
             slot.setStatus(DoctorSlotStatus.BOOKED);
-            slot.setAppointmentId(appointmentId);
         }
         doctorSlotRepository.saveAll(slotsToReserve);
 
@@ -210,14 +209,44 @@ public class DoctorSlotService {
     }
 
     @Transactional
-    public void releaseSlotsByAppointmentId(UUID appointmentId) {
-        List<DoctorSlot> slots = doctorSlotRepository.findAllByAppointmentId(appointmentId);
-        for (DoctorSlot slot : slots) {
-            slot.setStatus(DoctorSlotStatus.AVAILABLE);
-            slot.setAppointmentId(null);
+    public void releaseSlots(UUID startSlotId, int durationMinutes) {
+        DoctorSlot startSlot = doctorSlotRepository.findById(startSlotId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor slot not found"));
+
+        EffectiveSchedule schedule = resolveEffectiveSchedule(startSlot.getDoctor().getDoctorId(), startSlot.getDate());
+        if (schedule == null) {
+            throw new IllegalArgumentException("No schedule found for this slot date");
         }
-        if (!slots.isEmpty()) {
-            doctorSlotRepository.saveAll(slots);
+
+        int slotDurationMinutes = schedule.slotDurationMinutes();
+        int slotsNeeded = (int) Math.ceil((double) durationMinutes / slotDurationMinutes);
+
+        List<DoctorSlot> allSlotsForDate = doctorSlotRepository.findAllByDoctorDoctorIdAndDateOrderByStartTime(
+                startSlot.getDoctor().getDoctorId(),
+                startSlot.getDate()
+        );
+
+        int startIndex = -1;
+        for (int i = 0; i < allSlotsForDate.size(); i++) {
+            if (allSlotsForDate.get(i).getId().equals(startSlotId)) {
+                startIndex = i;
+                break;
+            }
+        }
+
+        if (startIndex == -1) {
+            throw new IllegalArgumentException("Start slot not found in schedule");
+        }
+
+        int endIndexExclusive = Math.min(startIndex + slotsNeeded, allSlotsForDate.size());
+        List<DoctorSlot> slotsToRelease = allSlotsForDate.subList(startIndex, endIndexExclusive);
+
+        for (DoctorSlot slot : slotsToRelease) {
+            slot.setStatus(DoctorSlotStatus.AVAILABLE);
+        }
+
+        if (!slotsToRelease.isEmpty()) {
+            doctorSlotRepository.saveAll(slotsToRelease);
         }
     }
 

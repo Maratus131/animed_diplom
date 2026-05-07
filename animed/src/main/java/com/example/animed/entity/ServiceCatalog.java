@@ -36,4 +36,12 @@ public class ServiceCatalog {
             inverseJoinColumns = @JoinColumn(name = "doctor_id")
     )
     private Set<Doctor> doctors = new LinkedHashSet<>();
+
+    @ManyToMany
+    @JoinTable(
+            name = "service_feature",
+            joinColumns = @JoinColumn(name = "service_id"),
+            inverseJoinColumns = @JoinColumn(name = "feature_id")
+    )
+    private Set<Feature> features = new LinkedHashSet<>();
 }

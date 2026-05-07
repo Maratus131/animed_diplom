@@ -3,7 +3,7 @@ package com.example.animed.controller;
 import com.example.animed.dto.AddPetDtoRequest;
 import com.example.animed.dto.PetDtoResponse;
 import com.example.animed.dto.UpdatePetDtoRequest;
-import com.example.animed.service.PetService;
+import com.example.animed.service.pet.PetService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

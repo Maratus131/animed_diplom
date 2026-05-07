@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.doctor;
 
 import com.example.animed.dto.DoctorDtoResponse;
 import com.example.animed.entity.Doctor;
@@ -19,6 +19,7 @@ import com.example.animed.repository.DoctorSlotRepository;
 import com.example.animed.repository.RoleRepository;
 import com.example.animed.repository.SpecializationRepository;
 import com.example.animed.repository.UserRepository;
+import com.example.animed.service.FileStorageService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;

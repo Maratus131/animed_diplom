@@ -1,7 +1,7 @@
 package com.example.animed.controller;
 
 import com.example.animed.dto.BreedDtoResponse;
-import com.example.animed.service.PetDictionaryService;
+import com.example.animed.service.pet.PetDictionaryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

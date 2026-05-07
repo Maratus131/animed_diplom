@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.appointment;
 
 import com.example.animed.dto.AppointmentDtoResponse;
 import com.example.animed.dto.CreateAppointmentDtoRequest;
@@ -21,6 +21,8 @@ import com.example.animed.repository.ClientRepository;
 import com.example.animed.repository.DoctorRepository;
 import com.example.animed.repository.PetRepository;
 import com.example.animed.repository.UserRepository;
+import com.example.animed.service.doctor.DoctorSlotService;
+import com.example.animed.service.ServiceCatalogService;
 import jakarta.transaction.Transactional;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;
@@ -120,8 +122,7 @@ public class AppointmentService {
             // Reserve multiple slots based on service duration
             List<DoctorSlot> reservedSlots = doctorSlotService.reserveSlots(
                     slot.getId(),
-                    service.getDurationMinutes(),
-                    saved.getId()
+                    service.getDurationMinutes()
             );
             // Set the first slot as the appointment's main slot
             saved.setSlot(reservedSlots.get(0));
@@ -187,6 +188,7 @@ public class AppointmentService {
         }
 
         DoctorSlot slot = appointment.getSlot();
+        Integer durationMinutes = appointment.getService() != null ? appointment.getService().getDurationMinutes() : null;
         appointment.setStatus(AppointmentStatus.CANCELLED);
 
         if (slot != null) {
@@ -196,8 +198,12 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.saveAndFlush(appointment);
 
         if (slot != null) {
-            // Release all slots associated with this appointment
-            doctorSlotService.releaseSlotsByAppointmentId(saved.getId());
+            int duration = durationMinutes == null ? 0 : durationMinutes;
+            if (duration > 0) {
+                doctorSlotService.releaseSlots(slot.getId(), duration);
+            } else {
+                doctorSlotService.markAsAvailable(slot);
+            }
         }
 
         return mapToAppointmentDtoResponse(saved);

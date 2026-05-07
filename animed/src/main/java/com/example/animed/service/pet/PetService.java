@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.pet;
 
 import com.example.animed.dto.AddPetDtoRequest;
 import com.example.animed.dto.PetDtoResponse;
@@ -8,6 +8,7 @@ import com.example.animed.exception.ClientNotFoundException;
 import com.example.animed.exception.PetNotFoundException;
 import com.example.animed.exception.SpeciesNotFoundException;
 import com.example.animed.repository.*;
+import com.example.animed.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;

@@ -1,7 +1,7 @@
 package com.example.animed.controller;
 
 import com.example.animed.dto.DoctorSlotDtoResponse;
-import com.example.animed.service.DoctorSlotService;
+import com.example.animed.service.doctor.DoctorSlotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;

@@ -2,7 +2,7 @@ package com.example.animed.controller;
 
 import com.example.animed.dto.AppointmentDtoResponse;
 import com.example.animed.dto.CreateAppointmentDtoRequest;
-import com.example.animed.service.AppointmentService;
+import com.example.animed.service.appointment.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

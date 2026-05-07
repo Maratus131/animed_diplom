@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.pet;
 
 import com.example.animed.dto.BreedDtoResponse;
 import com.example.animed.dto.SpeciesDtoResponse;

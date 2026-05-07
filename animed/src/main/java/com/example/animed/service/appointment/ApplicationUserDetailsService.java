@@ -1,4 +1,4 @@
-package com.example.animed.service;
+package com.example.animed.service.appointment;
 
 import com.example.animed.entity.User;
 import com.example.animed.repository.UserRepository;

@@ -31,6 +31,11 @@ spring:
 
 app:
   base-url: http://localhost:8080
+  gigachat:
+    auth-key: ${GIGA_KEY}
+    model: GigaChat-Max
+    scope: GIGACHAT_API_PERS
+    verify-ssl-certs: false
   security:
     cookie-secure: false
   jwt:
