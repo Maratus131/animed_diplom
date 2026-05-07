@@ -101,6 +101,20 @@ function SidebarIconSettings() {
   )
 }
 
+function SidebarIconBot() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M8 14.5c-1.7 0-3-1.3-3-3V8.8c0-1.7 1.3-3 3-3h8c1.7 0 3 1.3 3 3v2.7c0 1.7-1.3 3-3 3H12l-3.5 3.2V14.5H8Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path d="M9.2 10.2h.01M12 10.2h.01M14.8 10.2h.01" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function SidebarLink({
   item,
   collapsed,
@@ -154,6 +168,7 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
   // ]
 
   const systemItems: SidebarItem[] = [
+    { label: 'Бот', to: AppRoute.AdminBot, icon: <SidebarIconBot /> },
     { label: 'Настройки', to: `${AppRoute.AdminServices}#settings`, icon: <SidebarIconSettings />, disabled: true },
     // { label: 'Пользователи', to: `${AppRoute.AdminServices}#users`, icon: <SidebarIconUsers />, disabled: true },
   ]

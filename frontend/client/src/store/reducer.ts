@@ -9,6 +9,16 @@ import { ClientInfo } from "../types/client-info";
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 import { ServiceCatalogDto } from "../types/service";
+import type { ChatItem } from "./action";
+import {
+  addChatItem,
+  clearChatItems,
+  removeChatTyping,
+  setChatHasGreeted,
+  setChatOpen,
+  setChatSending,
+  setChatSessionId,
+} from "./action";
 
 export type InitialState = {
   authorizationStatus: AuthorizationStatusType;
@@ -41,6 +51,11 @@ export type InitialState = {
   isSpecializationsLoading: boolean;
   services: ServiceCatalogDto[];
   isServicesLoading: boolean;
+  chatIsOpen: boolean;
+  chatIsSending: boolean;
+  chatSessionId: string | null;
+  chatHasGreeted: boolean;
+  chatItems: ChatItem[];
 }
 
 const initialState: InitialState = {
@@ -74,6 +89,11 @@ const initialState: InitialState = {
   isSpecializationsLoading: false,
   services: [],
   isServicesLoading: false,
+  chatIsOpen: false,
+  chatIsSending: false,
+  chatSessionId: null,
+  chatHasGreeted: false,
+  chatItems: [],
 };
 
 const reducer = createReducer(initialState, (builder) => {
@@ -178,6 +198,30 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setServicesLoading, (state, action) => {
       state.isServicesLoading = action.payload;
+    })
+    .addCase(setChatOpen, (state, action) => {
+      state.chatIsOpen = action.payload;
+    })
+    .addCase(setChatSending, (state, action) => {
+      state.chatIsSending = action.payload;
+    })
+    .addCase(setChatSessionId, (state, action) => {
+      state.chatSessionId = action.payload;
+    })
+    .addCase(setChatHasGreeted, (state, action) => {
+      state.chatHasGreeted = action.payload;
+    })
+    .addCase(addChatItem, (state, action) => {
+      state.chatItems.push(action.payload);
+    })
+    .addCase(removeChatTyping, (state) => {
+      state.chatItems = state.chatItems.filter((item) => item.type !== 'typing');
+    })
+    .addCase(clearChatItems, (state) => {
+      state.chatItems = [];
+      state.chatHasGreeted = false;
+      state.chatIsSending = false;
+      state.chatSessionId = null;
     })
 });
 

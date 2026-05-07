@@ -17,6 +17,7 @@ import AdminDoctorsPage from '../../pages/admin-doctors-page/admin-doctors-page'
 import AdminClientsPage from '../../pages/admin-clients-page/admin-clients-page'
 import AdminAppointmentsPage from '../../pages/admin-appointments-page/admin-appointments-page'
 import AdminBookingPage from '../../pages/admin-booking-page/admin-booking-page'
+import AdminBotPage from '../../pages/admin-bot-page/admin-bot-page'
 import { getAuthorizedHomeRoute } from '../../utils/routing'
 import ServicesPage from '../../pages/services-page/services-page'
 
@@ -130,6 +131,14 @@ function App(): JSX.Element {
 					element={
 						<PrivateRoute authorizationStatus={authorizationStatus}>
 							<AdminBookingPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.AdminBot}
+					element={
+						<PrivateRoute authorizationStatus={authorizationStatus}>
+							<AdminBotPage />
 						</PrivateRoute>
 					}
 				/>

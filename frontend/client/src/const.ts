@@ -21,6 +21,8 @@ const APIRoute = {
     Users: '/users',
     Specializations: '/specializations',
     Admin: '/admin',
+    AdminBot: '/admin/bot',
+    Chat: '/chat',
 }
 
 const AppRoute = {
@@ -38,6 +40,7 @@ const AppRoute = {
     AdminClients: '/admin/clients',
     AdminAppointments: '/admin/appointments',
     AdminBooking: '/admin/booking',
+    AdminBot: '/admin/bot',
 }
 
 const TIMEOUT_SHOW_ERROR = 2000;

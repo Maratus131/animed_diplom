@@ -25,3 +25,5 @@ export { fetchDoctorsAction, fetchDoctorInfoAction, createDoctorAction, updateDo
 export { fetchUsersAction, fetchSpecializationsAction } from './admin'
 export { fetchServicesAction, fetchDoctorsByServiceAction, createServiceAction, updateServiceAction } from './services'
 export { fetchClientInfoAction, updateClientAction, fetchDiaryNotesAction, addDiaryNoteAction } from './client'
+export { sendChatMessageAction } from './chat'
+export { createGuestAppointmentRequestAction } from './guest-appointment-requests'

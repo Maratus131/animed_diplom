@@ -6,6 +6,7 @@ import { UserData } from "../types/user-data";
 import { PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule.ts";
 import { ServiceCatalogDto } from "../types/service.ts";
+import type { ChatItem } from "./action";
 
 export const getAuthorizationStatus = (state: State): AuthorizationStatusType => state.authorizationStatus;
 
@@ -33,3 +34,9 @@ export const getSpecializations = (state: State): SpecializationOption[] => stat
 export const getSpecializationsLoading = (state: State): boolean => state.isSpecializationsLoading;
 export const getServices = (state: State): ServiceCatalogDto[] => state.services;
 export const getServicesLoading = (state: State): boolean => state.isServicesLoading;
+
+export const getChatIsOpen = (state: State): boolean => state.chatIsOpen;
+export const getChatIsSending = (state: State): boolean => state.chatIsSending;
+export const getChatSessionId = (state: State): string | null => state.chatSessionId;
+export const getChatHasGreeted = (state: State): boolean => state.chatHasGreeted;
+export const getChatItems = (state: State): ChatItem[] => state.chatItems;

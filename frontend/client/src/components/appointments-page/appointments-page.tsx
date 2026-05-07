@@ -9,6 +9,7 @@ import AppointmentSummary from '../appointment-booking/appointment-summary'
 import AppointmentsHero from './appointments-hero/appointments-hero'
 import AppointmentsUnavailable from './appointments-unavailable/appointments-unavailable'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
+import ChatBotWidget from '../chat-bot-widget/chat-bot-widget'
 import { APIRoute, AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { api } from '../../services/api'
@@ -212,6 +213,8 @@ function AppointmentsPage() {
 					</main>
 
 					<AppFooter />
+
+					<ChatBotWidget />
 				</div>
 			</div>
 		)
@@ -315,10 +318,21 @@ function AppointmentsPage() {
 				</main>
 
 				<AppFooter />
+
+				<ChatBotWidget
+					onRecommendService={(serviceId, summary) => {
+						setSelectedServiceId(serviceId)
+						setSelectedSlotId(null)
+						setSelectedDoctorId(null)
+						setAvailableSlotDates([])
+						if (summary && summary.trim()) {
+							setVisitReason(summary.trim())
+						}
+					}}
+				/>
 			</div>
 		</div>
 	)
 }
 
 export default AppointmentsPage
-

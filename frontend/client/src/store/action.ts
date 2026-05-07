@@ -7,6 +7,8 @@ import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/docto
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 import { ServiceCatalogDto } from "../types/service";
+import type { ChatServiceRecommendation } from "../types/chat";
+import type { ChatAction } from "../types/chat";
 
 const setError = createAction('setError', (error: string | null) => ({
     payload: error
@@ -53,6 +55,30 @@ const setServices = createAction<ServiceCatalogDto[]>('services/setServices');
 const setServicesLoading = createAction<boolean>('services/setServicesLoading');
 const resetAppState = createAction('app/resetAppState');
 
+const setChatOpen = createAction<boolean>('chat/setOpen');
+const setChatSending = createAction<boolean>('chat/setSending');
+const setChatSessionId = createAction<string | null>('chat/setSessionId');
+const setChatHasGreeted = createAction<boolean>('chat/setHasGreeted');
+const addChatItem = createAction<ChatItem>('chat/addItem');
+const removeChatTyping = createAction('chat/removeTyping');
+const clearChatItems = createAction('chat/clearItems');
+
+export type ChatItem =
+  | {
+      id: string
+      role: 'user' | 'bot'
+      type: 'text'
+      content: string
+      action?: ChatAction
+      service?: ChatServiceRecommendation | null
+      summary?: string | null
+    }
+  | {
+      id: string
+      role: 'bot'
+      type: 'typing'
+    };
+
 export {
     setAuthorizationStatus,
     setError,
@@ -86,4 +112,11 @@ export {
     setServices,
     setServicesLoading,
     resetAppState,
+    setChatOpen,
+    setChatSending,
+    setChatSessionId,
+    setChatHasGreeted,
+    addChatItem,
+    removeChatTyping,
+    clearChatItems,
 };
