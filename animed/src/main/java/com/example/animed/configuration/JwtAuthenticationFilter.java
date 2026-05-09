@@ -2,7 +2,7 @@ package com.example.animed.configuration;
 
 import com.example.animed.exception.ErrorResponse;
 import com.example.animed.service.appointment.ApplicationUserDetailsService;
-import com.example.animed.service.JwtService;
+import com.example.animed.service.user.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;

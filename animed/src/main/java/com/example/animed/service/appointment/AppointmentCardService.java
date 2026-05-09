@@ -1,13 +1,13 @@
 package com.example.animed.service.appointment;
 
-import com.example.animed.dto.AppointmentCardDtoResponse;
-import com.example.animed.dto.UpdateAppointmentCardRequest;
-import com.example.animed.entity.Appointment;
-import com.example.animed.entity.AppointmentCard;
-import com.example.animed.exception.AppointmentCardNotFoundException;
-import com.example.animed.exception.AppointmentNotFoundException;
-import com.example.animed.repository.AppointmentCardRepository;
-import com.example.animed.repository.AppointmentRepository;
+import com.example.animed.dto.appointment.AppointmentCardDtoResponse;
+import com.example.animed.dto.appointment.UpdateAppointmentCardRequest;
+import com.example.animed.entity.appointment.Appointment;
+import com.example.animed.entity.appointment.AppointmentCard;
+import com.example.animed.exception.appointment.AppointmentCardNotFoundException;
+import com.example.animed.exception.appointment.AppointmentNotFoundException;
+import com.example.animed.repository.appointment.AppointmentCardRepository;
+import com.example.animed.repository.appointment.AppointmentRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

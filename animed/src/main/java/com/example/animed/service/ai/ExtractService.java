@@ -1,8 +1,8 @@
 package com.example.animed.service.ai;
 
 import com.example.animed.dto.ai.ExtractResult;
-import com.example.animed.entity.Feature;
-import com.example.animed.repository.FeatureRepository;
+import com.example.animed.entity.feature.Feature;
+import com.example.animed.repository.feature.FeatureRepository;
 import com.example.animed.service.giga.GigaChatService;
 import com.example.animed.service.prompt.PromptService;
 import com.fasterxml.jackson.databind.ObjectMapper;

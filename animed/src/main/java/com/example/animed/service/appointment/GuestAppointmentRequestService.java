@@ -1,10 +1,10 @@
 package com.example.animed.service.appointment;
 
-import com.example.animed.dto.CreateGuestAppointmentRequestDto;
-import com.example.animed.dto.GuestAppointmentRequestDtoResponse;
-import com.example.animed.entity.GuestAppointmentRequest;
-import com.example.animed.entity.GuestAppointmentRequestStatus;
-import com.example.animed.repository.GuestAppointmentRequestRepository;
+import com.example.animed.dto.appointment.CreateGuestAppointmentRequestDto;
+import com.example.animed.dto.appointment.GuestAppointmentRequestDtoResponse;
+import com.example.animed.entity.appointment.GuestAppointmentRequest;
+import com.example.animed.entity.appointment.GuestAppointmentRequestStatus;
+import com.example.animed.repository.appointment.GuestAppointmentRequestRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

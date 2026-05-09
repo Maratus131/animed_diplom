@@ -1,9 +1,9 @@
 package com.example.animed.service.pet;
 
-import com.example.animed.dto.BreedDtoResponse;
-import com.example.animed.dto.SpeciesDtoResponse;
-import com.example.animed.repository.BreedRepository;
-import com.example.animed.repository.SpeciesRepository;
+import com.example.animed.dto.pet.BreedDtoResponse;
+import com.example.animed.dto.pet.SpeciesDtoResponse;
+import com.example.animed.repository.pet.BreedRepository;
+import com.example.animed.repository.pet.SpeciesRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

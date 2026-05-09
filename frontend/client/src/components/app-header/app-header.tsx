@@ -21,8 +21,8 @@ type NavigationItem = {
 function ThemeToggleButton() {
 	const { theme, toggleTheme } = useTheme()
 	const isDarkTheme = theme === 'dark'
-	const lightLabel = '\u041f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043d\u0430 \u0441\u0432\u0435\u0442\u043b\u0443\u044e \u0442\u0435\u043c\u0443'
-	const darkLabel = '\u041f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043d\u0430 \u0442\u0435\u043c\u043d\u0443\u044e \u0442\u0435\u043c\u0443'
+	const lightLabel = 'Переключить на светлую тему'
+	const darkLabel = 'Переключить на тёмную тему'
 	const label = isDarkTheme ? lightLabel : darkLabel
 
 	return (
@@ -41,7 +41,7 @@ function ThemeToggleButton() {
 	)
 }
 
-function HeaderNav({ items, ariaLabel = '\u041e\u0441\u043d\u043e\u0432\u043d\u0430\u044f \u043d\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044f' }: { items: NavigationItem[]; ariaLabel?: string }) {
+function HeaderNav({ items, ariaLabel = 'Основная навигация' }: { items: NavigationItem[]; ariaLabel?: string }) {
 	const location = useLocation()
 
 	return (
@@ -83,8 +83,8 @@ function GuestNavigation() {
 		<>
 			<HeaderNav
 				items={[
-					{ label: '\u041e \u043a\u043b\u0438\u043d\u0438\u043a\u0435', to: AppRoute.Main, end: true },
-					{ label: '\u0423\u0441\u043b\u0443\u0433\u0438', to: AppRoute.Services },
+					{ label: 'О клинике', to: AppRoute.Main, end: true },
+					{ label: 'Услуги', to: AppRoute.Services },
 				]}
 			/>
 
@@ -94,11 +94,11 @@ function GuestNavigation() {
 					type="button"
 					onClick={() => setIsRequestModalOpen(true)}
 				>
-					{'\u0417\u0430\u043f\u0438\u0441\u0430\u0442\u044c\u0441\u044f \u043d\u0430 \u043f\u0440\u0438\u0435\u043c'}
+					{'Записаться на приём'}
 				</button>
 				<ThemeToggleButton />
 				<NavLink className="header__session-link" to={AppRoute.Login}>
-					{'\u0412\u043e\u0439\u0442\u0438'}
+					{'Войти'}
 				</NavLink>
 			</div>
 
@@ -113,14 +113,14 @@ function GuestNavigation() {
 
 function getRoleLabel(roles: string[] = []) {
 	if (roles.includes('Admin')) {
-		return '\u0410\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440'
+		return 'Администратор'
 	}
 
 	if (roles.includes('Doctor')) {
-		return '\u0412\u0440\u0430\u0447'
+		return 'Врач'
 	}
 
-	return '\u041a\u043b\u0438\u0435\u043d\u0442'
+	return 'Клиент'
 }
 
 function AccountMenu({
@@ -134,7 +134,7 @@ function AccountMenu({
 	userId?: string
 	onLogout: () => void
 }) {
-	const accountTag = userId ? `ID: ${userId.slice(0, 8)}` : '\u0410\u043a\u043a\u0430\u0443\u043d\u0442'
+	const accountTag = userId ? `ID: ${userId.slice(0, 8)}` : 'Аккаунт'
 	const normalizedName = (firstName ?? '').trim()
 	const avatarLetter = (normalizedName.charAt(0) || roleLabel.charAt(0) || 'A').toUpperCase()
 
@@ -155,10 +155,10 @@ function AccountMenu({
 
 			<div className="header__account-dropdown">
 				<NavLink to={AppRoute.Profile} className="header__account-item">
-					{'\u041f\u0440\u043e\u0444\u0438\u043b\u044c'}
+					{'Профиль'}
 				</NavLink>
 				<button className="header__account-item" type="button" onClick={onLogout}>
-					{'\u0412\u044b\u0439\u0442\u0438'}
+					{'Выйти'}
 				</button>
 			</div>
 		</details>
@@ -181,14 +181,13 @@ function AuthorizedNavigation() {
 		? []
 		: isDoctor
 			? [
-				{ label: '\u041f\u0440\u0438\u0435\u043c\u044b', to: AppRoute.DoctorAppointments },
-				{ label: '\u041f\u0440\u043e\u0444\u0438\u043b\u044c', to: AppRoute.Profile, end: true },
-				{ label: '\u0411\u043b\u043e\u0433', to: `${AppRoute.Profile}#blog` },
+				{ label: 'Приёмы', to: AppRoute.DoctorAppointments },
+				{ label: 'Профиль', to: AppRoute.Profile, end: true },
 			]
 			: [
-				{ label: '\u0423\u0441\u043b\u0443\u0433\u0438', to: AppRoute.Services },
-				{ label: '\u041f\u0438\u0442\u043e\u043c\u0446\u044b', to: AppRoute.Pets },
-				{ label: '\u041f\u0440\u043e\u0444\u0438\u043b\u044c', to: AppRoute.Profile },
+				{ label: 'Услуги', to: AppRoute.Services },
+				{ label: 'Питомцы', to: AppRoute.Pets },
+				{ label: 'Профиль', to: AppRoute.Profile },
 			]
 
 	const accountFirstName = isDoctor ? doctorInfo?.first_name : clientInfo?.first_name
@@ -200,7 +199,7 @@ function AuthorizedNavigation() {
 			<div className="header__actions">
 				{!isAdmin && !isDoctor && (
 					<Link className="header__appointment-button" to={AppRoute.Appointments}>
-						{'\u0417\u0430\u043f\u0438\u0441\u0430\u0442\u044c\u0441\u044f \u043d\u0430 \u043f\u0440\u0438\u0435\u043c'}
+						{'Записаться на приём'}
 					</Link>
 				)}
 

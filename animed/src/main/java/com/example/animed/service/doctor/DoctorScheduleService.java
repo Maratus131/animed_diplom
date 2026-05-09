@@ -1,11 +1,11 @@
 package com.example.animed.service.doctor;
 
-import com.example.animed.dto.DoctorScheduleDtoResponse;
-import com.example.animed.dto.DoctorScheduleRequest;
-import com.example.animed.entity.Doctor;
-import com.example.animed.entity.DoctorSchedule;
-import com.example.animed.exception.DoctorScheduleValidationException;
-import com.example.animed.repository.DoctorScheduleRepository;
+import com.example.animed.dto.doctor.DoctorScheduleDtoResponse;
+import com.example.animed.dto.doctor.DoctorScheduleRequest;
+import com.example.animed.entity.doctor.Doctor;
+import com.example.animed.entity.doctor.DoctorSchedule;
+import com.example.animed.exception.doctor.DoctorScheduleValidationException;
+import com.example.animed.repository.doctor.DoctorScheduleRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,5 +1,18 @@
 package com.example.animed.exception;
 
+import com.example.animed.exception.appointment.AppointmentCardNotFoundException;
+import com.example.animed.exception.appointment.AppointmentNotFoundException;
+import com.example.animed.exception.client.ClientNotFoundException;
+import com.example.animed.exception.client.PhoneNumberAlreadyExistsException;
+import com.example.animed.exception.doctor.*;
+import com.example.animed.exception.pet.BreedNotFoundException;
+import com.example.animed.exception.pet.PetNotFoundException;
+import com.example.animed.exception.pet.PetOwnershipMismatchException;
+import com.example.animed.exception.pet.SpeciesNotFoundException;
+import com.example.animed.exception.service.ServiceCatalogNotFoundException;
+import com.example.animed.exception.user.EmailAlreadyExistsException;
+import com.example.animed.exception.user.LoginAlreadyExistsException;
+import com.example.animed.exception.user.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.dao.DataIntegrityViolationException;

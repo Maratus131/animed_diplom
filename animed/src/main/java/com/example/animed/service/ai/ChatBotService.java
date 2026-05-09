@@ -7,9 +7,8 @@ import com.example.animed.dto.ai.IntentResult;
 import com.example.animed.dto.chat.ChatAction;
 import com.example.animed.dto.chat.ChatMessageResponse;
 import com.example.animed.dto.chat.ServiceRecommendationDto;
-import com.example.animed.entity.ServiceCatalog;
-import com.example.animed.service.DecisionService;
-import com.example.animed.service.FeatureService;
+import com.example.animed.entity.service.ServiceCatalog;
+import com.example.animed.service.feature.FeatureService;
 import com.example.animed.service.giga.GigaChatService;
 import com.example.animed.service.prompt.PromptService;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +60,24 @@ public class ChatBotService {
 
         boolean isAuthenticated = isAuthenticatedUser(authentication);
 
+        if (service == null) {
+            List<ServiceCatalog> suggestions = decisionService.suggest(extracted, 3);
+            ServiceCatalog top = suggestions.isEmpty() ? null : suggestions.getFirst();
+
+            String responseText = buildNoExactMatchResponseText(extracted, suggestions, isAuthenticated);
+            sessionStore.appendAssistant(sessionId, responseText);
+
+            return new ChatMessageResponse(
+                    sessionId,
+                    ChatAction.FALLBACK,
+                    responseText,
+                    toDto(top),
+                    summary,
+                    false,
+                    !isAuthenticated
+            );
+        }
+
         ChatAction action = isAuthenticated
                 ? ChatAction.OFFER_BOOKING_AUTH
                 : ChatAction.OFFER_LEAVE_CONTACTS_GUEST;
@@ -81,6 +98,21 @@ public class ChatBotService {
 
     private ChatMessageResponse handleQuestion(String sessionId, String message, Authentication authentication) {
         String system = promptService.load("clinic_info.txt");
+
+        ServiceCatalog mentionedService = decisionService.findMentionedService(message);
+        if (mentionedService != null) {
+            String text = buildServiceInfoText(mentionedService);
+            sessionStore.appendAssistant(sessionId, text);
+            return new ChatMessageResponse(
+                    sessionId,
+                    ChatAction.CLINIC_INFO,
+                    text,
+                    toDto(mentionedService),
+                    null,
+                    false,
+                    false
+            );
+        }
 
         List<ChatMessage> messages = new ArrayList<>();
         messages.add(ChatMessage.builder().role(ChatMessageRole.SYSTEM).content(system).build());
@@ -141,6 +173,54 @@ public class ChatBotService {
         return isAuthenticated
                 ? base + " Хотите записаться на приём?"
                 : base + " Хотите оставить контакты для записи? (имя и телефон)";
+    }
+
+    private String buildNoExactMatchResponseText(ExtractResult extracted, List<ServiceCatalog> suggestions, boolean isAuthenticated) {
+        String disclaimer = "Я могу подсказать только ориентировочно и не заменяю консультацию ветеринара. "
+                + "Если состояние ухудшается или есть признаки опасности (кровь, судороги, травма, выраженная одышка) — лучше срочно обратиться к врачу.";
+
+        if (suggestions == null || suggestions.isEmpty()) {
+            return (isAuthenticated
+                    ? "Не смог сопоставить симптомы с услугой. " + disclaimer + " Можете уточнить симптомы и длительность?"
+                    : "Не смог сопоставить симптомы с услугой. " + disclaimer + " Можете уточнить симптомы и длительность? Также можно оставить имя и телефон — администратор свяжется с вами."
+            );
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Точного совпадения по симптомам не нашёл. ").append(disclaimer).append(" ");
+        sb.append("Ближе всего могут подойти: ");
+
+        for (int i = 0; i < suggestions.size(); i++) {
+            ServiceCatalog s = suggestions.get(i);
+            if (s == null) {
+                continue;
+            }
+            if (i > 0) {
+                sb.append("; ");
+            }
+            sb.append(s.getName()).append(" (").append(s.getPrice()).append(" ₽)");
+        }
+        sb.append(". ");
+        sb.append("Подскажите, пожалуйста: сколько лет питомцу и как давно началось?");
+
+        if (!isAuthenticated) {
+            sb.append(" Если хотите, можете оставить имя и телефон — администратор свяжется с вами.");
+        }
+
+        return sb.toString();
+    }
+
+    private String buildServiceInfoText(ServiceCatalog service) {
+        String base = service.getName()
+                + ". Стоимость: " + service.getPrice()
+                + " ₽. Длительность: " + service.getDurationMinutes()
+                + " мин.";
+
+        if (service.getDescription() != null && !service.getDescription().isBlank()) {
+            base += " " + service.getDescription();
+        }
+
+        return base;
     }
 
     private ServiceRecommendationDto toDto(ServiceCatalog service) {

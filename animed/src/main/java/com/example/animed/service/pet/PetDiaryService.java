@@ -1,12 +1,12 @@
 package com.example.animed.service.pet;
 
-import com.example.animed.dto.AddDiaryNoteRequest;
-import com.example.animed.dto.DiaryNoteDto;
-import com.example.animed.entity.DiaryEntry;
-import com.example.animed.entity.Pet;
-import com.example.animed.exception.PetNotFoundException;
-import com.example.animed.repository.DiaryEntryRepository;
-import com.example.animed.repository.PetRepository;
+import com.example.animed.dto.pet.AddDiaryNoteRequest;
+import com.example.animed.dto.pet.DiaryNoteDto;
+import com.example.animed.entity.pet.DiaryEntry;
+import com.example.animed.entity.pet.Pet;
+import com.example.animed.exception.pet.PetNotFoundException;
+import com.example.animed.repository.pet.DiaryEntryRepository;
+import com.example.animed.repository.pet.PetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,7 +1,7 @@
 package com.example.animed.service.appointment;
 
-import com.example.animed.entity.User;
-import com.example.animed.repository.UserRepository;
+import com.example.animed.entity.user.User;
+import com.example.animed.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
