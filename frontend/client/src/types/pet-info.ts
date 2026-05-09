@@ -63,11 +63,10 @@ export type BreedOption = {
 }
 
 export type DiaryNoteDto = {
-    date: string; // LocalDate as string
+    created_at: string; // LocalDateTime as string
     note: string;
 }
 
 export type AddDiaryNoteFormData = {
     note: string;
-    date: string;
 }

@@ -1,7 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
 import { Pagination } from 'antd'
 import { DiaryNoteDto } from '../../types/pet-info'
-import { formatDateLong } from '../../utils/date'
+import { formatDateTimeLong } from '../../utils/date'
 import './pet-diary.css'
 
 type PetDiaryProps = {
@@ -14,8 +14,8 @@ type SortOrder = 'desc' | 'asc'
 
 function sortDiaryNotes(notes: DiaryNoteDto[], order: SortOrder) {
 	return [...notes].sort((left, right) => {
-		const leftTime = new Date(left.date).getTime()
-		const rightTime = new Date(right.date).getTime()
+		const leftTime = new Date(left.created_at).getTime()
+		const rightTime = new Date(right.created_at).getTime()
 
 		if (Number.isNaN(leftTime) || Number.isNaN(rightTime)) {
 			return 0
@@ -78,9 +78,9 @@ function PetDiary({ notes, isLoading, onAddDiaryNote }: PetDiaryProps) {
 					currentNotes.map((item) => (
 						<article
 							className="pet-diary__item"
-							key={`${item.date}-${item.note.slice(0, 32)}`}
+							key={`${item.created_at}-${item.note.slice(0, 32)}`}
 						>
-							<p className="pet-diary__date">{formatDateLong(item.date)}</p>
+							<p className="pet-diary__date">{formatDateTimeLong(item.created_at)}</p>
 							<p className="pet-diary__text">{item.note}</p>
 						</article>
 					))

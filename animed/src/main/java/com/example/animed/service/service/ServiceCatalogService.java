@@ -37,7 +37,7 @@ public class ServiceCatalogService {
 
     @Transactional
     public ServiceCatalogDtoResponse createService(ServiceCatalogUpsertRequest request) {
-        validateUniqueName(request.getName(), null);
+        validateUniqueName(request.name(), null);
 
         ServiceCatalog service = new ServiceCatalog();
         applyRequest(service, request);
@@ -47,7 +47,7 @@ public class ServiceCatalogService {
     @Transactional
     public ServiceCatalogDtoResponse updateService(Long serviceId, ServiceCatalogUpsertRequest request) {
         ServiceCatalog service = getServiceEntityById(serviceId);
-        validateUniqueName(request.getName(), serviceId);
+        validateUniqueName(request.name(), serviceId);
 
         applyRequest(service, request);
         return mapToDto(serviceCatalogRepository.save(service));
@@ -68,12 +68,12 @@ public class ServiceCatalogService {
     }
 
     private void applyRequest(ServiceCatalog service, ServiceCatalogUpsertRequest request) {
-        service.setName(request.getName().trim());
-        service.setDescription(request.getDescription() == null ? null : request.getDescription().trim());
-        service.setPrice(request.getPrice());
-        service.setDurationMinutes(request.getDurationMinutes());
+        service.setName(request.name().trim());
+        service.setDescription(request.description() == null ? null : request.description().trim());
+        service.setPrice(request.price());
+        service.setDurationMinutes(request.durationMinutes());
 
-        Set<Doctor> updatedDoctors = resolveDoctors(request.getDoctorIds());
+        Set<Doctor> updatedDoctors = resolveDoctors(request.doctorIds());
         service.getDoctors().clear();
         service.getDoctors().addAll(updatedDoctors);
     }
@@ -96,13 +96,13 @@ public class ServiceCatalogService {
     }
 
     private ServiceCatalogDtoResponse mapToDto(ServiceCatalog service) {
-        ServiceCatalogDtoResponse response = new ServiceCatalogDtoResponse();
-        response.setId(service.getId());
-        response.setName(service.getName());
-        response.setDescription(service.getDescription());
-        response.setPrice(service.getPrice());
-        response.setDurationMinutes(service.getDurationMinutes());
-        response.setDoctorIds(service.getDoctors().stream().map(Doctor::getDoctorId).toList());
-        return response;
+        return new ServiceCatalogDtoResponse(
+                service.getId(),
+                service.getName(),
+                service.getDescription(),
+                service.getPrice(),
+                service.getDurationMinutes(),
+                service.getDoctors().stream().map(Doctor::getDoctorId).toList()
+        );
     }
 }

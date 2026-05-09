@@ -1,13 +1,8 @@
 package com.example.animed.dto.user;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
-
-@Data
-public class LoginRequest {
-    @NotBlank
-    private String login;
-
-    @NotBlank
-    private String password;
+public record LoginRequest(
+        @NotBlank String login,
+        @NotBlank String password
+) {
 }

@@ -1,9 +1,7 @@
 package com.example.animed.configuration;
 
-import com.example.animed.exception.ErrorResponse;
 import com.example.animed.service.appointment.ApplicationUserDetailsService;
 import com.example.animed.service.user.JwtService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -11,7 +9,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,7 +17,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -28,7 +24,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final ApplicationUserDetailsService userDetailsService;
-    private final ObjectMapper objectMapper;
     private final AuthCookieHelper authCookieHelper;
 
     @Override
@@ -68,32 +63,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     );
                     SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                 } else {
-                    sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "JWT token is invalid");
-                    return;
+                    SecurityContextHolder.clearContext();
                 }
             }
         } catch (ExpiredJwtException exception) {
             SecurityContextHolder.clearContext();
-            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "JWT token has expired");
-            return;
         } catch (JwtException | IllegalArgumentException exception) {
             SecurityContextHolder.clearContext();
-            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "JWT token is invalid");
-            return;
         }
 
         filterChain.doFilter(request, response);
-    }
-
-    private void sendErrorResponse(HttpServletResponse response, HttpStatus status, String message) throws IOException {
-        ErrorResponse errorResponse = new ErrorResponse(
-                status.value(),
-                LocalDateTime.now(),
-                message
-        );
-
-        response.setStatus(status.value());
-        response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write(objectMapper.writeValueAsString(errorResponse));
     }
 }

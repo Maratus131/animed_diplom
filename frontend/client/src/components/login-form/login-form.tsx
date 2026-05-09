@@ -104,9 +104,9 @@ function LoginForm() {
         </p>
       )}
 
-      <a href="#" className="auth-form__hint auth-form__hint--right">
+      <Link to="/forgot-password" className="auth-form__hint auth-form__hint--right">
         Забыли пароль?
-      </a>
+      </Link>
 
       <button className="auth-form__submit auth-form__submit--login" type="submit">
         Войти

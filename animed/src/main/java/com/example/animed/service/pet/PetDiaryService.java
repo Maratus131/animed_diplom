@@ -21,8 +21,7 @@ public class PetDiaryService {
 
     public void addDiaryNote(UUID petId, AddDiaryNoteRequest request) {
         DiaryEntry diaryEntry = new DiaryEntry();
-        diaryEntry.setContent(request.getNote());
-        diaryEntry.setDate(request.getDate());
+        diaryEntry.setContent(request.note());
         Pet pet = petRepository.findById(petId).orElseThrow(() -> new PetNotFoundException(petId));
         diaryEntry.setPet(pet);
         diaryEntryRepository.save(diaryEntry);
@@ -31,7 +30,7 @@ public class PetDiaryService {
     public List<DiaryNoteDto> getAllDiaryNoteByPetId(UUID petId) {
         return diaryEntryRepository.findAllByPetId(petId)
                 .stream()
-                .map(n -> new DiaryNoteDto(n.getDate(),n.getContent()))
+                .map(n -> new DiaryNoteDto(n.getCreatedAt(), n.getContent()))
                 .toList();
     }
 }

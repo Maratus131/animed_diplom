@@ -99,6 +99,10 @@ function RegisterForm() {
 			return "Введите корректный номер телефона (11 цифр)";
 		}
 
+		if (form.password.trim().length < 8) {
+			return "Пароль должен быть не короче 8 символов";
+		}
+
 		if (form.password !== form.confirmPassword) {
 			return "Пароли не совпадают";
 		}

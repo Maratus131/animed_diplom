@@ -37,23 +37,23 @@ public class ClientService {
 
     @Transactional
     public RegisterClientDtoResponse registerClient(RegisterClientDto request) {
-        if (userRepository.existsByLogin(request.getLogin())) {
-            throw new LoginAlreadyExistsException(request.getLogin());
+        if (userRepository.existsByLogin(request.login())) {
+            throw new LoginAlreadyExistsException(request.login());
         }
 
-        if (clientRepository.existsByPhoneNumber(request.getPhoneNumber())) {
-            throw new PhoneNumberAlreadyExistsException(request.getPhoneNumber());
+        if (clientRepository.existsByPhoneNumber(request.phoneNumber())) {
+            throw new PhoneNumberAlreadyExistsException(request.phoneNumber());
         }
 
-        String normalizedEmail = request.getEmail().trim();
+        String normalizedEmail = request.email().trim();
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyExistsException(normalizedEmail);
         }
 
         User user = new User();
-        user.setLogin(request.getLogin());
+        user.setLogin(request.login());
         user.setEmail(normalizedEmail);
-        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
 
         Role role = roleRepository.findByName("Client");
         if (role == null) {
@@ -65,9 +65,9 @@ public class ClientService {
         userRepository.save(user);
 
         Client client = new Client();
-        client.setFirstName(request.getFirstName());
-        client.setLastName(request.getLastName());
-        client.setPhoneNumber(request.getPhoneNumber());
+        client.setFirstName(request.firstName());
+        client.setLastName(request.lastName());
+        client.setPhoneNumber(request.phoneNumber());
         client.setUser(user);
 
         clientRepository.save(client);
@@ -96,8 +96,8 @@ public class ClientService {
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new ClientNotFoundException(clientId));
 
-        boolean phoneNumberInUse = clientRepository.existsByPhoneNumber(request.getPhoneNumber())
-                && !client.getPhoneNumber().equals(request.getPhoneNumber());
+        boolean phoneNumberInUse = clientRepository.existsByPhoneNumber(request.phoneNumber())
+                && !client.getPhoneNumber().equals(request.phoneNumber());
         if (phoneNumberInUse) {
             throw new IllegalArgumentException("Phone number is already in use");
         }
@@ -107,7 +107,7 @@ public class ClientService {
             throw new IllegalStateException("Client has no linked user");
         }
 
-        String nextEmail = request.getEmail().trim();
+        String nextEmail = request.email().trim();
         boolean emailInUse = userRepository.existsByEmail(nextEmail)
                 && (user.getEmail() == null || !user.getEmail().equalsIgnoreCase(nextEmail));
 
@@ -115,9 +115,9 @@ public class ClientService {
             throw new EmailAlreadyExistsException(nextEmail);
         }
 
-        client.setFirstName(request.getFirstName().trim());
-        client.setLastName(request.getLastName().trim());
-        client.setPhoneNumber(request.getPhoneNumber().trim());
+        client.setFirstName(request.firstName().trim());
+        client.setLastName(request.lastName().trim());
+        client.setPhoneNumber(request.phoneNumber().trim());
         user.setEmail(nextEmail);
 
         clientRepository.save(client);
@@ -136,8 +136,8 @@ public class ClientService {
                 .orElseThrow(() -> new ClientNotFoundException(clientId));
         assertCanUpdateClient(client, login, authorities);
 
-        boolean phoneNumberInUse = clientRepository.existsByPhoneNumber(request.getPhoneNumber())
-                && !client.getPhoneNumber().equals(request.getPhoneNumber());
+        boolean phoneNumberInUse = clientRepository.existsByPhoneNumber(request.phoneNumber())
+                && !client.getPhoneNumber().equals(request.phoneNumber());
         if (phoneNumberInUse) {
             throw new IllegalArgumentException("Phone number is already in use");
         }
@@ -147,7 +147,7 @@ public class ClientService {
             throw new IllegalStateException("Client has no linked user");
         }
 
-        String nextEmail = request.getEmail().trim();
+        String nextEmail = request.email().trim();
         boolean emailInUse = userRepository.existsByEmail(nextEmail)
                 && (user.getEmail() == null || !user.getEmail().equalsIgnoreCase(nextEmail));
 
@@ -155,9 +155,9 @@ public class ClientService {
             throw new EmailAlreadyExistsException(nextEmail);
         }
 
-        client.setFirstName(request.getFirstName().trim());
-        client.setLastName(request.getLastName().trim());
-        client.setPhoneNumber(request.getPhoneNumber().trim());
+        client.setFirstName(request.firstName().trim());
+        client.setLastName(request.lastName().trim());
+        client.setPhoneNumber(request.phoneNumber().trim());
         user.setEmail(nextEmail);
 
         clientRepository.save(client);
@@ -235,30 +235,33 @@ public class ClientService {
     }
 
     public RegisterClientDtoResponse mapToRegisterClientDtoResponse(Client client, User user) {
-        RegisterClientDtoResponse response = new RegisterClientDtoResponse();
-
-        response.setClientId(client.getClientId());
-        response.setFirstName(client.getFirstName());
-        response.setLastName(client.getLastName());
-        response.setPhoneNumber(client.getPhoneNumber());
-        response.setUserId(user.getUserId());
-        response.setLogin(user.getLogin());
-        response.setEmail(user.getEmail());
-
-        return response;
+        return new RegisterClientDtoResponse(
+                client.getClientId(),
+                client.getFirstName(),
+                client.getLastName(),
+                client.getPhoneNumber(),
+                user.getUserId(),
+                user.getLogin(),
+                user.getEmail()
+        );
     }
 
     public ClientDtoResponse mapToClientDtoResponse(Client client) {
-        ClientDtoResponse response = new ClientDtoResponse();
-        response.setId(client.getClientId());
-        response.setFirstName(client.getFirstName());
-        response.setLastName(client.getLastName());
-        response.setPhoneNumber(client.getPhoneNumber());
+        String login = null;
+        String email = null;
         if (client.getUser() != null) {
-            response.setLogin(client.getUser().getLogin());
-            response.setEmail(client.getUser().getEmail());
+            login = client.getUser().getLogin();
+            email = client.getUser().getEmail();
         }
-        return response;
+
+        return new ClientDtoResponse(
+                client.getClientId(),
+                client.getFirstName(),
+                client.getLastName(),
+                email,
+                login,
+                client.getPhoneNumber()
+        );
     }
 
     public ClientDtoResponse getClientByPetId(UUID petId) {

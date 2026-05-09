@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { sendChatMessageAction, createGuestAppointmentRequestAction } from '../../store/api-actions'
 import type { ChatAction, ChatMessageResponse, ChatServiceRecommendation } from '../../types/chat'
+import { AuthorizationStatus } from '../../const'
+
 import {
   addChatItem,
   removeChatTyping,
@@ -85,6 +87,7 @@ function storeSessionId(sessionId: string) {
 
 function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
   const dispatch = useAppDispatch()
+  const authorizationStatus = useAppSelector((state) => state.authorizationStatus)
   const isOpen = useAppSelector(getChatIsOpen)
   const isSending = useAppSelector(getChatIsSending)
   const items = useAppSelector(getChatItems)
@@ -257,7 +260,7 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
             className="chat-bot-widget__cta chat-bot-widget__cta--primary"
             onClick={() => {
               onRecommendService?.(item.service!.id, item.summary)
-              setIsOpen(false)
+              dispatch(setChatOpen(false))
             }}
           >
             Выбрать услугу
@@ -366,6 +369,15 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
           </div>
 
           <div className="chat-bot-widget__footer">
+            {authorizationStatus === AuthorizationStatus.NoAuth ? (
+              <button
+                className="chat-bot-widget__appointment"
+                type="button"
+                onClick={() => setIsGuestModalOpen(true)}
+              >
+                Записаться на приём
+              </button>
+            ) : null}
             <div className="chat-bot-widget__composer">
               <textarea
                 className="chat-bot-widget__input"

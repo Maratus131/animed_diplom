@@ -1,23 +1,45 @@
+ï»¿import { useState } from 'react'
+import { APIRoute } from '../../const'
 import AppFooter from '../../components/app-footer/app-footer'
 import AppHeader from '../../components/app-header/app-header'
+import ChatBotWidget from '../../components/chat-bot-widget/chat-bot-widget'
+import GuestAppointmentRequestModal, { GuestAppointmentRequestPayload } from '../../components/guest-appointment-request-modal/guest-appointment-request-modal'
 import FeaturesSection from '../../components/sections/features-section'
 import HeroSection from '../../components/sections/hero-section'
 import ServicesSection from '../../components/sections/services-section'
+import { api } from '../../services/api'
 
 function MainPage() {
+	const [isRequestModalOpen, setIsRequestModalOpen] = useState(false)
+
+	const handleGuestRequestSubmit = async (payload: GuestAppointmentRequestPayload) => {
+		await api.post(APIRoute.GuestAppointmentRequests, {
+			full_name: payload.fullName,
+			phone_number: payload.phoneNumber,
+		})
+	}
+
 	return (
 		<div className="page">
 			<div className="page__container">
 				<AppHeader />
 				<main>
-					<HeroSection />
-					<section className="additional_sections" aria-label="Èíôîðìàöèÿ î ñåðâèñå">
+					<HeroSection onRequestAppointment={() => setIsRequestModalOpen(true)} />
+					<section className="additional_sections" aria-label="Ð”Ð¾Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ðµ ÑÐµÐºÑ†Ð¸Ð¸">
 						<FeaturesSection />
 						<ServicesSection />
 					</section>
 				</main>
 				<AppFooter />
 			</div>
+
+			<ChatBotWidget />
+
+			<GuestAppointmentRequestModal
+				open={isRequestModalOpen}
+				onOpenChange={setIsRequestModalOpen}
+				onSubmit={handleGuestRequestSubmit}
+			/>
 		</div>
 	)
 }

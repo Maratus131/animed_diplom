@@ -20,8 +20,8 @@ public class GuestAppointmentRequestService {
     @Transactional
     public GuestAppointmentRequestDtoResponse createRequest(CreateGuestAppointmentRequestDto request) {
         GuestAppointmentRequest entity = new GuestAppointmentRequest();
-        entity.setFullName(request.getFullName().trim());
-        entity.setPhoneNumber(request.getPhoneNumber().trim());
+        entity.setFullName(request.fullName().trim());
+        entity.setPhoneNumber(request.phoneNumber().trim());
         entity.setStatus(GuestAppointmentRequestStatus.NEW);
 
         GuestAppointmentRequest saved = guestAppointmentRequestRepository.save(entity);
@@ -36,12 +36,12 @@ public class GuestAppointmentRequestService {
     }
 
     private GuestAppointmentRequestDtoResponse mapToDto(GuestAppointmentRequest request) {
-        GuestAppointmentRequestDtoResponse response = new GuestAppointmentRequestDtoResponse();
-        response.setId(request.getId());
-        response.setFullName(request.getFullName());
-        response.setPhoneNumber(request.getPhoneNumber());
-        response.setStatus(request.getStatus().name());
-        response.setCreatedAt(new Timestamp(request.getCreatedAt().getTime()).toLocalDateTime());
-        return response;
+        return new GuestAppointmentRequestDtoResponse(
+                request.getId(),
+                request.getFullName(),
+                request.getPhoneNumber(),
+                request.getStatus().name(),
+                new Timestamp(request.getCreatedAt().getTime()).toLocalDateTime()
+        );
     }
 }

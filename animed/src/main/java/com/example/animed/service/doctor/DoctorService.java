@@ -178,6 +178,9 @@ public class DoctorService {
         if (normalizedPassword == null || normalizedPassword.isBlank()) {
             throw new IllegalArgumentException("password is required when login is provided");
         }
+        if (normalizedPassword.length() < 8) {
+            throw new IllegalArgumentException("password must be at least 8 characters");
+        }
 
         if (userRepository.existsByLogin(normalizedLogin)) {
             throw new LoginAlreadyExistsException(normalizedLogin);
@@ -226,20 +229,20 @@ public class DoctorService {
     }
 
     private DoctorDtoResponse mapToDto(Doctor doctor) {
-        DoctorDtoResponse response = new DoctorDtoResponse();
-        response.setDoctorId(doctor.getDoctorId());
-        response.setFirstName(doctor.getFirstName());
-        response.setLastName(doctor.getLastName());
         String avatarPath = doctor.getAvatar();
         if (avatarPath == null || avatarPath.isBlank()) {
             avatarPath = DEFAULT_DOCTOR_AVATAR;
         }
-        response.setAvatar(fileStorageService.prepareUrl(baseUrl, avatarPath));
-        response.setSpecializationId(doctor.getSpecialization().getId());
-        response.setSpecializationName(doctor.getSpecialization().getName());
-        if (doctor.getUser() != null) {
-            response.setUserId(doctor.getUser().getUserId());
-        }
-        return response;
+        String avatarUrl = fileStorageService.prepareUrl(baseUrl, avatarPath);
+
+        return new DoctorDtoResponse(
+                doctor.getDoctorId(),
+                doctor.getFirstName(),
+                doctor.getLastName(),
+                doctor.getUser() == null ? null : doctor.getUser().getUserId(),
+                doctor.getSpecialization().getId(),
+                doctor.getSpecialization().getName(),
+                avatarUrl
+        );
     }
 }

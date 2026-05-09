@@ -26,7 +26,7 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getLogin(), request.getPassword())
+                new UsernamePasswordAuthenticationToken(request.login(), request.password())
         );
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
@@ -50,11 +50,11 @@ public class AuthService {
     }
 
     private AuthResponse buildAuthResponse(User user, UserDetails userDetails) {
-        AuthResponse response = new AuthResponse();
-        response.setAccessToken(jwtService.generateToken(userDetails));
-        response.setRefreshToken(jwtService.generateRefreshToken(userDetails));
-        response.setLogin(user.getLogin());
-        return response;
+        return new AuthResponse(
+                jwtService.generateToken(userDetails),
+                jwtService.generateRefreshToken(userDetails),
+                user.getLogin()
+        );
     }
 
     private UserDetails buildUserDetails(User user) {
@@ -71,22 +71,15 @@ public class AuthService {
         User user = userRepository.findByLogin(login)
                 .orElseThrow(() -> new UserNotFoundException(null));
 
-        CurrentUserResponse response = new CurrentUserResponse();
-        response.setUserId(user.getUserId());
-        response.setRoles(
-                user.getRoles().stream()
-                        .map(Role::getName)
-                        .collect(java.util.stream.Collectors.toSet())
+        java.util.Set<String> roles = user.getRoles().stream()
+                .map(Role::getName)
+                .collect(java.util.stream.Collectors.toSet());
+
+        return new CurrentUserResponse(
+                user.getUserId(),
+                roles,
+                user.getClient() == null ? null : user.getClient().getClientId(),
+                user.getDoctor() == null ? null : user.getDoctor().getDoctorId()
         );
-
-        if (user.getClient() != null) {
-            response.setClientId(user.getClient().getClientId());
-        }
-
-        if (user.getDoctor() != null) {
-            response.setDoctorId(user.getDoctor().getDoctorId());
-        }
-
-        return response;
     }
 }

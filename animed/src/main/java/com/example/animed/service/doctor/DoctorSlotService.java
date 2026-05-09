@@ -32,15 +32,15 @@ public class DoctorSlotService {
 
     @Transactional
     public List<DoctorSlotDtoResponse> generateSlotsForDoctor(UUID doctorId, GenerateDoctorSlotsRequest request) {
-        if (request.getDateFrom().isAfter(request.getDateTo())) {
+        if (request.dateFrom().isAfter(request.dateTo())) {
             throw new IllegalArgumentException("Date from must be before or equal to date to");
         }
 
         Doctor doctor = doctorService.getDoctorEntityById(doctorId);
         List<DoctorSlot> existingSlots = doctorSlotRepository.findAllByDoctorDoctorIdAndDateBetweenOrderByDateAscStartTimeAsc(
                 doctorId,
-                request.getDateFrom(),
-                request.getDateTo()
+                request.dateFrom(),
+                request.dateTo()
         );
 
         List<DoctorSlot> availableSlots = existingSlots.stream()
@@ -56,7 +56,7 @@ public class DoctorSlotService {
 
         List<DoctorSlot> generatedSlots = new ArrayList<>();
 
-        for (LocalDate date = request.getDateFrom(); !date.isAfter(request.getDateTo()); date = date.plusDays(1)) {
+        for (LocalDate date = request.dateFrom(); !date.isAfter(request.dateTo()); date = date.plusDays(1)) {
             EffectiveSchedule schedule = resolveEffectiveSchedule(doctorId, date);
             if (schedule == null || !schedule.active()) {
                 continue;
@@ -90,8 +90,8 @@ public class DoctorSlotService {
 
         return doctorSlotRepository.findAllByDoctorDoctorIdAndDateBetweenOrderByDateAscStartTimeAsc(
                 doctorId,
-                request.getDateFrom(),
-                request.getDateTo()
+                request.dateFrom(),
+                request.dateTo()
         ).stream().map(this::mapToDto).toList();
     }
 
@@ -297,16 +297,16 @@ public class DoctorSlotService {
     }
 
     private DoctorSlotDtoResponse mapToDto(DoctorSlot slot) {
-        DoctorSlotDtoResponse response = new DoctorSlotDtoResponse();
-        response.setId(slot.getId());
-        response.setDoctorId(slot.getDoctor().getDoctorId());
-        response.setDoctorFirstName(slot.getDoctor().getFirstName());
-        response.setDoctorLastName(slot.getDoctor().getLastName());
-        response.setDate(slot.getDate());
-        response.setStartTime(slot.getStartTime());
-        response.setEndTime(slot.getEndTime());
-        response.setStatus(slot.getStatus().name());
-        return response;
+        return new DoctorSlotDtoResponse(
+                slot.getId(),
+                slot.getDoctor().getDoctorId(),
+                slot.getDoctor().getFirstName(),
+                slot.getDoctor().getLastName(),
+                slot.getDate(),
+                slot.getStartTime(),
+                slot.getEndTime(),
+                slot.getStatus().name()
+        );
     }
 
     private record EffectiveSchedule(

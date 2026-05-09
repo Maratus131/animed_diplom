@@ -18,8 +18,11 @@ import AdminClientsPage from '../../pages/admin-clients-page/admin-clients-page'
 import AdminAppointmentsPage from '../../pages/admin-appointments-page/admin-appointments-page'
 import AdminBookingPage from '../../pages/admin-booking-page/admin-booking-page'
 import AdminBotPage from '../../pages/admin-bot-page/admin-bot-page'
+import AdminPromptsPage from '../../pages/admin-prompts-page/admin-prompts-page'
 import { getAuthorizedHomeRoute } from '../../utils/routing'
 import ServicesPage from '../../pages/services-page/services-page'
+import ForgotPasswordPage from '../../pages/forgot-password-page/forgot-password-page'
+import ResetPasswordPage from '../../pages/reset-password-page/reset-password-page'
 
 function App(): JSX.Element {
 	const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
@@ -43,6 +46,8 @@ function App(): JSX.Element {
 				/>
 				<Route path={AppRoute.Login} element={<LoginPage />} />
 				<Route path={AppRoute.Register} element={<RegisterPage />} />
+				<Route path={AppRoute.ForgotPassword} element={<ForgotPasswordPage />} />
+				<Route path={AppRoute.ResetPassword} element={<ResetPasswordPage />} />
 				<Route path={AppRoute.Services} element={<ServicesPage />} />
 				<Route
 					path={AppRoute.Profile}
@@ -139,6 +144,14 @@ function App(): JSX.Element {
 					element={
 						<PrivateRoute authorizationStatus={authorizationStatus}>
 							<AdminBotPage />
+						</PrivateRoute>
+					}
+				/>
+				<Route
+					path={AppRoute.AdminPrompts}
+					element={
+						<PrivateRoute authorizationStatus={authorizationStatus}>
+							<AdminPromptsPage />
 						</PrivateRoute>
 					}
 				/>

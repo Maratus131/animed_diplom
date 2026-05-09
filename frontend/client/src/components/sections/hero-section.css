@@ -63,6 +63,12 @@
 	line-height: 1.45;
 	letter-spacing: -0.005em;
 	transition: background-color 0.3s ease, color 0.3s ease;
+	border: none;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
 }
 
 .hero__button-primary {
@@ -71,7 +77,7 @@
 }
 
 .hero__button-primary:hover {
-	background-color: #e07d3d;
+	background-color: #d96a2f;
 }
 
 .hero__button-secondary {

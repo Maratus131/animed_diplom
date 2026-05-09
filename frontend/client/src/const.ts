@@ -22,7 +22,10 @@ const APIRoute = {
     Specializations: '/specializations',
     Admin: '/admin',
     AdminBot: '/admin/bot',
+    AdminPrompts: '/admin/prompts',
     Chat: '/chat',
+    PasswordResetRequest: '/auth/password-reset/request',
+    PasswordResetConfirm: '/auth/password-reset/confirm',
 }
 
 const AppRoute = {
@@ -41,6 +44,9 @@ const AppRoute = {
     AdminAppointments: '/admin/appointments',
     AdminBooking: '/admin/booking',
     AdminBot: '/admin/bot',
+    AdminPrompts: '/admin/prompts',
+    ResetPassword: '/reset-password',
+    ForgotPassword: '/forgot-password',
 }
 
 const TIMEOUT_SHOW_ERROR = 2000;

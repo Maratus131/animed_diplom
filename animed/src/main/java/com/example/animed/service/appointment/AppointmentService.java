@@ -49,24 +49,24 @@ public class AppointmentService {
 
     @Transactional
     public AppointmentDtoResponse createAppointment(CreateAppointmentDtoRequest request, boolean allowPastDatetime) {
-        Client client = clientRepository.findById(request.getClientId())
-                .orElseThrow(() -> new ClientNotFoundException(request.getClientId()));
-        Pet pet = petRepository.findById(request.getPetId())
-                .orElseThrow(() -> new PetNotFoundException(request.getPetId()));
-        ServiceCatalog service = serviceCatalogService.getServiceEntityById(request.getServiceId());
+        Client client = clientRepository.findById(request.clientId())
+                .orElseThrow(() -> new ClientNotFoundException(request.clientId()));
+        Pet pet = petRepository.findById(request.petId())
+                .orElseThrow(() -> new PetNotFoundException(request.petId()));
+        ServiceCatalog service = serviceCatalogService.getServiceEntityById(request.serviceId());
 
         Doctor doctor;
         DoctorSlot slot = null;
 
-        if (request.getSlotId() != null) {
-            slot = doctorSlotService.getAvailableSlot(request.getSlotId());
+        if (request.slotId() != null) {
+            slot = doctorSlotService.getAvailableSlot(request.slotId());
             doctor = slot.getDoctor();
         } else {
-            if (request.getDoctorId() == null) {
+            if (request.doctorId() == null) {
                 throw new IllegalArgumentException("Doctor id is required when slot id is not provided");
             }
-            doctor = doctorRepository.findById(request.getDoctorId())
-                    .orElseThrow(() -> new DoctorNotFoundException(request.getDoctorId()));
+            doctor = doctorRepository.findById(request.doctorId())
+                    .orElseThrow(() -> new DoctorNotFoundException(request.doctorId()));
         }
 
         boolean doctorProvidesService = doctor.getServices().stream()
@@ -79,12 +79,12 @@ public class AppointmentService {
             throw new PetOwnershipMismatchException();
         }
 
-        if (request.getSlotId() == null) {
-            if (request.getDatetime() == null) {
+        if (request.slotId() == null) {
+            if (request.datetime() == null) {
                 throw new IllegalArgumentException("Appointment datetime is required when slot id is not provided");
             }
 
-            if (!allowPastDatetime && request.getDatetime().isBefore(LocalDateTime.now())) {
+            if (!allowPastDatetime && request.datetime().isBefore(LocalDateTime.now())) {
                 throw new IllegalArgumentException("Appointment datetime must be in the future");
             }
         }
@@ -101,14 +101,14 @@ public class AppointmentService {
         appointment.setService(service);
         LocalDateTime appointmentDateTime = slot != null
                 ? slot.getDate().atTime(slot.getStartTime())
-                : request.getDatetime();
+                : request.datetime();
         appointment.setDatetime(Timestamp.valueOf(appointmentDateTime));
-        if (request.getBotSummary() != null && !request.getBotSummary().isBlank()) {
-            appointment.setBotSummary(request.getBotSummary().trim());
+        if (request.botSummary() != null && !request.botSummary().isBlank()) {
+            appointment.setBotSummary(request.botSummary().trim());
         } else {
             appointment.setBotSummary(null);
         }
-        appointment.setVisitReason(request.getVisitReason().trim());
+        appointment.setVisitReason(request.visitReason().trim());
         appointment.setStatus(AppointmentStatus.NEW);
         appointment.setSlot(slot);
 
@@ -380,26 +380,38 @@ public class AppointmentService {
     }
 
     private AppointmentDtoResponse mapToAppointmentDtoResponse(Appointment appointment) {
-        AppointmentDtoResponse response = new AppointmentDtoResponse();
-        response.setId(appointment.getId());
-        response.setDoctorId(appointment.getDoctor().getDoctorId());
-        response.setDoctorFirstName(appointment.getDoctor().getFirstName());
-        response.setDoctorLastName(appointment.getDoctor().getLastName());
-        response.setClientId(appointment.getClient().getClientId());
-        response.setPetId(appointment.getPet().getPetId());
-        response.setPetName(appointment.getPet().getName());
+        Long serviceId = null;
+        String serviceName = null;
+        java.math.BigDecimal servicePrice = null;
+        int durationMinutes = 0;
+
         if (appointment.getService() != null) {
-            response.setServiceId(appointment.getService().getId());
-            response.setServiceName(appointment.getService().getName());
-            response.setServicePrice(appointment.getService().getPrice());
-            response.setDurationMinutes(appointment.getService().getDurationMinutes());
+            serviceId = appointment.getService().getId();
+            serviceName = appointment.getService().getName();
+            servicePrice = appointment.getService().getPrice();
+            if (appointment.getService().getDurationMinutes() != null) {
+                durationMinutes = appointment.getService().getDurationMinutes();
+            }
         }
-        response.setDatetime(toLocalDateTime(appointment));
-        response.setVisitReason(appointment.getVisitReason());
-        response.setStatus(appointment.getStatus().name());
-        response.setCreatedAt(new Timestamp(appointment.getCreatedAt().getTime()).toLocalDateTime());
-        response.setWalkIn(appointment.getSlot() == null);
-        return response;
+
+        return new AppointmentDtoResponse(
+                appointment.getId(),
+                appointment.getDoctor().getDoctorId(),
+                appointment.getDoctor().getFirstName(),
+                appointment.getDoctor().getLastName(),
+                appointment.getClient().getClientId(),
+                appointment.getPet().getPetId(),
+                appointment.getPet().getName(),
+                serviceId,
+                serviceName,
+                servicePrice,
+                toLocalDateTime(appointment),
+                appointment.getVisitReason(),
+                appointment.getStatus().name(),
+                new Timestamp(appointment.getCreatedAt().getTime()).toLocalDateTime(),
+                durationMinutes,
+                appointment.getSlot() == null
+        );
     }
 
     private LocalDateTime toLocalDateTime(Appointment appointment) {

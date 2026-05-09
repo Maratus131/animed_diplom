@@ -27,7 +27,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         var authResponse = authService.login(request);
-        authCookieHelper.setAuthCookies(response, authResponse.getAccessToken(), authResponse.getRefreshToken());
+        authCookieHelper.setAuthCookies(response, authResponse.accessToken(), authResponse.refreshToken());
         return ResponseEntity.ok().build();
     }
 
@@ -37,15 +37,15 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse response) {
         String refresh = authCookieHelper.readCookie(httpRequest, AuthCookieHelper.REFRESH_TOKEN_COOKIE);
-        if ((refresh == null || refresh.isBlank()) && request != null && request.getRefreshToken() != null) {
-            refresh = request.getRefreshToken();
+        if ((refresh == null || refresh.isBlank()) && request != null && request.refreshToken() != null) {
+            refresh = request.refreshToken();
         }
         if (refresh == null || refresh.isBlank()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         try {
             var authResponse = authService.refresh(refresh);
-            authCookieHelper.setAuthCookies(response, authResponse.getAccessToken(), authResponse.getRefreshToken());
+            authCookieHelper.setAuthCookies(response, authResponse.accessToken(), authResponse.refreshToken());
             return ResponseEntity.ok().build();
         } catch (BadCredentialsException | JwtException | IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

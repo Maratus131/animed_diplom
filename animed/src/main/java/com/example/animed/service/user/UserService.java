@@ -20,15 +20,12 @@ public class UserService {
     }
 
     public UserDtoResponse mapToUserDtoResponse(User user) {
-        UserDtoResponse response = new UserDtoResponse();
-        response.setId(user.getUserId());
-        response.setLogin(user.getLogin());
-
-        response.setRoles(
+        return new UserDtoResponse(
+                user.getUserId(),
+                user.getLogin(),
                 user.getRoles().stream()
                         .map(Role::getName)
-                        .collect(Collectors.toSet()));
-
-        return response;
+                        .collect(Collectors.toSet())
+        );
     }
 }

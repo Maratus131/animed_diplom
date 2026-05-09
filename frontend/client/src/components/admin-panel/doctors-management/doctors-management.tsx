@@ -126,6 +126,11 @@ function DoctorsManagement({
 			return
 		}
 
+		if (isCreateMode && !formValues.user_id && formValues.password.trim().length < 8) {
+			alert('Пароль должен быть не короче 8 символов')
+			return
+		}
+
 		const payload: DoctorFormData = {
 			first_name: formValues.first_name.trim(),
 			last_name: formValues.last_name.trim(),

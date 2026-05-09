@@ -1,7 +1,7 @@
 ﻿import { Link } from "react-router-dom"
 import "./hero-section.css"
 
-function HeroSection() {
+function HeroSection({ onRequestAppointment }: { onRequestAppointment: () => void }) {
 	return (
 		<section className="hero" aria-labelledby="hero-title">
 			<div className="hero__content">
@@ -19,9 +19,13 @@ function HeroSection() {
 				</div>
 
 				<div className="hero__actions">
-					<a href="#contact" className="hero__button-primary">
-						Зарегистрироваться
-					</a>
+					<button
+						type="button"
+						className="hero__button-primary"
+						onClick={onRequestAppointment}
+					>
+						Записаться на прием
+					</button>
 					<Link to="/login" className="hero__button-secondary">
 						Войти
 					</Link>

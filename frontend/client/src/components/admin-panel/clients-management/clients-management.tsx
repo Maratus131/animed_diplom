@@ -76,6 +76,11 @@ function ClientsManagement({ users, onCreateClient }: ClientsManagementProps) {
     const normalizedPassword = password.trim().length > 0 ? password.trim() : generateTemporaryPassword(10)
     const normalizedEmail = email.trim().length > 0 ? email.trim() : `${normalizedLogin}@animed.local`
 
+    if (normalizedPassword.length < 8) {
+      setErrorMessage('Пароль должен быть не короче 8 символов.')
+      return
+    }
+
     setIsSubmitting(true)
     setErrorMessage('')
 

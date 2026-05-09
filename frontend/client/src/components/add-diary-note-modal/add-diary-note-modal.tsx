@@ -1,5 +1,5 @@
 ﻿import * as Dialog from '@radix-ui/react-dialog'
-import { FormEvent, useMemo, useState } from 'react'
+import { FormEvent, useState } from 'react'
 import { AddDiaryNoteFormData } from '../../types/pet-info'
 import './add-diary-note-modal.css'
 
@@ -15,14 +15,6 @@ function AddDiaryNoteModal({
 	onSubmit,
 }: AddDiaryNoteModalProps) {
 	const [isSubmitting, setIsSubmitting] = useState(false)
-	const defaultDate = useMemo(() => {
-		const today = new Date()
-		const year = today.getFullYear()
-		const month = String(today.getMonth() + 1).padStart(2, '0')
-		const day = String(today.getDate()).padStart(2, '0')
-
-		return `${year}-${month}-${day}`
-	}, [])
 
 	const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
 		evt.preventDefault()
@@ -32,7 +24,6 @@ function AddDiaryNoteModal({
 
 		try {
 			await onSubmit({
-				date: defaultDate,
 				note: String(formData.get('note') ?? '').trim(),
 			})
 		} finally {

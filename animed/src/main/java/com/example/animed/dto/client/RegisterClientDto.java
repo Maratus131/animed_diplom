@@ -2,26 +2,14 @@ package com.example.animed.dto.client;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
+import jakarta.validation.constraints.Size;
 
-@Data
-public class RegisterClientDto {
-    @NotBlank
-    private String login;
-
-    @NotBlank
-    private String password;
-
-    @NotBlank
-    @Email
-    private String email;
-
-    @NotBlank
-    private String firstName;
-
-    @NotBlank
-    private String lastName;
-
-    @NotBlank
-    private String phoneNumber;
+public record RegisterClientDto(
+        @NotBlank String login,
+        @NotBlank @Size(min = 8, max = 72) String password,
+        @NotBlank @Email String email,
+        @NotBlank String firstName,
+        @NotBlank String lastName,
+        @NotBlank String phoneNumber
+) {
 }

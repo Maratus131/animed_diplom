@@ -21,9 +21,9 @@ public class SpecializationService {
     }
 
     private SpecializationDtoResponse mapToDto(Specialization specialization) {
-        SpecializationDtoResponse response = new SpecializationDtoResponse();
-        response.setId(specialization.getId());
-        response.setName(specialization.getName());
-        return response;
+        return new SpecializationDtoResponse(
+                specialization.getId(),
+                specialization.getName()
+        );
     }
 }

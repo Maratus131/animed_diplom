@@ -32,18 +32,20 @@ public class DoctorScheduleOverrideService {
     public DoctorScheduleOverrideDtoResponse upsertDoctorScheduleOverride(UUID doctorId, DoctorScheduleOverrideRequest request) {
         validateOverrideRequest(request);
 
+        boolean active = request.active() == null || request.active();
+
         Doctor doctor = doctorService.getDoctorEntityById(doctorId);
-        DoctorScheduleOverride override = doctorScheduleOverrideRepository.findByDoctorDoctorIdAndDate(doctorId, request.getDate())
+        DoctorScheduleOverride override = doctorScheduleOverrideRepository.findByDoctorDoctorIdAndDate(doctorId, request.date())
                 .orElseGet(DoctorScheduleOverride::new);
 
         override.setDoctor(doctor);
-        override.setDate(request.getDate());
-        override.setActive(request.isActive());
-        override.setStartTime(request.isActive() ? request.getStartTime() : null);
-        override.setEndTime(request.isActive() ? request.getEndTime() : null);
-        override.setBreakStartTime(request.isActive() ? request.getBreakStartTime() : null);
-        override.setBreakEndTime(request.isActive() ? request.getBreakEndTime() : null);
-        override.setSlotDurationMinutes(request.isActive() ? request.getSlotDurationMinutes() : null);
+        override.setDate(request.date());
+        override.setActive(active);
+        override.setStartTime(active ? request.startTime() : null);
+        override.setEndTime(active ? request.endTime() : null);
+        override.setBreakStartTime(active ? request.breakStartTime() : null);
+        override.setBreakEndTime(active ? request.breakEndTime() : null);
+        override.setSlotDurationMinutes(active ? request.slotDurationMinutes() : null);
 
         return mapToDto(doctorScheduleOverrideRepository.save(override));
     }
@@ -65,28 +67,29 @@ public class DoctorScheduleOverrideService {
     }
 
     private void validateOverrideRequest(DoctorScheduleOverrideRequest request) {
-        if (request.getDate() == null) {
+        if (request.date() == null) {
             throw new DoctorScheduleValidationException("Schedule override date is required");
         }
 
-        if (!request.isActive()) {
+        boolean active = request.active() == null || request.active();
+        if (!active) {
             return;
         }
 
-        if (request.getStartTime() == null || request.getEndTime() == null) {
+        if (request.startTime() == null || request.endTime() == null) {
             throw new DoctorScheduleValidationException("Override working hours are required for active days");
         }
 
-        if (request.getSlotDurationMinutes() == null || request.getSlotDurationMinutes() < 5) {
+        if (request.slotDurationMinutes() == null || request.slotDurationMinutes() < 5) {
             throw new DoctorScheduleValidationException("Slot duration must be at least 5 minutes");
         }
 
-        validateTimeRange(request.getStartTime(), request.getEndTime());
+        validateTimeRange(request.startTime(), request.endTime());
         validateBreakTimeRange(
-                request.getStartTime(),
-                request.getEndTime(),
-                request.getBreakStartTime(),
-                request.getBreakEndTime()
+                request.startTime(),
+                request.endTime(),
+                request.breakStartTime(),
+                request.breakEndTime()
         );
     }
 
@@ -123,16 +126,16 @@ public class DoctorScheduleOverrideService {
     }
 
     private DoctorScheduleOverrideDtoResponse mapToDto(DoctorScheduleOverride override) {
-        DoctorScheduleOverrideDtoResponse response = new DoctorScheduleOverrideDtoResponse();
-        response.setId(override.getId());
-        response.setDoctorId(override.getDoctor().getDoctorId());
-        response.setDate(override.getDate());
-        response.setActive(override.isActive());
-        response.setStartTime(override.getStartTime());
-        response.setEndTime(override.getEndTime());
-        response.setBreakStartTime(override.getBreakStartTime());
-        response.setBreakEndTime(override.getBreakEndTime());
-        response.setSlotDurationMinutes(override.getSlotDurationMinutes());
-        return response;
+        return new DoctorScheduleOverrideDtoResponse(
+                override.getId(),
+                override.getDoctor().getDoctorId(),
+                override.getDate(),
+                override.isActive(),
+                override.getStartTime(),
+                override.getEndTime(),
+                override.getBreakStartTime(),
+                override.getBreakEndTime(),
+                override.getSlotDurationMinutes()
+        );
     }
 }

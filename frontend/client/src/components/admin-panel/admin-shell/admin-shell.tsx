@@ -169,6 +169,7 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
 
   const systemItems: SidebarItem[] = [
     { label: 'Бот', to: AppRoute.AdminBot, icon: <SidebarIconBot /> },
+    { label: 'Промпты', to: AppRoute.AdminPrompts, icon: <SidebarIconSettings /> },
     { label: 'Настройки', to: `${AppRoute.AdminServices}#settings`, icon: <SidebarIconSettings />, disabled: true },
     // { label: 'Пользователи', to: `${AppRoute.AdminServices}#users`, icon: <SidebarIconUsers />, disabled: true },
   ]

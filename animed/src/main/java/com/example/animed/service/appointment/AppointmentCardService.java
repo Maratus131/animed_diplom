@@ -36,12 +36,12 @@ public class AppointmentCardService {
     @Transactional
     public AppointmentCardDtoResponse updateCard(UUID appointmentId, UpdateAppointmentCardRequest request) {
         AppointmentCard card = getOrCreateCard(appointmentId);
-        card.setComplaints(trimToNull(request.getComplaints()));
-        card.setInspectionResult(trimToNull(request.getInspectionResult()));
-        card.setDiagnosis(trimToNull(request.getDiagnosis()));
-        card.setRecommendations(trimToNull(request.getRecommendations()));
-        card.setTreatment(trimToNull(request.getTreatment()));
-        card.setDoctorNotes(trimToNull(request.getDoctorNotes()));
+        card.setComplaints(trimToNull(request.complaints()));
+        card.setInspectionResult(trimToNull(request.inspectionResult()));
+        card.setDiagnosis(trimToNull(request.diagnosis()));
+        card.setRecommendations(trimToNull(request.recommendations()));
+        card.setTreatment(trimToNull(request.treatment()));
+        card.setDoctorNotes(trimToNull(request.doctorNotes()));
         return mapToDto(appointmentCardRepository.save(card));
     }
 
@@ -60,43 +60,38 @@ public class AppointmentCardService {
     private AppointmentCardDtoResponse mapToDto(AppointmentCard card) {
         Appointment appointment = card.getAppointment();
 
-        AppointmentCardDtoResponse response = new AppointmentCardDtoResponse();
-        response.setCardId(card.getId());
-        response.setAppointmentId(appointment.getId());
-        response.setCreatedAt(card.getCreatedAt());
-        response.setUpdatedAt(card.getUpdatedAt());
-
-        response.setDoctorId(appointment.getDoctor().getDoctorId());
-        response.setDoctorFirstName(appointment.getDoctor().getFirstName());
-        response.setDoctorLastName(appointment.getDoctor().getLastName());
-        response.setSpecialization(appointment.getDoctor().getSpecialization().getName());
-
-        response.setClientId(appointment.getClient().getClientId());
-        response.setClientFirstName(appointment.getClient().getFirstName());
-        response.setClientLastName(appointment.getClient().getLastName());
-        response.setClientPhoneNumber(appointment.getClient().getPhoneNumber());
-
-        response.setPetId(appointment.getPet().getPetId());
-        response.setPetName(appointment.getPet().getName());
-        response.setPetGender(appointment.getPet().getGender());
-        response.setPetWeight(appointment.getPet().getWeight());
-        response.setSterilized(appointment.getPet().isSterilized());
-        response.setBreedId(appointment.getPet().getBreed().getBreedId());
-        response.setBreedName(appointment.getPet().getBreed().getName());
-        response.setSpeciesId(appointment.getPet().getBreed().getSpecies().getSpeciesId());
-        response.setAppointmentDatetime(new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime());
-        response.setAppointmentStatus(appointment.getStatus().name());
-        response.setAppointmentVisitReason(appointment.getVisitReason());
-
-        response.setBotSummary(appointment.getBotSummary());
-        response.setComplaints(card.getComplaints());
-        response.setInspectionResult(card.getInspectionResult());
-        response.setDiagnosis(card.getDiagnosis());
-        response.setRecommendations(card.getRecommendations());
-        response.setTreatment(card.getTreatment());
-        response.setDoctorNotes(card.getDoctorNotes());
-
-        return response;
+        return new AppointmentCardDtoResponse(
+                card.getId(),
+                appointment.getId(),
+                card.getCreatedAt(),
+                card.getUpdatedAt(),
+                appointment.getDoctor().getDoctorId(),
+                appointment.getDoctor().getFirstName(),
+                appointment.getDoctor().getLastName(),
+                appointment.getDoctor().getSpecialization().getName(),
+                appointment.getClient().getClientId(),
+                appointment.getClient().getFirstName(),
+                appointment.getClient().getLastName(),
+                appointment.getClient().getPhoneNumber(),
+                appointment.getPet().getPetId(),
+                appointment.getPet().getName(),
+                appointment.getPet().getGender(),
+                appointment.getPet().getWeight(),
+                appointment.getPet().isSterilized(),
+                appointment.getPet().getBreed().getBreedId(),
+                appointment.getPet().getBreed().getName(),
+                appointment.getPet().getBreed().getSpecies().getSpeciesId(),
+                new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime(),
+                appointment.getStatus().name(),
+                appointment.getVisitReason(),
+                appointment.getBotSummary(),
+                card.getComplaints(),
+                card.getInspectionResult(),
+                card.getDiagnosis(),
+                card.getRecommendations(),
+                card.getTreatment(),
+                card.getDoctorNotes()
+        );
     }
 
     private String trimToNull(String value) {

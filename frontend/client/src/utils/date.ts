@@ -32,3 +32,20 @@ export function formatDateLong(dateString?: string | null): string {
 		year: 'numeric',
 	}).format(date)
 }
+
+export function formatDateTimeLong(dateTimeString?: string | null): string {
+	if (!dateTimeString) return DASH
+
+	const date = new Date(dateTimeString)
+	if (Number.isNaN(date.getTime())) return DASH
+
+	const formatted = new Intl.DateTimeFormat('ru-RU', {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+	}).format(date)
+
+	return formatted.replace(' г.,', ' г.')
+}

@@ -48,18 +48,18 @@ public class PetService {
             List<MultipartFile> photos,
             String login,
             Iterable<? extends GrantedAuthority> authorities) throws IOException {
-        assertCanMutateClientPets(request.getOwnerId(), login, authorities);
+        assertCanMutateClientPets(request.ownerId(), login, authorities);
 
         Pet pet = new Pet();
-        pet.setName(request.getPetName());
-        pet.setBirthday(request.getBirthday());
-        Breed breed = resolveOrCreateBreed(request.getBreed(), request.getSpecies());
+        pet.setName(request.petName());
+        pet.setBirthday(request.birthday());
+        Breed breed = resolveOrCreateBreed(request.breed(), request.species());
         pet.setBreed(breed);
-        pet.setGender(request.getGender());
-        pet.setWeight(request.getWeight());
-        pet.setSterilized(request.isSterilized());
-        pet.setChipped(request.isChipped());
-        Client owner = clientRepository.findById(request.getOwnerId()).orElseThrow(() -> new ClientNotFoundException(request.getOwnerId()));
+        pet.setGender(request.gender());
+        pet.setWeight(request.weight());
+        pet.setSterilized(request.sterilized());
+        pet.setChipped(request.chipped());
+        Client owner = clientRepository.findById(request.ownerId()).orElseThrow(() -> new ClientNotFoundException(request.ownerId()));
 
         pet.setClient(owner);
         String savedAvatar = fileStorageService.saveImage(avatar, "pets/avatars");
@@ -79,29 +79,27 @@ public class PetService {
     }
 
     private PetDtoResponse mapToPetDtoResponse(Pet pet) {
-        PetDtoResponse response = new PetDtoResponse();
-        response.setId(pet.getPetId());
-        response.setGender(pet.getGender().name());
-        response.setPetName(pet.getName());
-        response.setBirthday(pet.getBirthday());
-        response.setBreedId(pet.getBreed().getBreedId());
-        response.setOwnerId(pet.getClient().getClientId());
-        response.setWeight(pet.getWeight());
-        response.setSterilized(pet.isSterilized());
-        response.setBreedName(pet.getBreed().getName());
-        response.setChipped(pet.isChipped());
+        String avatarUrl = pet.getAvatar() == null ? null : fileStorageService.prepareUrl(baseUrl, pet.getAvatar());
+        List<String> photosUrl = pet.getPhotos() == null
+                ? null
+                : pet.getPhotos().stream()
+                .map(photo -> fileStorageService.prepareUrl(baseUrl, photo))
+                .toList();
 
-        if (pet.getAvatar() != null) {
-            response.setAvatarUrl(fileStorageService.prepareUrl(baseUrl, pet.getAvatar()));
-        }
-
-        if (pet.getPhotos() != null) {
-            response.setPhotosUrl(pet.getPhotos().stream()
-                    .map(photo -> fileStorageService.prepareUrl(baseUrl, photo))
-                    .toList());
-        }
-
-        return response;
+        return new PetDtoResponse(
+                pet.getPetId(),
+                pet.getName(),
+                pet.getBirthday(),
+                pet.isSterilized(),
+                pet.isChipped(),
+                pet.getWeight(),
+                pet.getBreed().getBreedId(),
+                pet.getBreed().getName(),
+                pet.getClient().getClientId(),
+                avatarUrl,
+                photosUrl,
+                pet.getGender().name()
+        );
     }
 
     public List<PetDtoResponse> getAllPetByClientId(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
@@ -129,14 +127,14 @@ public class PetService {
                 .orElseThrow(() -> new PetNotFoundException(petId));
         assertCanMutateClientPets(pet.getClient().getClientId(), login, authorities);
 
-        pet.setName(request.getPetName().trim());
-        pet.setBirthday(request.getBirthday());
-        pet.setSterilized(request.isSterilized());
-        pet.setWeight(request.getWeight());
-        pet.setChipped(request.isChipped());
-        Breed breed = resolveOrCreateBreed(request.getBreed(), request.getSpecies());
+        pet.setName(request.petName().trim());
+        pet.setBirthday(request.birthday());
+        pet.setSterilized(request.sterilized());
+        pet.setWeight(request.weight());
+        pet.setChipped(request.chipped());
+        Breed breed = resolveOrCreateBreed(request.breed(), request.species());
         pet.setBreed(breed);
-        pet.setGender(request.getGender());
+        pet.setGender(request.gender());
 
         String savedAvatar = fileStorageService.saveImage(avatar, "pets/avatars");
         if (savedAvatar != null) {
