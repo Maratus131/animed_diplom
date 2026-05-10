@@ -65,6 +65,15 @@ function SidebarIconServices() {
   )
 }
 
+function SidebarIconOverview() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 19V9M12 19V5M19 19v-7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M3.5 19.5h17" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function SidebarIconDoctor() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -148,11 +157,11 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
   const user = useAppSelector(getUserData)
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
-  // const overviewItem: SidebarItem = {
-  //   label: 'Обзор',
-  //   to: AppRoute.AdminAppointments,
-  //   icon: <SidebarIconOverview />,
-  // }
+  const overviewItem: SidebarItem = {
+    label: 'Статистика',
+    to: AppRoute.Admin,
+    icon: <SidebarIconOverview />,
+  }
 
   const clinicItems: SidebarItem[] = [
     { label: 'Услуги', to: AppRoute.AdminServices, icon: <SidebarIconServices /> },
@@ -197,10 +206,10 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
         </div>
 
         <nav className="admin-sidebar__menu" aria-label="Навигация администратора">
-          {/* <section className="admin-sidebar__group">
+          <section className="admin-sidebar__group">
             <h2 className="admin-sidebar__group-title">Обзор</h2>
             <SidebarLink item={overviewItem} collapsed={isSidebarCollapsed} />
-          </section> */}
+          </section>
 
           <section className="admin-sidebar__group">
             <h2 className="admin-sidebar__group-title">Клиника</h2>

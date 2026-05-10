@@ -1,9 +1,8 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useState } from 'react'
-import { APIRoute, AppRoute, AuthorizationStatus } from '../../const'
+import { AppRoute, AuthorizationStatus } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { api } from '../../services/api'
-import { logoutAction } from '../../store/api-actions'
+import { createGuestAppointmentRequestAction, logoutAction } from '../../store/api-actions'
 import { getDoctorInfo } from '../../store/selectors'
 import { getAuthorizedHomeRoute, isAdminUser, isDoctorUser } from '../../utils/routing'
 import { useTheme } from '../../theme/theme-context'
@@ -70,13 +69,14 @@ function HeaderNav({ items, ariaLabel = 'Основная навигация' }:
 }
 
 function GuestNavigation() {
+	const dispatch = useAppDispatch()
 	const [isRequestModalOpen, setIsRequestModalOpen] = useState(false)
 
 	const handleGuestRequestSubmit = async (payload: GuestAppointmentRequestPayload) => {
-		await api.post(APIRoute.GuestAppointmentRequests, {
+		await dispatch(createGuestAppointmentRequestAction({
 			full_name: payload.fullName,
 			phone_number: payload.phoneNumber,
-		})
+		}))
 	}
 
 	return (
@@ -249,3 +249,4 @@ function AppHeader() {
 }
 
 export default AppHeader
+

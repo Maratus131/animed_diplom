@@ -40,6 +40,9 @@ public class AppointmentCard {
     @Column(name = "doctor_notes", length = 4000)
     private String doctorNotes;
 
+    @Column(name = "vaccine_name", length = 255)
+    private String vaccineName;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

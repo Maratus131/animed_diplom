@@ -1,4 +1,4 @@
-﻿import { DatePicker } from 'antd'
+import { DatePicker } from 'antd'
 import dayjs from 'dayjs'
 import { useMemo } from 'react'
 import { DoctorDto } from '../../types/doctor'
@@ -155,4 +155,3 @@ function AppointmentFilters({
 }
 
 export default AppointmentFilters
-

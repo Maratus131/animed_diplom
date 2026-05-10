@@ -24,7 +24,7 @@
 	transform: translateX(0);
 }
 
-.pet-section-tabs__indicator--history {
+.pet-section-tabs__indicator--medical {
 	transform: translateX(100%);
 }
 

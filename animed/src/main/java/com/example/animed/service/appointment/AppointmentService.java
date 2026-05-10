@@ -237,6 +237,7 @@ public class AppointmentService {
         if (!hasText(card.getRecommendations())) missingFields.add("recommendations");
         if (!hasText(card.getTreatment())) missingFields.add("treatment");
         if (!hasText(card.getDoctorNotes())) missingFields.add("doctor_notes");
+        if (isVaccinationService(appointment) && !hasText(card.getVaccineName())) missingFields.add("vaccine_name");
 
         if (!missingFields.isEmpty()) {
             throw new IllegalArgumentException("Appointment card is incomplete: " + String.join(", ", missingFields));
@@ -377,6 +378,15 @@ public class AppointmentService {
 
     private boolean hasText(String value) {
         return value != null && !value.isBlank();
+    }
+
+    private boolean isVaccinationService(Appointment appointment) {
+        if (appointment == null || appointment.getService() == null || !hasText(appointment.getService().getName())) {
+            return false;
+        }
+
+        String serviceName = appointment.getService().getName().trim().toLowerCase();
+        return serviceName.contains("вакцин") || serviceName.contains("привив");
     }
 
     private AppointmentDtoResponse mapToAppointmentDtoResponse(Appointment appointment) {

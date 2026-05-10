@@ -83,7 +83,7 @@
   border: none;
   outline: none;
   resize: vertical;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-family: inherit;
   font-size: 13px;
   line-height: 1.45;
   color: #0f172a;
@@ -98,4 +98,3 @@
     min-height: 420px;
   }
 }
-

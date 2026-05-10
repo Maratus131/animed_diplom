@@ -4,10 +4,16 @@ import AppFooter from '../app-footer/app-footer'
 import AppHeader from '../app-header/app-header'
 import ConfirmActionModal from '../confirm-action-modal/confirm-action-modal'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
-import { APIRoute, AppRoute } from '../../const'
+import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { api } from '../../services/api'
-import { fetchDoctorAppointmentsAction } from '../../store/api-actions'
+import {
+	completeAppointmentAction,
+	createAppointmentCardAction,
+	fetchAppointmentCardAction,
+	fetchDoctorAppointmentsAction,
+	markNoShowAppointmentAction,
+	updateAppointmentCardAction,
+} from '../../store/api-actions'
 import { getDoctorAppointments, getDoctorAppointmentsLoading, getUserData } from '../../store/selectors'
 import type { AppointmentDto } from '../../types/appointment'
 import type { AppointmentCardDto, UpdateAppointmentCardPayload } from '../../types/appointment-card'
@@ -21,6 +27,7 @@ type AppointmentCardFormState = {
 	recommendations: string
 	treatment: string
 	doctor_notes: string
+	vaccine_name: string
 }
 
 function toFormState(card: AppointmentCardDto): AppointmentCardFormState {
@@ -31,11 +38,21 @@ function toFormState(card: AppointmentCardDto): AppointmentCardFormState {
 		recommendations: card.recommendations ?? '',
 		treatment: card.treatment ?? '',
 		doctor_notes: card.doctor_notes ?? '',
+		vaccine_name: card.vaccine_name ?? '',
 	}
 }
 
 function hasText(value: string) {
 	return value.trim().length > 0
+}
+
+function isVaccinationService(serviceName?: string | null) {
+	if (!serviceName) {
+		return false
+	}
+
+	const normalizedServiceName = serviceName.trim().toLowerCase()
+	return normalizedServiceName.includes('вакцин') || normalizedServiceName.includes('привив')
 }
 
 function DoctorAppointmentsPage() {
@@ -97,31 +114,38 @@ function DoctorAppointmentsPage() {
 			setSuccessMessage('')
 
 			try {
-				const { data } = await api.get<AppointmentCardDto>(`${APIRoute.Appointments}/${selectedAppointmentId}/card`)
-				if (!isMounted) {
-					return
-				}
-				setCard(data)
-				setFormState(toFormState(data))
-			} catch (error) {
-				const status = (error as { response?: { status?: number } } | null)?.response?.status
-				if (status === 404) {
-					try {
-						const { data } = await api.post<AppointmentCardDto>(`${APIRoute.Appointments}/${selectedAppointmentId}/card`)
+				const resultAction = await dispatch(fetchAppointmentCardAction({ appointmentId: selectedAppointmentId }))
+				if (!fetchAppointmentCardAction.fulfilled.match(resultAction)) {
+					const status = resultAction.payload?.status
+					if (status === 404) {
+						const createResult = await dispatch(createAppointmentCardAction({ appointmentId: selectedAppointmentId }))
+						if (!createAppointmentCardAction.fulfilled.match(createResult)) {
+							throw new Error(createResult.payload ?? 'Не удалось создать карточку приёма.')
+						}
+
 						if (!isMounted) {
 							return
 						}
-						setCard(data)
-						setFormState(toFormState(data))
+
+						setCard(createResult.payload)
+						setFormState(toFormState(createResult.payload))
 						return
-					} catch {
-						// ignore, handled below
 					}
+
+					throw new Error(resultAction.payload?.message ?? 'Не удалось загрузить карточку приёма.')
 				}
 
 				if (!isMounted) {
 					return
 				}
+
+				setCard(resultAction.payload)
+				setFormState(toFormState(resultAction.payload))
+			} catch (error) {
+				if (!isMounted) {
+					return
+				}
+
 				setCard(null)
 				setFormState(null)
 				setErrorMessage(error instanceof Error ? error.message : 'Не удалось загрузить карточку приёма.')
@@ -137,7 +161,7 @@ function DoctorAppointmentsPage() {
 		return () => {
 			isMounted = false
 		}
-	}, [selectedAppointmentId])
+	}, [dispatch, selectedAppointmentId])
 
 	if (!user || isAppointmentsLoading) {
 		return <LoadingSpinner />
@@ -158,11 +182,12 @@ function DoctorAppointmentsPage() {
 
 		const missingLabels: string[] = []
 		if (!hasText(state.complaints)) missingLabels.push('Жалобы')
-		if (!hasText(state.inspection_result)) missingLabels.push('Результаты осмотра')
+		if (!hasText(state.inspection_result)) missingLabels.push('Результат осмотра')
 		if (!hasText(state.diagnosis)) missingLabels.push('Диагноз')
 		if (!hasText(state.recommendations)) missingLabels.push('Рекомендации')
 		if (!hasText(state.treatment)) missingLabels.push('Лечение')
 		if (!hasText(state.doctor_notes)) missingLabels.push('Заметки врача')
+		if (isVaccinationService(card?.service_name) && !hasText(state.vaccine_name)) missingLabels.push('Название вакцины')
 
 		if (missingLabels.length > 0) {
 			return { ok: false, message: `Заполните поля: ${missingLabels.join(', ')}.` }
@@ -191,7 +216,7 @@ function DoctorAppointmentsPage() {
 					<header className="doctor-appointments-page__hero">
 						<h1 className="doctor-appointments-page__title">Приёмы</h1>
 						<p className="doctor-appointments-page__subtitle">
-							Заполняйте карточку приёма и завершайте приём. Если питомец не явился — отметьте «приём не состоялся».
+							Заполняйте карточку приёма и завершайте приём. Если питомец не явился, отметьте это отдельно.
 						</p>
 					</header>
 
@@ -204,6 +229,7 @@ function DoctorAppointmentsPage() {
 								<div className="doctor-appointments-page__items">
 									{activeAppointments.map((appointment) => {
 										const isActive = appointment.id === selectedAppointmentId
+
 										return (
 											<button
 												key={appointment.id}
@@ -246,7 +272,7 @@ function DoctorAppointmentsPage() {
 							) : !selectedAppointmentId ? (
 								<p className="doctor-appointments-page__muted">Выберите приём слева.</p>
 							) : !formState ? (
-								<p className="doctor-appointments-page__muted">Карточка не доступна.</p>
+								<p className="doctor-appointments-page__muted">Карточка недоступна.</p>
 							) : (
 								<>
 									<div className="doctor-appointments-page__grid">
@@ -263,6 +289,11 @@ function DoctorAppointmentsPage() {
 										<label className="app-field-wrapper">
 											<span>Порода</span>
 											<input className="app-field-input" value={card?.breed_name ?? ''} disabled />
+										</label>
+
+										<label className="app-field-wrapper">
+											<span>Услуга</span>
+											<input className="app-field-input" value={card?.service_name ?? ''} disabled />
 										</label>
 
 										<label className="app-field-wrapper">
@@ -304,7 +335,7 @@ function DoctorAppointmentsPage() {
 										</label>
 
 										<label className="app-field-wrapper doctor-appointments-page__field--full">
-											<span>Результаты осмотра</span>
+											<span>Результат осмотра</span>
 											<textarea
 												className="app-field-textarea"
 												value={formState.inspection_result}
@@ -343,6 +374,18 @@ function DoctorAppointmentsPage() {
 											/>
 										</label>
 
+										{isVaccinationService(card?.service_name) ? (
+											<label className="app-field-wrapper doctor-appointments-page__field--full">
+												<span>Название вакцины</span>
+												<input
+													className="app-field-input"
+													value={formState.vaccine_name}
+													onChange={(evt) => setFormState({ ...formState, vaccine_name: evt.target.value })}
+													placeholder="Например: Nobivac DHPPi"
+												/>
+											</label>
+										) : null}
+
 										<label className="app-field-wrapper doctor-appointments-page__field--full">
 											<span>Заметки врача</span>
 											<textarea
@@ -377,6 +420,7 @@ function DoctorAppointmentsPage() {
 												setIsSaving(true)
 												setErrorMessage('')
 												setSuccessMessage('')
+
 												try {
 													const payload: UpdateAppointmentCardPayload = {
 														complaints: formState.complaints.trim() ? formState.complaints.trim() : null,
@@ -385,11 +429,16 @@ function DoctorAppointmentsPage() {
 														recommendations: formState.recommendations.trim() ? formState.recommendations.trim() : null,
 														treatment: formState.treatment.trim() ? formState.treatment.trim() : null,
 														doctor_notes: formState.doctor_notes.trim() ? formState.doctor_notes.trim() : null,
+														vaccine_name: formState.vaccine_name.trim() ? formState.vaccine_name.trim() : null,
 													}
 
-													const { data } = await api.put<AppointmentCardDto>(`${APIRoute.Appointments}/${selectedAppointmentId}/card`, payload)
-													setCard(data)
-													setFormState(toFormState(data))
+													const resultAction = await dispatch(updateAppointmentCardAction({ appointmentId: selectedAppointmentId, payload }))
+													if (!updateAppointmentCardAction.fulfilled.match(resultAction)) {
+														throw new Error(resultAction.payload ?? 'Не удалось сохранить карточку.')
+													}
+
+													setCard(resultAction.payload)
+													setFormState(toFormState(resultAction.payload))
 													setSuccessMessage('Карточка сохранена.')
 												} catch (error) {
 													setErrorMessage(error instanceof Error ? error.message : 'Не удалось сохранить карточку.')
@@ -415,7 +464,7 @@ function DoctorAppointmentsPage() {
 											className="doctor-appointments-page__button doctor-appointments-page__button--primary"
 											disabled={isSaving || isCompleting || isNoShowLoading}
 											onClick={async () => {
-												if (!selectedAppointmentId) {
+												if (!selectedAppointmentId || !formState) {
 													return
 												}
 
@@ -428,11 +477,8 @@ function DoctorAppointmentsPage() {
 												setIsCompleting(true)
 												setErrorMessage('')
 												setSuccessMessage('')
-												try {
-													if (!formState) {
-														return
-													}
 
+												try {
 													const payload: UpdateAppointmentCardPayload = {
 														complaints: formState.complaints.trim() ? formState.complaints.trim() : null,
 														inspection_result: formState.inspection_result.trim() ? formState.inspection_result.trim() : null,
@@ -440,12 +486,20 @@ function DoctorAppointmentsPage() {
 														recommendations: formState.recommendations.trim() ? formState.recommendations.trim() : null,
 														treatment: formState.treatment.trim() ? formState.treatment.trim() : null,
 														doctor_notes: formState.doctor_notes.trim() ? formState.doctor_notes.trim() : null,
+														vaccine_name: formState.vaccine_name.trim() ? formState.vaccine_name.trim() : null,
 													}
 
-													await api.put<AppointmentCardDto>(`${APIRoute.Appointments}/${selectedAppointmentId}/card`, payload)
-													await api.put(`${APIRoute.Appointments}/${selectedAppointmentId}/complete`)
-													setSuccessMessage('Приём завершён.')
+													const saveResult = await dispatch(updateAppointmentCardAction({ appointmentId: selectedAppointmentId, payload }))
+													if (!updateAppointmentCardAction.fulfilled.match(saveResult)) {
+														throw new Error(saveResult.payload ?? 'Не удалось сохранить карточку.')
+													}
 
+													const completeResult = await dispatch(completeAppointmentAction({ appointmentId: selectedAppointmentId }))
+													if (!completeAppointmentAction.fulfilled.match(completeResult)) {
+														throw new Error(completeResult.payload ?? 'Не удалось завершить приём.')
+													}
+
+													setSuccessMessage('Приём завершён.')
 													await dispatch(fetchDoctorAppointmentsAction(doctorId))
 												} catch (error) {
 													setErrorMessage(error instanceof Error ? error.message : 'Не удалось завершить приём.')
@@ -469,8 +523,8 @@ function DoctorAppointmentsPage() {
 					open={isNoShowConfirmOpen}
 					onOpenChange={setIsNoShowConfirmOpen}
 					title="Приём не состоялся?"
-					description="Вы уверены, что питомец не явился на приём? Приём будет помечен как отменённый."
-					confirmText="Отменить"
+					description="Подтвердите, если питомец не пришёл на приём. Запись останется в истории со статусом отмены."
+					confirmText="Подтвердить"
 					cancelText="Назад"
 					isLoading={isNoShowLoading}
 					onConfirm={async () => {
@@ -481,13 +535,18 @@ function DoctorAppointmentsPage() {
 						setIsNoShowLoading(true)
 						setErrorMessage('')
 						setSuccessMessage('')
+
 						try {
-							await api.put(`${APIRoute.Appointments}/${selectedAppointmentId}/no-show`)
+							const resultAction = await dispatch(markNoShowAppointmentAction({ appointmentId: selectedAppointmentId }))
+							if (!markNoShowAppointmentAction.fulfilled.match(resultAction)) {
+								throw new Error(resultAction.payload ?? 'Не удалось отметить приём как несостоявшийся.')
+							}
+
 							setIsNoShowConfirmOpen(false)
-							setSuccessMessage('Приём помечен как не состоявшийся.')
+							setSuccessMessage('Приём отмечен как несостоявшийся.')
 							await dispatch(fetchDoctorAppointmentsAction(doctorId))
 						} catch (error) {
-							setErrorMessage(error instanceof Error ? error.message : 'Не удалось отметить приём как не состоявшийся.')
+							setErrorMessage(error instanceof Error ? error.message : 'Не удалось отметить приём как несостоявшийся.')
 						} finally {
 							setIsNoShowLoading(false)
 						}

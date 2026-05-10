@@ -25,6 +25,11 @@
 	align-items: start;
 }
 
+.pets-page__medical {
+	display: grid;
+	gap: 18px;
+}
+
 .pets-page__empty {
 	background: #f0ece6;
 	border-radius: 16px;
@@ -58,4 +63,3 @@
 		padding: 24px;
 	}
 }
-

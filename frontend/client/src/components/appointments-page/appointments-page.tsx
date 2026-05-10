@@ -10,13 +10,13 @@ import AppointmentsHero from './appointments-hero/appointments-hero'
 import AppointmentsUnavailable from './appointments-unavailable/appointments-unavailable'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
 import ChatBotWidget from '../chat-bot-widget/chat-bot-widget'
-import { APIRoute, AppRoute } from '../../const'
+import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { api } from '../../services/api'
 import {
 	createAppointmentAction,
 	fetchDoctorSlotsAction,
 	fetchDoctorsByServiceAction,
+	fetchDoctorAvailableDatesAction,
 	fetchPetsInfoAction,
 	fetchServicesAction,
 } from '../../store/api-actions'
@@ -143,27 +143,28 @@ function AppointmentsPage() {
 		const monthEnd = monthStart.endOf('month')
 		let isMounted = true
 
-		api.get<string[]>(`${APIRoute.Slots}/doctor/${selectedDoctorId}/available-dates`, {
-			params: {
-				date_from: monthStart.format('YYYY-MM-DD'),
-				date_to: monthEnd.format('YYYY-MM-DD'),
-			},
-		})
-			.then(({ data }) => {
-				if (isMounted) {
-					setAvailableSlotDates(data)
+		dispatch(fetchDoctorAvailableDatesAction({
+			doctorId: selectedDoctorId,
+			date_from: monthStart.format('YYYY-MM-DD'),
+			date_to: monthEnd.format('YYYY-MM-DD'),
+		}))
+			.then((resultAction) => {
+				if (!isMounted) {
+					return
 				}
-			})
-			.catch(() => {
-				if (isMounted) {
-					setAvailableSlotDates([])
+
+				if (fetchDoctorAvailableDatesAction.fulfilled.match(resultAction)) {
+					setAvailableSlotDates(resultAction.payload)
+					return
 				}
+
+				setAvailableSlotDates([])
 			})
 
 		return () => {
 			isMounted = false
 		}
-	}, [availableDatesVersion, selectedDoctorId, visibleMonth])
+	}, [availableDatesVersion, dispatch, selectedDoctorId, visibleMonth])
 
 	const availableSlots = useMemo(
 		() => (selectedDoctorId ? doctorSlots.filter((slot) => slot.status === 'AVAILABLE') : []),

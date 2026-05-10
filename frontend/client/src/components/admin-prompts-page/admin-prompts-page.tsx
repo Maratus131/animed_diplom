@@ -2,16 +2,17 @@ import { Alert } from 'antd'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import AdminShell from '../admin-panel/admin-shell/admin-shell'
-import { APIRoute, AppRoute } from '../../const'
-import { api } from '../../services/api'
+import { AppRoute } from '../../const'
 import { processErrorHandle } from '../../services/process-error-handle'
-import { useAppSelector } from '../../hooks'
+import { useAppDispatch, useAppSelector } from '../../hooks'
 import { getUserData } from '../../store/selectors'
 import { isAdminUser } from '../../utils/routing'
 import type { PromptContentDto, PromptFileDto, UpdatePromptRequest } from '../../types/prompts'
+import { fetchPromptContentAction, fetchPromptFilesAction, updatePromptContentAction } from '../../store/api-actions'
 import './admin-prompts-page.css'
 
 function AdminPromptsPage() {
+  const dispatch = useAppDispatch()
   const user = useAppSelector(getUserData)
   const [files, setFiles] = useState<PromptFileDto[]>([])
   const [activeName, setActiveName] = useState<string | null>(null)
@@ -28,30 +29,38 @@ function AdminPromptsPage() {
   const refreshFiles = useCallback(async () => {
     setIsLoading(true)
     try {
-      const { data } = await api.get<PromptFileDto[]>(APIRoute.AdminPrompts)
-      setFiles(data)
-      if (!activeName && data.length > 0) {
-        setActiveName(data[0].name)
+      const resultAction = await dispatch(fetchPromptFilesAction())
+      if (fetchPromptFilesAction.fulfilled.match(resultAction)) {
+        setFiles(resultAction.payload)
+        if (!activeName && resultAction.payload.length > 0) {
+          setActiveName(resultAction.payload[0].name)
+        }
+      } else {
+        processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ СЃРїРёСЃРѕРє РїСЂРѕРјРїС‚РѕРІ')
       }
     } catch (error) {
       processErrorHandle(error instanceof Error ? error.message : 'Не удалось загрузить список промптов')
     } finally {
       setIsLoading(false)
     }
-  }, [activeName])
+  }, [activeName, dispatch])
 
   const loadPrompt = useCallback(async (name: string) => {
     setIsLoading(true)
     try {
-      const { data } = await api.get<PromptContentDto>(`${APIRoute.AdminPrompts}/${name}`)
-      setContent(data.content ?? '')
-      setActiveName(name)
+      const resultAction = await dispatch(fetchPromptContentAction({ name }))
+      if (fetchPromptContentAction.fulfilled.match(resultAction)) {
+        setContent(resultAction.payload.content ?? '')
+        setActiveName(name)
+      } else {
+        processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РїСЂРѕРјРїС‚')
+      }
     } catch (error) {
       processErrorHandle(error instanceof Error ? error.message : 'Не удалось загрузить промпт')
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [dispatch])
 
   const handleSave = async () => {
     if (!activeName) {
@@ -61,7 +70,11 @@ function AdminPromptsPage() {
     setIsSaving(true)
     try {
       const payload: UpdatePromptRequest = { content }
-      await api.put(`${APIRoute.AdminPrompts}/${activeName}`, payload)
+      const resultAction = await dispatch(updatePromptContentAction({ name: activeName, payload }))
+      if (!updatePromptContentAction.fulfilled.match(resultAction)) {
+        processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ РїСЂРѕРјРїС‚')
+        return
+      }
       setSuccessMessage('Промпт сохранён.')
       await refreshFiles()
     } catch (error) {
@@ -167,4 +180,3 @@ function AdminPromptsPage() {
 }
 
 export default AdminPromptsPage
-

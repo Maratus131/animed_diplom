@@ -1,21 +1,22 @@
+import { DatePicker } from 'antd'
+import dayjs from 'dayjs'
 import { useEffect, useMemo, useState } from 'react'
-import { APIRoute } from '../../../const'
 import { useAppDispatch } from '../../../hooks'
-import { api } from '../../../services/api'
-import { createAppointmentAction } from '../../../store/api-actions'
+import {
+	createAppointmentAction,
+	fetchDoctorAvailableDatesAction,
+	fetchClientsOptionsAction,
+	fetchDoctorSlotsListAction,
+	fetchDoctorsByServiceAction,
+	fetchPetsByClientIdAction,
+	fetchServicesListAction,
+} from '../../../store/api-actions'
+import type { ClientOption } from '../../../store/api-actions/lookups'
 import { DoctorSlotDto } from '../../../types/appointment'
 import { DoctorDto } from '../../../types/doctor'
 import { PetApiDtoResponse } from '../../../types/pet-info'
 import { ServiceCatalogDto } from '../../../types/service'
 import './admin-appointment-booking.css'
-
-type ClientOption = {
-	id: string
-	first_name: string
-	last_name: string
-	phone_number: string
-	login?: string | null
-}
 
 function formatClientLabel(client: ClientOption) {
 	return `${client.last_name} ${client.first_name}`.trim()
@@ -54,6 +55,9 @@ function AdminAppointmentBooking() {
 	const [selectedDoctorId, setSelectedDoctorId] = useState('')
 	const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10))
 	const [selectedSlotId, setSelectedSlotId] = useState('')
+	const [visibleMonth, setVisibleMonth] = useState(() => dayjs().format('YYYY-MM'))
+	const [availableSlotDates, setAvailableSlotDates] = useState<string[]>([])
+	const [availableDatesVersion, setAvailableDatesVersion] = useState(0)
 	const [visitReason, setVisitReason] = useState('')
 	const [isWalkIn, setIsWalkIn] = useState(false)
 	const [walkInDatetime, setWalkInDatetime] = useState(() => toDatetimeLocalValue(new Date()))
@@ -74,6 +78,7 @@ function AdminAppointmentBooking() {
 		() => (isWalkIn ? [] : slots.filter((slot) => slot.status === 'AVAILABLE')),
 		[isWalkIn, slots],
 	)
+	const availableDatesSet = useMemo(() => new Set(availableSlotDates), [availableSlotDates])
 
 	useEffect(() => {
 		let isMounted = true
@@ -81,16 +86,23 @@ function AdminAppointmentBooking() {
 		setErrorMessage('')
 
 		Promise.all([
-			api.get<ClientOption[]>(APIRoute.Clients),
-			api.get<ServiceCatalogDto[]>(APIRoute.Services),
+			dispatch(fetchClientsOptionsAction()),
+			dispatch(fetchServicesListAction()),
 		])
-			.then(([clientsResponse, servicesResponse]) => {
+			.then(([clientsAction, servicesAction]) => {
 				if (!isMounted) {
 					return
 				}
 
-				const nextClients = clientsResponse.data
-				const nextServices = servicesResponse.data
+				if (!fetchClientsOptionsAction.fulfilled.match(clientsAction) || !fetchServicesListAction.fulfilled.match(servicesAction)) {
+					setClients([])
+					setServices([])
+					setErrorMessage('Не удалось загрузить данные.')
+					return
+				}
+
+				const nextClients = clientsAction.payload
+				const nextServices = servicesAction.payload
 				setClients(nextClients)
 				setServices(nextServices)
 				setSelectedClientId(nextClients[0]?.id ?? '')
@@ -103,7 +115,7 @@ function AdminAppointmentBooking() {
 
 				setClients([])
 				setServices([])
-				setErrorMessage(error instanceof Error ? error.message : '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0434\u0430\u043d\u043d\u044b\u0435.')
+				setErrorMessage(error instanceof Error ? error.message : 'Не удалось загрузить данные.')
 			})
 			.finally(() => {
 				if (isMounted) {
@@ -114,7 +126,7 @@ function AdminAppointmentBooking() {
 		return () => {
 			isMounted = false
 		}
-	}, [])
+	}, [dispatch])
 
 	useEffect(() => {
 		if (!selectedClientId) {
@@ -127,21 +139,21 @@ function AdminAppointmentBooking() {
 		setIsPetsLoading(true)
 		setErrorMessage('')
 
-		api.get<PetApiDtoResponse[]>(`${APIRoute.Pets}/client/${selectedClientId}`)
-			.then(({ data }) => {
+		dispatch(fetchPetsByClientIdAction({ clientId: selectedClientId }))
+			.then((resultAction) => {
 				if (!isMounted) {
 					return
 				}
-				setPets(data)
-				setSelectedPetId(data[0]?.id ?? '')
-			})
-			.catch((error) => {
-				if (!isMounted) {
+
+				if (fetchPetsByClientIdAction.fulfilled.match(resultAction)) {
+					setPets(resultAction.payload)
+					setSelectedPetId(resultAction.payload[0]?.id ?? '')
 					return
 				}
+
 				setPets([])
 				setSelectedPetId('')
-				setErrorMessage(error instanceof Error ? error.message : '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u043f\u0438\u0442\u043e\u043c\u0446\u0435\u0432.')
+				setErrorMessage(resultAction.payload ?? 'Не удалось загрузить питомцев.')
 			})
 			.finally(() => {
 				if (isMounted) {
@@ -152,7 +164,7 @@ function AdminAppointmentBooking() {
 		return () => {
 			isMounted = false
 		}
-	}, [selectedClientId])
+	}, [dispatch, selectedClientId])
 
 	useEffect(() => {
 		if (!selectedServiceId) {
@@ -165,21 +177,21 @@ function AdminAppointmentBooking() {
 		setIsDoctorsLoading(true)
 		setErrorMessage('')
 
-		api.get<DoctorDto[]>(`${APIRoute.Services}/${selectedServiceId}/doctors`)
-			.then(({ data }) => {
+		dispatch(fetchDoctorsByServiceAction({ serviceId: selectedServiceId }))
+			.then((resultAction) => {
 				if (!isMounted) {
 					return
 				}
-				setServiceDoctors(data)
-				setSelectedDoctorId(data[0]?.doctor_id ?? '')
-			})
-			.catch((error) => {
-				if (!isMounted) {
+
+				if (fetchDoctorsByServiceAction.fulfilled.match(resultAction)) {
+					setServiceDoctors(resultAction.payload)
+					setSelectedDoctorId(resultAction.payload[0]?.doctor_id ?? '')
 					return
 				}
+
 				setServiceDoctors([])
 				setSelectedDoctorId('')
-				setErrorMessage(error instanceof Error ? error.message : '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0432\u0440\u0430\u0447\u0435\u0439.')
+				setErrorMessage(resultAction.payload ?? 'Не удалось загрузить врачей.')
 			})
 			.finally(() => {
 				if (isMounted) {
@@ -190,7 +202,7 @@ function AdminAppointmentBooking() {
 		return () => {
 			isMounted = false
 		}
-	}, [selectedServiceId])
+	}, [dispatch, selectedServiceId])
 
 	useEffect(() => {
 		if (isWalkIn) {
@@ -211,20 +223,19 @@ function AdminAppointmentBooking() {
 		setErrorMessage('')
 		setSelectedSlotId('')
 
-		api.get<DoctorSlotDto[]>(`${APIRoute.Slots}/doctor/${selectedDoctorId}`, {
-			params: { date: selectedDate },
-		})
-			.then(({ data }) => {
-				if (isMounted) {
-					setSlots(data)
-				}
-			})
-			.catch((error) => {
+		dispatch(fetchDoctorSlotsListAction({ doctorId: selectedDoctorId, date: selectedDate }))
+			.then((resultAction) => {
 				if (!isMounted) {
 					return
 				}
+
+				if (fetchDoctorSlotsListAction.fulfilled.match(resultAction)) {
+					setSlots(resultAction.payload)
+					return
+				}
+
 				setSlots([])
-				setErrorMessage(error instanceof Error ? error.message : '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0441\u043b\u043e\u0442\u044b.')
+				setErrorMessage(resultAction.payload ?? 'Не удалось загрузить слоты.')
 			})
 			.finally(() => {
 				if (isMounted) {
@@ -235,23 +246,56 @@ function AdminAppointmentBooking() {
 		return () => {
 			isMounted = false
 		}
-	}, [isWalkIn, selectedDate, selectedDoctorId])
+	}, [dispatch, isWalkIn, selectedDate, selectedDoctorId])
+
+	useEffect(() => {
+		if (isWalkIn || !selectedDoctorId) {
+			setAvailableSlotDates([])
+			return
+		}
+
+		const monthStart = dayjs(`${visibleMonth}-01`).startOf('month')
+		const monthEnd = monthStart.endOf('month')
+		let isMounted = true
+
+		dispatch(fetchDoctorAvailableDatesAction({
+			doctorId: selectedDoctorId,
+			date_from: monthStart.format('YYYY-MM-DD'),
+			date_to: monthEnd.format('YYYY-MM-DD'),
+		}))
+			.then((resultAction) => {
+				if (!isMounted) {
+					return
+				}
+
+				if (fetchDoctorAvailableDatesAction.fulfilled.match(resultAction)) {
+					setAvailableSlotDates(resultAction.payload)
+					return
+				}
+
+				setAvailableSlotDates([])
+			})
+
+		return () => {
+			isMounted = false
+		}
+	}, [availableDatesVersion, dispatch, isWalkIn, selectedDoctorId, visibleMonth])
 
 	const handleSubmit = async () => {
 		const trimmedReason = visitReason.trim()
 
 		if (!selectedClientId || !selectedPetId || !selectedServiceId || !selectedDoctorId || !trimmedReason) {
-			setErrorMessage('\u0417\u0430\u043f\u043e\u043b\u043d\u0438\u0442\u0435 \u0432\u0441\u0435 \u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u0435 \u043f\u043e\u043b\u044f.')
+			setErrorMessage('Заполните все обязательные поля.')
 			return
 		}
 
 		if (isWalkIn) {
 			if (!walkInDatetime) {
-				setErrorMessage('\u0423\u043a\u0430\u0436\u0438\u0442\u0435 \u0434\u0430\u0442\u0443 \u0438 \u0432\u0440\u0435\u043c\u044f \u044d\u043a\u0441\u0442\u0440\u0435\u043d\u043d\u043e\u0433\u043e \u0432\u0438\u0437\u0438\u0442\u0430.')
+				setErrorMessage('Укажите дату и время экстренного визита.')
 				return
 			}
 		} else if (!selectedSlotId) {
-			setErrorMessage('\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u043b\u043e\u0442.')
+			setErrorMessage('Выберите слот.')
 			return
 		}
 
@@ -273,30 +317,36 @@ function AdminAppointmentBooking() {
 		setIsSubmitting(false)
 
 		if (!createAppointmentAction.fulfilled.match(resultAction)) {
-			setErrorMessage(resultAction.payload ?? '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u043f\u0440\u0438\u0435\u043c.')
+			setErrorMessage(resultAction.payload ?? 'Не удалось создать прием.')
 			return
 		}
 
-		setSuccessMessage('\u041f\u0440\u0438\u0435\u043c \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u0441\u043e\u0437\u0434\u0430\u043d.')
+		setSuccessMessage('Прием успешно создан.')
 		setSelectedSlotId('')
 		setVisitReason('')
+		setAvailableDatesVersion((version) => version + 1)
 
 		if (!isWalkIn && selectedDoctorId && selectedDate) {
 			setIsSlotsLoading(true)
-			api.get<DoctorSlotDto[]>(`${APIRoute.Slots}/doctor/${selectedDoctorId}`, { params: { date: selectedDate } })
-				.then(({ data }) => setSlots(data))
-				.catch(() => setSlots([]))
+			dispatch(fetchDoctorSlotsListAction({ doctorId: selectedDoctorId, date: selectedDate }))
+				.then((slotsAction) => {
+					if (fetchDoctorSlotsListAction.fulfilled.match(slotsAction)) {
+						setSlots(slotsAction.payload)
+					} else {
+						setSlots([])
+					}
+				})
 				.finally(() => setIsSlotsLoading(false))
 		}
 	}
 
 	return (
-		<section className="admin-page__panel admin-appointment-booking" aria-label={'\u0417\u0430\u043f\u0438\u0441\u044c \u043a\u043b\u0438\u0435\u043d\u0442\u0430 \u043d\u0430 \u043f\u0440\u0438\u0435\u043c'}>
+		<section className="admin-page__panel admin-appointment-booking" aria-label="Запись клиента на прием">
 			<div className="admin-page__panel-head">
 				<div>
-					<h2 className="admin-page__panel-title">{'\u0417\u0430\u043f\u0438\u0441\u0430\u0442\u044c \u043a\u043b\u0438\u0435\u043d\u0442\u0430'}</h2>
+					<h2 className="admin-page__panel-title">Записать клиента</h2>
 					<p className="admin-page__panel-text">
-						{'\u0421\u0446\u0435\u043d\u0430\u0440\u0438\u0439: \u043a\u043b\u0438\u0435\u043d\u0442 \u043f\u0440\u0438\u0448\u0435\u043b \u0431\u0435\u0437 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430, \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440 \u043e\u0444\u043e\u0440\u043c\u043b\u044f\u0435\u0442 \u0437\u0430\u043f\u0438\u0441\u044c \u043d\u0430 \u043c\u0435\u0441\u0442\u0435.'}
+						Сценарий: клиент пришел без аккаунта, администратор оформляет запись на месте.
 					</p>
 				</div>
 
@@ -315,15 +365,15 @@ function AdminAppointmentBooking() {
 							}
 						}}
 					/>
-					<span>{'\u042d\u043a\u0441\u0442\u0440\u0435\u043d\u043d\u043e (\u0431\u0435\u0437 \u0441\u043b\u043e\u0442\u0430)'}</span>
+					<span>Экстренно (без слота)</span>
 				</label>
 			</div>
 
 			<div className="admin-appointment-booking__grid">
 				<label>
-					<span>{'\u041a\u043b\u0438\u0435\u043d\u0442'}</span>
+					<span>Клиент</span>
 					<select className="app-field-select" value={selectedClientId} onChange={(evt) => setSelectedClientId(evt.target.value)} disabled={isBootLoading || clients.length === 0}>
-						<option value="" disabled>{isBootLoading ? '\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...' : '\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043a\u043b\u0438\u0435\u043d\u0442\u0430'}</option>
+						<option value="" disabled>{isBootLoading ? 'Загрузка...' : 'Выберите клиента'}</option>
 						{clients.map((client) => (
 							<option key={client.id} value={client.id}>
 								{formatClientLabel(client)} ({client.phone_number})
@@ -333,9 +383,9 @@ function AdminAppointmentBooking() {
 				</label>
 
 				<label>
-					<span>{'\u041f\u0438\u0442\u043e\u043c\u0435\u0446'}</span>
+					<span>Питомец</span>
 					<select className="app-field-select" value={selectedPetId} onChange={(evt) => setSelectedPetId(evt.target.value)} disabled={isPetsLoading || pets.length === 0}>
-						<option value="" disabled>{isPetsLoading ? '\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...' : '\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0438\u0442\u043e\u043c\u0446\u0430'}</option>
+						<option value="" disabled>{isPetsLoading ? 'Загрузка...' : 'Выберите питомца'}</option>
 						{pets.map((pet) => (
 							<option key={pet.id} value={pet.id}>{pet.pet_name}</option>
 						))}
@@ -343,9 +393,9 @@ function AdminAppointmentBooking() {
 				</label>
 
 				<label>
-					<span>{'\u0423\u0441\u043b\u0443\u0433\u0430'}</span>
+					<span>Услуга</span>
 					<select className="app-field-select" value={selectedServiceId ?? ''} onChange={(evt) => setSelectedServiceId(Number(evt.target.value))} disabled={isBootLoading || services.length === 0}>
-						<option value="" disabled>{isBootLoading ? '\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...' : '\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0443\u0441\u043b\u0443\u0433\u0443'}</option>
+						<option value="" disabled>{isBootLoading ? 'Загрузка...' : 'Выберите услугу'}</option>
 						{services.map((service) => (
 							<option key={service.id} value={service.id}>
 								{service.name} ({service.price} ₽)
@@ -355,9 +405,9 @@ function AdminAppointmentBooking() {
 				</label>
 
 				<label>
-					<span>{'\u0412\u0440\u0430\u0447'}</span>
+					<span>Врач</span>
 					<select className="app-field-select" value={selectedDoctorId} onChange={(evt) => setSelectedDoctorId(evt.target.value)} disabled={isDoctorsLoading || serviceDoctors.length === 0}>
-						<option value="" disabled>{isDoctorsLoading ? '\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...' : '\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0440\u0430\u0447\u0430'}</option>
+						<option value="" disabled>{isDoctorsLoading ? 'Загрузка...' : 'Выберите врача'}</option>
 						{serviceDoctors.map((doctor) => (
 							<option key={doctor.doctor_id} value={doctor.doctor_id}>
 								{doctor.last_name} {doctor.first_name}
@@ -368,7 +418,7 @@ function AdminAppointmentBooking() {
 
 				{isWalkIn ? (
 					<label>
-						<span>{'\u0414\u0430\u0442\u0430 \u0438 \u0432\u0440\u0435\u043c\u044f'}</span>
+						<span>Дата и время</span>
 						<input
 							className="app-field-input"
 							type="datetime-local"
@@ -378,24 +428,56 @@ function AdminAppointmentBooking() {
 					</label>
 				) : (
 					<label>
-						<span>{'\u0414\u0430\u0442\u0430'}</span>
-						<input className="app-field-input" type="date" value={selectedDate} onChange={(evt) => setSelectedDate(evt.target.value)} />
+						<span>Дата</span>
+						<DatePicker
+							value={selectedDate ? dayjs(selectedDate, 'YYYY-MM-DD') : null}
+							onChange={(date) => {
+								const nextDate = date ? date.format('YYYY-MM-DD') : ''
+								setSelectedDate(nextDate)
+								if (nextDate) {
+									setVisibleMonth(dayjs(nextDate).format('YYYY-MM'))
+								}
+							}}
+							onPanelChange={(value) => setVisibleMonth(dayjs(value).format('YYYY-MM'))}
+							format="DD.MM.YYYY"
+							className="admin-appointment-booking__date-picker app-field-date"
+							popupClassName="admin-appointment-booking__calendar-popup"
+							allowClear={false}
+							disabled={!selectedDoctorId}
+							disabledDate={(current) => dayjs(current).isBefore(dayjs().startOf('day'))}
+							cellRender={(current, info) => {
+								if (info.type !== 'date') {
+									return info.originNode
+								}
+
+								if (!availableDatesSet.has(dayjs(current).format('YYYY-MM-DD'))) {
+									return info.originNode
+								}
+
+								return (
+									<div className="admin-appointment-booking__calendar-cell">
+										{info.originNode}
+										<span className="admin-appointment-booking__calendar-dot" />
+									</div>
+								)
+							}}
+						/>
 					</label>
 				)}
 
 				<label>
-					<span>{'\u041f\u0440\u0438\u0447\u0438\u043d\u0430 \u0432\u0438\u0437\u0438\u0442\u0430'}</span>
-					<input className="app-field-input" value={visitReason} onChange={(evt) => setVisitReason(evt.target.value)} placeholder={'\u041a\u0440\u0430\u0442\u043a\u043e \u043e\u043f\u0438\u0448\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443'} />
+					<span>Причина визита</span>
+					<input className="app-field-input" value={visitReason} onChange={(evt) => setVisitReason(evt.target.value)} placeholder="Кратко опишите причину" />
 				</label>
 			</div>
 
 			{!isWalkIn && (
 				<div className="admin-appointment-booking__slots-wrap">
-					<div className="admin-appointment-booking__slots-title">{'\u0421\u0432\u043e\u0431\u043e\u0434\u043d\u044b\u0435 \u0441\u043b\u043e\u0442\u044b'}</div>
+					<div className="admin-appointment-booking__slots-title">Свободные слоты</div>
 					{isSlotsLoading ? (
-						<p className="admin-page__panel-text">{'\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0441\u043b\u043e\u0442\u043e\u0432...'}</p>
+						<p className="admin-page__panel-text">Загрузка слотов...</p>
 					) : availableSlots.length === 0 ? (
-						<p className="admin-page__panel-text">{'\u041d\u0430 \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u0443\u044e \u0434\u0430\u0442\u0443 \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u044b\u0445 \u0441\u043b\u043e\u0442\u043e\u0432 \u043d\u0435\u0442.'}</p>
+						<p className="admin-page__panel-text">На выбранную дату свободных слотов нет.</p>
 					) : (
 						<div className="admin-appointment-booking__slots">
 							{availableSlots.map((slot) => {
@@ -416,18 +498,18 @@ function AdminAppointmentBooking() {
 				</div>
 			)}
 
-			{selectedClient && (
+			{selectedClient ? (
 				<p className="admin-page__panel-text">
-					{'\u0422\u0435\u043a\u0443\u0449\u0438\u0439 \u043a\u043b\u0438\u0435\u043d\u0442'}: {formatClientLabel(selectedClient)}
+					Текущий клиент: {formatClientLabel(selectedClient)}
 				</p>
-			)}
+			) : null}
 
-			{errorMessage && <p className="admin-appointment-booking__error">{errorMessage}</p>}
-			{successMessage && <p className="admin-appointment-booking__success">{successMessage}</p>}
+			{errorMessage ? <p className="admin-appointment-booking__error">{errorMessage}</p> : null}
+			{successMessage ? <p className="admin-appointment-booking__success">{successMessage}</p> : null}
 
 			<div className="admin-page__actions">
 				<button type="button" className="admin-page__button admin-page__button--primary" onClick={handleSubmit} disabled={isSubmitting}>
-					{isSubmitting ? '\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435...' : '\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u043f\u0440\u0438\u0435\u043c'}
+					{isSubmitting ? 'Создание...' : 'Создать прием'}
 				</button>
 			</div>
 		</section>

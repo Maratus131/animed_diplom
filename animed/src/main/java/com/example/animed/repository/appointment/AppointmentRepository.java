@@ -14,6 +14,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     List<Appointment> findAllByDoctorDoctorId(UUID doctorId);
 
+    List<Appointment> findAllByPetPetIdOrderByDatetimeDesc(UUID petId);
+
     boolean existsByDoctorDoctorId(UUID doctorId);
 
     boolean existsByDoctorDoctorIdAndStatusIn(UUID doctorId, List<AppointmentStatus> statuses);

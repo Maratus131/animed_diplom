@@ -46,6 +46,60 @@
 	gap: 10px;
 }
 
+.admin-appointment-booking__date-picker {
+	width: 100%;
+}
+
+.admin-appointment-booking__calendar-cell {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+.admin-appointment-booking__calendar-dot {
+	position: absolute;
+	left: 50%;
+	top: -8px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #ee7d3c;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.admin-appointment-booking__calendar-popup .ant-picker-header button:hover,
+.admin-appointment-booking__calendar-popup .ant-picker-year-btn:hover,
+.admin-appointment-booking__calendar-popup .ant-picker-month-btn:hover {
+	color: #ee7d3c !important;
+}
+
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-today .ant-picker-cell-inner::before {
+	border-color: #ee7d3c !important;
+}
+
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner,
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+	background: #ee7d3c !important;
+}
+
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-selected .admin-appointment-booking__calendar-dot,
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-start .admin-appointment-booking__calendar-dot,
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-end .admin-appointment-booking__calendar-dot {
+	background: #ffffff;
+}
+
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-hover-start:not(.ant-picker-cell-in-range) .ant-picker-cell-inner::after,
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-range-hover-end:not(.ant-picker-cell-in-range) .ant-picker-cell-inner::after,
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-in-range::before {
+	background: rgba(238, 125, 60, 0.12) !important;
+}
+
+.admin-appointment-booking__calendar-popup .ant-picker-cell-in-view.ant-picker-cell-hover:not(.ant-picker-cell-selected):not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end) .ant-picker-cell-inner {
+	background: rgba(238, 125, 60, 0.12) !important;
+}
+
 .admin-appointment-booking__slots-title {
 	font-size: 15px;
 	font-weight: 600;

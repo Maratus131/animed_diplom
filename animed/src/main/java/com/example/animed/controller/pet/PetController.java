@@ -1,8 +1,10 @@
 package com.example.animed.controller.pet;
 
 import com.example.animed.dto.pet.AddPetDtoRequest;
+import com.example.animed.dto.pet.PetMedicalCardDto;
 import com.example.animed.dto.pet.PetDtoResponse;
 import com.example.animed.dto.pet.UpdatePetDtoRequest;
+import com.example.animed.service.pet.PetMedicalCardService;
 import com.example.animed.service.pet.PetService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import java.util.UUID;
 public class PetController {
 
     private final PetService petService;
+    private final PetMedicalCardService petMedicalCardService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PetDtoResponse> addPet(
@@ -37,6 +40,18 @@ public class PetController {
             @PathVariable UUID petId,
             Authentication authentication) {
         return ResponseEntity.ok(petService.getPetById(petId, authentication.getName(), authentication.getAuthorities()));
+    }
+
+    @GetMapping("/{petId}/medical-card")
+    public ResponseEntity<PetMedicalCardDto> getPetMedicalCard(
+            @PathVariable UUID petId,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(petMedicalCardService.getPetMedicalCard(
+                petId,
+                authentication.getName(),
+                authentication.getAuthorities()
+        ));
     }
 
     @GetMapping("/client/{clientId}")

@@ -46,14 +46,14 @@ public class PasswordResetService {
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
-    public void requestReset(String email) {
+    public boolean requestReset(String email) {
         if (email == null || email.isBlank()) {
-            return;
+            return false;
         }
 
         Optional<User> userOpt = userRepository.findByEmail(email.trim());
         if (userOpt.isEmpty()) {
-            return;
+            return false;
         }
 
         User user = userOpt.get();
@@ -70,6 +70,7 @@ public class PasswordResetService {
         tokenRepository.save(entity);
 
         sendEmail(user.getEmail(), rawToken);
+        return true;
     }
 
     @Transactional

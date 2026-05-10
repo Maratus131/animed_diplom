@@ -4,11 +4,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ColumnsType } from 'antd/es/table'
 import AdminShell from '../admin-panel/admin-shell/admin-shell'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
-import { APIRoute, AppRoute } from '../../const'
-import { api } from '../../services/api'
+import { AppRoute } from '../../const'
 import { processErrorHandle } from '../../services/process-error-handle'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchServicesAction } from '../../store/api-actions'
+import {
+  deleteBotFeatureAction,
+  fetchBotFeaturesAction,
+  fetchServiceFeatureWeightsAction,
+  fetchServicesAction,
+  saveServiceFeatureWeightsAction,
+  upsertBotFeatureAction,
+} from '../../store/api-actions'
 import { getServices, getServicesLoading, getUserData } from '../../store/selectors'
 import { isAdminUser } from '../../utils/routing'
 import type { FeatureDto, FeatureUpsertPayload, ServiceFeatureWeightDto, ServiceFeatureWeightUpsertPayload } from '../../types/bot'
@@ -38,27 +44,36 @@ function AdminBotPage() {
   const refreshFeatures = useCallback(async () => {
     setIsFeaturesLoading(true)
     try {
-      const { data } = await api.get<FeatureDto[]>(`${APIRoute.AdminBot}/features`)
-      setFeatures(data)
+      const resultAction = await dispatch(fetchBotFeaturesAction())
+      if (fetchBotFeaturesAction.fulfilled.match(resultAction)) {
+        setFeatures(resultAction.payload)
+      } else {
+        processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РїСЂРёР·РЅР°РєРё')
+      }
     } catch (error) {
       processErrorHandle(error instanceof Error ? error.message : 'Не удалось загрузить признаки')
     } finally {
       setIsFeaturesLoading(false)
     }
-  }, [])
+  }, [dispatch])
 
   const refreshServiceWeights = useCallback(async (serviceId: number) => {
     setIsWeightsLoading(true)
     try {
-      const { data } = await api.get<ServiceFeatureWeightDto[]>(`${APIRoute.AdminBot}/services/${serviceId}/features`)
-      setServiceWeights(data)
+      const resultAction = await dispatch(fetchServiceFeatureWeightsAction({ serviceId }))
+      if (fetchServiceFeatureWeightsAction.fulfilled.match(resultAction)) {
+        setServiceWeights(resultAction.payload)
+      } else {
+        processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РІРµСЃР°')
+        setServiceWeights([])
+      }
     } catch (error) {
       processErrorHandle(error instanceof Error ? error.message : 'Не удалось загрузить веса')
       setServiceWeights([])
     } finally {
       setIsWeightsLoading(false)
     }
-  }, [])
+  }, [dispatch])
 
   useEffect(() => {
     if (!isAdminUser(user)) {
@@ -102,10 +117,18 @@ function AdminBotPage() {
 
     try {
       if (editingFeature) {
-        await api.put(`${APIRoute.AdminBot}/features/${editingFeature.id}`, payload)
+        const resultAction = await dispatch(upsertBotFeatureAction({ featureId: editingFeature.id, payload }))
+        if (!upsertBotFeatureAction.fulfilled.match(resultAction)) {
+          processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ РїСЂРёР·РЅР°Рє')
+          return
+        }
         setSuccessMessage('Признак обновлён.')
       } else {
-        await api.post(`${APIRoute.AdminBot}/features`, payload)
+        const resultAction = await dispatch(upsertBotFeatureAction({ payload }))
+        if (!upsertBotFeatureAction.fulfilled.match(resultAction)) {
+          processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ РїСЂРёР·РЅР°Рє')
+          return
+        }
         setSuccessMessage('Признак создан.')
       }
       closeFeatureModal()
@@ -117,7 +140,11 @@ function AdminBotPage() {
 
   const handleDeleteFeature = async (featureId: number) => {
     try {
-      await api.delete(`${APIRoute.AdminBot}/features/${featureId}`)
+      const resultAction = await dispatch(deleteBotFeatureAction({ featureId }))
+      if (!deleteBotFeatureAction.fulfilled.match(resultAction)) {
+        processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ СѓРґР°Р»РёС‚СЊ РїСЂРёР·РЅР°Рє')
+        return
+      }
       setSuccessMessage('Признак удалён.')
       await refreshFeatures()
       if (selectedServiceId != null) {
@@ -202,7 +229,11 @@ function AdminBotPage() {
     }))
 
     try {
-      await api.put(`${APIRoute.AdminBot}/services/${selectedServiceId}/features`, payload)
+      const resultAction = await dispatch(saveServiceFeatureWeightsAction({ serviceId: selectedServiceId, payload }))
+      if (!saveServiceFeatureWeightsAction.fulfilled.match(resultAction)) {
+        processErrorHandle(resultAction.payload ?? 'РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ РІРµСЃР°')
+        return
+      }
       setSuccessMessage('Веса сохранены.')
       await refreshServiceWeights(selectedServiceId)
     } catch (error) {

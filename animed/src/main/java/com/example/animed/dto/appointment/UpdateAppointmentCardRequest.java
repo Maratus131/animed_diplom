@@ -6,6 +6,7 @@ public record UpdateAppointmentCardRequest(
         String diagnosis,
         String recommendations,
         String treatment,
-        String doctorNotes
+        String doctorNotes,
+        String vaccineName
 ) {
 }

@@ -4,6 +4,7 @@ import App from "./components/app/app";
 import { Provider } from 'react-redux'
 import { store } from './store'
 import { ErrorMessage } from "./components/error-message/error-message";
+import { NoticeMessage } from "./components/notice-message/notice-message";
 import { checkAuthAction } from "./store/api-actions";
 import './styles/form-controls.css'
 import './styles/theme.css'
@@ -18,6 +19,7 @@ root.render(
     <Provider store={store}>
       <ThemeProvider>
         <ErrorMessage />
+        <NoticeMessage />
         <App/>
       </ThemeProvider>
     </Provider>

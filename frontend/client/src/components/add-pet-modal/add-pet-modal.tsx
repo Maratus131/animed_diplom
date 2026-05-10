@@ -1,7 +1,7 @@
-﻿import * as Dialog from '@radix-ui/react-dialog'
+import * as Dialog from '@radix-ui/react-dialog'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { APIRoute } from '../../const'
-import { api } from '../../services/api'
+import { useAppDispatch } from '../../hooks'
+import { fetchBreedOptionsAction, fetchSpeciesOptionsAction } from '../../store/api-actions'
 import { AddPetFormData, BreedOption, SpeciesOption } from '../../types/pet-info'
 import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './add-pet-modal.css'
@@ -13,6 +13,7 @@ type AddPetModalProps = {
 }
 
 function AddPetModal({ open, onOpenChange, onSubmit }: AddPetModalProps) {
+	const dispatch = useAppDispatch()
 	const CUSTOM_BREED_VALUE = '__custom_breed__'
 	const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 	const [species, setSpecies] = useState<SpeciesOption[]>([])
@@ -53,23 +54,26 @@ function AddPetModal({ open, onOpenChange, onSubmit }: AddPetModalProps) {
 
 		let isMounted = true
 		setIsLoadingSpecies(true)
-		api.get<SpeciesOption[]>(APIRoute.Species)
-			.then(({ data }) => {
+
+		dispatch(fetchSpeciesOptionsAction())
+			.then((resultAction) => {
 				if (!isMounted) {
 					return
 				}
-				setSpecies(data)
-				if (data.length > 0) {
-					setSelectedSpeciesId(data[0].id)
-					setSelectedSpeciesName(data[0].name)
+
+				if (fetchSpeciesOptionsAction.fulfilled.match(resultAction)) {
+					const data = resultAction.payload
+					setSpecies(data)
+					if (data.length > 0) {
+						setSelectedSpeciesId(data[0].id)
+						setSelectedSpeciesName(data[0].name)
+					}
+					return
 				}
-			})
-			.catch(() => {
-				if (isMounted) {
-					setSpecies([])
-					setSelectedSpeciesId(null)
-					setSelectedSpeciesName('')
-				}
+
+				setSpecies([])
+				setSelectedSpeciesId(null)
+				setSelectedSpeciesName('')
 			})
 			.finally(() => {
 				if (isMounted) {
@@ -80,7 +84,7 @@ function AddPetModal({ open, onOpenChange, onSubmit }: AddPetModalProps) {
 		return () => {
 			isMounted = false
 		}
-	}, [open])
+	}, [dispatch, open])
 
 	useEffect(() => {
 		if (!open) {
@@ -102,20 +106,24 @@ function AddPetModal({ open, onOpenChange, onSubmit }: AddPetModalProps) {
 
 		let isMounted = true
 		setIsLoadingBreeds(true)
-		api.get<BreedOption[]>(`${APIRoute.Breeds}?speciesId=${selectedSpeciesId}`)
-			.then(({ data }) => {
-				if (isMounted) {
+
+		dispatch(fetchBreedOptionsAction({ speciesId: selectedSpeciesId }))
+			.then((resultAction) => {
+				if (!isMounted) {
+					return
+				}
+
+				if (fetchBreedOptionsAction.fulfilled.match(resultAction)) {
+					const data = resultAction.payload
 					setBreeds(data)
 					setSelectedBreedName(data[0]?.name ?? '')
 					setCustomBreedName('')
+					return
 				}
-			})
-			.catch(() => {
-				if (isMounted) {
-					setBreeds([])
-					setSelectedBreedName('')
-					setCustomBreedName('')
-				}
+
+				setBreeds([])
+				setSelectedBreedName('')
+				setCustomBreedName('')
 			})
 			.finally(() => {
 				if (isMounted) {
@@ -126,7 +134,7 @@ function AddPetModal({ open, onOpenChange, onSubmit }: AddPetModalProps) {
 		return () => {
 			isMounted = false
 		}
-	}, [selectedSpeciesId])
+	}, [dispatch, selectedSpeciesId])
 
 	const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
 		evt.preventDefault()

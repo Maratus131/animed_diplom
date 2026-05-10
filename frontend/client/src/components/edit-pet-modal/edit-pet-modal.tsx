@@ -1,7 +1,7 @@
-﻿import * as Dialog from '@radix-ui/react-dialog'
+import * as Dialog from '@radix-ui/react-dialog'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { APIRoute } from '../../const'
-import { api } from '../../services/api'
+import { useAppDispatch } from '../../hooks'
+import { fetchBreedOptionsAction, fetchSpeciesOptionsAction } from '../../store/api-actions'
 import { AddPetFormData, BreedOption, PetDtoResponse, SpeciesOption } from '../../types/pet-info'
 import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './edit-pet-modal.css'
@@ -14,6 +14,7 @@ type EditPetModalProps = {
 }
 
 function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) {
+	const dispatch = useAppDispatch()
 	const CUSTOM_BREED_VALUE = '__custom_breed__'
 	const [previewUrl, setPreviewUrl] = useState<string | null>(pet.avatarUrl)
 	const [species, setSpecies] = useState<SpeciesOption[]>([])
@@ -69,25 +70,26 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 
 		let isMounted = true
 		setIsLoadingSpecies(true)
-		api.get<SpeciesOption[]>(APIRoute.Species)
-			.then(({ data }) => {
+
+		dispatch(fetchSpeciesOptionsAction())
+			.then((resultAction) => {
 				if (!isMounted) {
 					return
 				}
 
-				setSpecies(data)
-				const matchedSpecies = data.find((item) => item.id === pet.speciesId) ?? data[0]
+				if (fetchSpeciesOptionsAction.fulfilled.match(resultAction)) {
+					const data = resultAction.payload
+					setSpecies(data)
+					const matchedSpecies = data.find((item) => item.id === pet.speciesId) ?? data[0]
 
-				if (matchedSpecies) {
-					setSelectedSpeciesId(matchedSpecies.id)
-					setSelectedSpeciesName(matchedSpecies.name)
-				} else {
-					setSelectedSpeciesId(null)
-					setSelectedSpeciesName('')
-				}
-			})
-			.catch(() => {
-				if (!isMounted) {
+					if (matchedSpecies) {
+						setSelectedSpeciesId(matchedSpecies.id)
+						setSelectedSpeciesName(matchedSpecies.name)
+					} else {
+						setSelectedSpeciesId(null)
+						setSelectedSpeciesName('')
+					}
+
 					return
 				}
 
@@ -104,7 +106,7 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 		return () => {
 			isMounted = false
 		}
-	}, [open, pet.speciesId])
+	}, [dispatch, open, pet.speciesId])
 
 	useEffect(() => {
 		if (!selectedSpeciesId) {
@@ -116,37 +118,37 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 
 		let isMounted = true
 		setIsLoadingBreeds(true)
-		api.get<BreedOption[]>(`${APIRoute.Breeds}?speciesId=${selectedSpeciesId}`)
-			.then(({ data }) => {
+
+		dispatch(fetchBreedOptionsAction({ speciesId: selectedSpeciesId }))
+			.then((resultAction) => {
 				if (!isMounted) {
 					return
 				}
 
-				setBreeds(data)
+				if (fetchBreedOptionsAction.fulfilled.match(resultAction)) {
+					const data = resultAction.payload
+					setBreeds(data)
 
-				if (isInitialValuesPending) {
-					const matchedBreed = data.find((item) => item.name === pet.breedName)
+					if (isInitialValuesPending) {
+						const matchedBreed = data.find((item) => item.name === pet.breedName)
 
-					if (matchedBreed) {
-						setSelectedBreedName(matchedBreed.name)
-						setCustomBreedName('')
-					} else if (pet.breedName) {
-						setSelectedBreedName(CUSTOM_BREED_VALUE)
-						setCustomBreedName(pet.breedName)
-					} else {
-						setSelectedBreedName(data[0]?.name ?? '')
-						setCustomBreedName('')
+						if (matchedBreed) {
+							setSelectedBreedName(matchedBreed.name)
+							setCustomBreedName('')
+						} else if (pet.breedName) {
+							setSelectedBreedName(CUSTOM_BREED_VALUE)
+							setCustomBreedName(pet.breedName)
+						} else {
+							setSelectedBreedName(data[0]?.name ?? '')
+							setCustomBreedName('')
+						}
+
+						setIsInitialValuesPending(false)
+						return
 					}
 
-					setIsInitialValuesPending(false)
-					return
-				}
-
-				setSelectedBreedName(data[0]?.name ?? '')
-				setCustomBreedName('')
-			})
-			.catch(() => {
-				if (!isMounted) {
+					setSelectedBreedName(data[0]?.name ?? '')
+					setCustomBreedName('')
 					return
 				}
 
@@ -171,7 +173,7 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 		return () => {
 			isMounted = false
 		}
-	}, [isInitialValuesPending, pet.breedName, selectedSpeciesId])
+	}, [dispatch, isInitialValuesPending, pet.breedName, selectedSpeciesId])
 
 	const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
 		evt.preventDefault()
@@ -192,7 +194,7 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 				gender: gender.trim(),
 				sterilized: sterilized === 'true',
 				chipped: chipped === 'true',
-				features: '',
+				features: String(formData.get('features') ?? '').trim(),
 				weight: Number(formData.get('weight') ?? 1),
 				avatar: avatar instanceof File && avatar.size > 0 ? avatar : null,
 			})

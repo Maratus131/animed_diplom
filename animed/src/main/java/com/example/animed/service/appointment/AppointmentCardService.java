@@ -42,6 +42,7 @@ public class AppointmentCardService {
         card.setRecommendations(trimToNull(request.recommendations()));
         card.setTreatment(trimToNull(request.treatment()));
         card.setDoctorNotes(trimToNull(request.doctorNotes()));
+        card.setVaccineName(trimToNull(request.vaccineName()));
         return mapToDto(appointmentCardRepository.save(card));
     }
 
@@ -84,13 +85,15 @@ public class AppointmentCardService {
                 new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime(),
                 appointment.getStatus().name(),
                 appointment.getVisitReason(),
+                appointment.getService() == null ? null : appointment.getService().getName(),
                 appointment.getBotSummary(),
                 card.getComplaints(),
                 card.getInspectionResult(),
                 card.getDiagnosis(),
                 card.getRecommendations(),
                 card.getTreatment(),
-                card.getDoctorNotes()
+                card.getDoctorNotes(),
+                card.getVaccineName()
         );
     }
 

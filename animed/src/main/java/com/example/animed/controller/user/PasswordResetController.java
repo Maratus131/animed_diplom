@@ -18,8 +18,8 @@ public class PasswordResetController {
 
     @PostMapping("/request")
     public ResponseEntity<Void> requestReset(@Valid @RequestBody PasswordResetRequest request) {
-        passwordResetService.requestReset(request.email());
-        return ResponseEntity.ok().build();
+        boolean requested = passwordResetService.requestReset(request.email());
+        return requested ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
     }
 
     @PostMapping("/confirm")
@@ -32,4 +32,3 @@ public class PasswordResetController {
         }
     }
 }
-

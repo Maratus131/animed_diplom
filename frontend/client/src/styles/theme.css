@@ -40,8 +40,7 @@ html[data-theme='dark'] .admin-layout {
   background: #0b1018 !important;
 }
 
-html[data-theme='dark'] :where(
-  .page__container,
+html[data-theme='dark'] :where(.page__container,
   .auth-card,
   .pets-sidebar,
   .services__item,
@@ -57,6 +56,8 @@ html[data-theme='dark'] :where(
   .profile-doctor-appointments,
   .profile-blog,
   .pets-page__empty,
+  .pet-medical-card,
+  .pet-appointment-history,
   .pet-overview__card,
   .pet-gallery__trigger,
   .pet-diary__item,
@@ -77,6 +78,9 @@ html[data-theme='dark'] :where(
   .admin-topbar,
   .admin-topbar__profile-summary,
   .admin-topbar__dropdown,
+  .admin-prompts-page__list,
+  .admin-prompts-page__editor,
+  .add-pet-modal__form,
   .add-pet-modal__content,
   .guest-appointment-request-modal__content,
   .edit-profile-modal__content,
@@ -84,15 +88,13 @@ html[data-theme='dark'] :where(
   .add-diary-note-modal__content,
   .confirm-action-modal__content,
   .header__account-summary,
-  .header__account-dropdown
-) {
+  .header__account-dropdown) {
   background: #111827 !important;
   border-color: rgba(232, 239, 248, 0.14) !important;
   color: #e8eff8 !important;
 }
 
-html[data-theme='dark'] :where(
-  .app-field-input,
+html[data-theme='dark'] :where(.app-field-input,
   .app-field-textarea,
   .app-field-select,
   .header__session-link,
@@ -103,35 +105,37 @@ html[data-theme='dark'] :where(
   .admin-topbar__dropdown-item,
   .admin-page__button--ghost,
   .admin-page__button--danger,
+  .admin-prompts-page__list-item,
   .profile-toolbar__edit-button,
   .pet-overview__edit-button,
   .pet-overview__action,
   .footer__phone-badge,
-  .auth-form__submit
-) {
+  .auth-form__submit) {
   background: #1a232f !important;
   color: #e8eff8 !important;
   border-color: rgba(232, 239, 248, 0.16) !important;
 }
 
-html[data-theme='dark'] :where(
-  .appointment-slots__button,
+html[data-theme='dark'] :where(.appointment-slots__button,
   .appointment-summary__item,
   .appointment-summary__reason,
   .pets-sidebar__item,
   .pets-sidebar__avatar,
+  .pet-medical-card__item,
+  .pet-medical-card__tabs,
+  .pet-appointment-history__item,
+  .pet-appointment-history__empty,
+  .pet-medical-card__empty,
   .hero__button-secondary,
   .pet-gallery__image,
   .profile-doctor-appointments__item,
-  .profile-client-appointments__item
-) {
+  .profile-client-appointments__item) {
   background: #1a232f !important;
   color: #e8eff8 !important;
   border-color: rgba(232, 239, 248, 0.16) !important;
 }
 
-html[data-theme='dark'] :where(
-  .header,
+html[data-theme='dark'] :where(.header,
   .footer,
   .hero,
   .services,
@@ -140,13 +144,11 @@ html[data-theme='dark'] :where(
   .profile-page__main,
   .appointments-page__main,
   .services-management,
-  .admin-page__main
-) :where(h1, h2, h3, h4, p, span, strong, small, label, li, a, button) {
+  .admin-page__main) :where(h1, h2, h3, h4, p, span, strong, small, label, li, a, button) {
   color: #e8eff8 !important;
 }
 
-html[data-theme='dark'] :where(
-  [class*='__title'],
+html[data-theme='dark'] :where([class*='__title'],
   [class*='__name'],
   [class*='__label'],
   [class*='__value'],
@@ -159,14 +161,14 @@ html[data-theme='dark'] :where(
   [class*='__doctor'],
   [class*='__login'],
   [class*='__brand-text'],
-  [class*='__copyright']
-) {
+  [class*='__copyright']) {
   color: #e8eff8 !important;
 }
 
-html[data-theme='dark'] :where(
-  .admin-page__subtitle,
+html[data-theme='dark'] :where(.admin-page__subtitle,
+  html[data-theme='dark'] .app-field-input::placeholder,
   .admin-topbar__breadcrumbs,
+  .services-catalog__description,
   .admin-topbar__profile-meta small,
   .services-management__card p,
   .services-management__list-head p,
@@ -190,25 +192,26 @@ html[data-theme='dark'] :where(
   .profile-sidebar__stats-empty,
   .guest-appointment-request-modal__description,
   .pet-gallery__meta,
-  .pet-diary__new-subtitle
+  .pet-diary__new-subtitle,
 ) {
   color: rgba(232, 239, 248, 0.72) !important;
 }
 
-html[data-theme='dark'] :where(
-  .app-field-input::placeholder,
+html[data-theme='dark'] :where(.app-field-input::placeholder,
   .app-field-textarea::placeholder,
-  .auth-form__input::placeholder
-) {
+  .auth-form__input::placeholder,
+  .app-field-date .ant-picker-input > input::placeholder,
+  .ant-select-selection-placeholder,) {
   color: rgba(232, 239, 248, 0.45) !important;
 }
 
-html[data-theme='dark'] :where(
-  .app-field-input,
+html[data-theme='dark'] :where(.app-field-input,
   .app-field-textarea,
   .app-field-select,
-  .auth-form__input
-) {
+  .auth-form__input,
+  .edit-profile-modal__field input,
+  .add-diary-note-modal__description,
+  .add-diary-note-modal__field) {
   color: #e8eff8 !important;
 }
 
@@ -224,6 +227,138 @@ html[data-theme='dark'] .auth-form__control:focus-within {
 html[data-theme='dark'] .app-field-select option {
   color: #e8eff8;
   background: #111827;
+}
+
+html[data-theme='dark'] :where(.ant-select-selector,
+  .ant-select-dropdown,
+  .ant-select-item,
+  .ant-select-item-option-content,
+  .ant-select-selection-item,
+  .ant-select-arrow,
+  .ant-picker,
+  .ant-picker-dropdown,
+  .ant-picker-panel,
+  .ant-picker-header,
+  .ant-picker-content th,
+  .ant-picker-cell,
+  .ant-picker-time-panel,
+  .ant-picker-time-panel-column,
+  .ant-picker-input > input,
+  .ant-input-number,
+  .ant-input-number-input,
+  .ant-table,
+  .ant-table-container,
+  .ant-table-content,
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td,
+  .ant-table-cell,
+  .ant-table-placeholder,
+  .ant-empty-description) {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] :where(.ant-select-selector,
+  .ant-picker,
+  .ant-input-number,
+  .ant-input-number-input) {
+  background: #1a232f !important;
+  border-color: rgba(232, 239, 248, 0.16) !important;
+}
+
+html[data-theme='dark'] :where(.ant-select-dropdown,
+  .ant-picker-dropdown .ant-picker-panel-container,
+  .ant-picker-panel,
+  .ant-picker-header,
+  .ant-picker-footer,
+  .ant-table,
+  .ant-table-container,
+  .ant-table-content,
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td,
+  .ant-table-placeholder) {
+  background: #111827 !important;
+  border-color: rgba(232, 239, 248, 0.14) !important;
+}
+
+html[data-theme='dark'] .ant-select-item-option-active:not(.ant-select-item-option-selected),
+html[data-theme='dark'] .ant-picker-cell-in-view.ant-picker-cell-hover .ant-picker-cell-inner,
+html[data-theme='dark'] .ant-table-tbody>tr:hover>td,
+html[data-theme='dark'] .admin-prompts-page__list-item:hover {
+  background: rgba(238, 125, 60, 0.12) !important;
+}
+
+html[data-theme='dark'] .ant-select-item-option-selected:not(.ant-select-item-option-disabled),
+html[data-theme='dark'] .admin-prompts-page__list-item--active {
+  background: rgba(238, 125, 60, 0.18) !important;
+  color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .ant-select-open .ant-select-selector,
+html[data-theme='dark'] .ant-select-focused .ant-select-selector,
+html[data-theme='dark'] .ant-picker-focused,
+html[data-theme='dark'] .ant-input-number-focused {
+  border-color: rgba(238, 125, 60, 0.5) !important;
+  box-shadow: 0 0 0 3px rgba(238, 125, 60, 0.16) !important;
+}
+
+html[data-theme='dark'] .ant-picker-suffix,
+html[data-theme='dark'] .ant-picker-prev-icon,
+html[data-theme='dark'] .ant-picker-next-icon,
+html[data-theme='dark'] .ant-picker-super-prev-icon,
+html[data-theme='dark'] .ant-picker-super-next-icon,
+html[data-theme='dark'] .ant-select-clear,
+html[data-theme='dark'] .ant-select-arrow,
+html[data-theme='dark'] .ant-input-number-handler {
+  color: rgba(232, 239, 248, 0.72) !important;
+}
+
+html[data-theme='dark'] .ant-picker-cell-disabled::before,
+html[data-theme='dark'] .ant-picker-cell-disabled .ant-picker-cell-inner {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme='dark'] .ant-picker-header button:hover,
+html[data-theme='dark'] .ant-picker-year-btn:hover,
+html[data-theme='dark'] .ant-picker-month-btn:hover {
+  color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner,
+html[data-theme='dark'] .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
+html[data-theme='dark'] .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+  background: #ee7d3c !important;
+}
+
+html[data-theme='dark'] .ant-picker-cell-in-view.ant-picker-cell-today .ant-picker-cell-inner::before {
+  border-color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .ant-table-thead>tr>th {
+  color: rgba(232, 239, 248, 0.72) !important;
+}
+
+html[data-theme='dark'] .ant-table-tbody>tr>td,
+html[data-theme='dark'] .ant-table-thead>tr>th {
+  border-color: rgba(232, 239, 248, 0.12) !important;
+}
+
+html[data-theme='dark'] .admin-prompts-page__editor-head {
+  border-color: rgba(232, 239, 248, 0.12) !important;
+}
+
+html[data-theme='dark'] .admin-prompts-page__textarea,
+html[data-theme='dark'] .admin-prompts-page__name,
+html[data-theme='dark'] .add-pet-modal__form :where(label, span, b, small) {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .admin-topbar__profile-meta strong {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .chat-bot-widget__panel,
+html[data-theme='dark'] .chat-bot-widget__panel :where(textarea, button, h3, p, span, div) {
+  font-family: inherit !important;
 }
 
 html[data-theme='dark'] .header__nav-link:hover,
@@ -313,6 +448,72 @@ html[data-theme='dark'] .pet-gallery__overlay span {
   color: #e8eff8 !important;
 }
 
+html[data-theme='dark'] .pet-medical-card {
+  background: linear-gradient(180deg, #111827 0%, #0f1724 100%) !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__tab {
+  color: rgba(232, 239, 248, 0.82) !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__tab.is-active {
+  background: #ee7d3c !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__summary:hover,
+html[data-theme='dark'] .pet-medical-card__summary:focus-visible,
+html[data-theme='dark'] .pet-appointment-history__toggle:hover,
+html[data-theme='dark'] .pet-appointment-history__toggle:focus-visible {
+  background: rgba(238, 125, 60, 0.08) !important;
+  outline: none;
+}
+
+html[data-theme='dark'] .pet-medical-card__chevron {
+  background: rgba(238, 125, 60, 0.16) !important;
+  color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__details p,
+html[data-theme='dark'] .pet-appointment-history__toggle,
+html[data-theme='dark'] .pet-appointment-history__status {
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__details strong {
+  color: #ffbe98 !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__badge--active {
+  background: rgba(34, 197, 94, 0.18) !important;
+  color: #bbf7d0 !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__badge--warning {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fde68a !important;
+}
+
+html[data-theme='dark'] .pet-medical-card__badge--danger {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fecaca !important;
+}
+
+html[data-theme='dark'] .pet-appointment-history__status--planned {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #bfdbfe !important;
+}
+
+html[data-theme='dark'] .pet-appointment-history__status--completed {
+  background: rgba(34, 197, 94, 0.18) !important;
+  color: #bbf7d0 !important;
+}
+
+html[data-theme='dark'] .pet-appointment-history__status--cancelled {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fecaca !important;
+}
+
 html[data-theme='dark'] .guest-appointment-request-modal__success {
   background: rgba(22, 163, 74, 0.14) !important;
   border-color: rgba(74, 222, 128, 0.35) !important;
@@ -361,4 +562,58 @@ html[data-theme='dark'] .admin-layout .admin-page__doctor-photo-preview--placeho
   background: rgba(232, 239, 248, 0.06) !important;
   color: #e8eff8 !important;
   border-color: rgba(232, 239, 248, 0.24) !important;
+}
+
+html[data-theme='dark'] .app-field-date.ant-picker {
+  background: #1a232f !important;
+  border-color: rgba(232, 239, 248, 0.16) !important;
+  color: #e8eff8 !important;
+}
+
+html[data-theme='dark'] .appointments-page__panel .app-field-textarea::placeholder {
+  color: rgba(232, 239, 248, 0.45) !important;
+  opacity: 1;
+}
+
+html[data-theme='dark'] .appointments-page__panel .app-field-date.ant-picker .ant-picker-input > input::placeholder {
+  color: rgba(232, 239, 248, 0.45) !important;
+  opacity: 1;
+}
+
+html[data-theme='dark'] .admin-dashboard-page__card,
+html[data-theme='dark'] .admin-dashboard-page__panel,
+html[data-theme='dark'] .admin-dashboard-page__empty,
+html[data-theme='dark'] .admin-dashboard-page__metric,
+html[data-theme='dark'] .admin-dashboard-page__status-row,
+html[data-theme='dark'] .admin-dashboard-page__doctor-row {
+  background: #1d2433;
+  border-color: rgba(154, 166, 190, 0.18);
+  box-shadow: none;
+}
+
+html[data-theme='dark'] .admin-dashboard-page__card--accent {
+  background: linear-gradient(135deg, rgba(160, 121, 255, 0.18), rgba(111, 163, 255, 0.14)), #1d2433;
+}
+
+html[data-theme='dark'] .admin-dashboard-page__card-label,
+html[data-theme='dark'] .admin-dashboard-page__metric span,
+html[data-theme='dark'] .admin-dashboard-page__doctor-meta span,
+html[data-theme='dark'] .admin-dashboard-page__empty p,
+html[data-theme='dark'] .admin-dashboard-page__empty-text,
+html[data-theme='dark'] .admin-dashboard-page__status-row span {
+  color: #aeb7cc;
+}
+
+html[data-theme='dark'] .admin-dashboard-page__card-value,
+html[data-theme='dark'] .admin-dashboard-page__panel-title,
+html[data-theme='dark'] .admin-dashboard-page__empty h2,
+html[data-theme='dark'] .admin-dashboard-page__metric strong,
+html[data-theme='dark'] .admin-dashboard-page__status-row strong,
+html[data-theme='dark'] .admin-dashboard-page__doctor-meta strong {
+  color: #f5f7ff;
+}
+
+html[data-theme='dark'] .admin-dashboard-page__doctor-rank {
+  background: rgba(160, 121, 255, 0.22);
+  color: #d9c8ff;
 }

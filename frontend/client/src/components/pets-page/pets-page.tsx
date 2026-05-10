@@ -1,41 +1,39 @@
-import { Navigate } from 'react-router-dom'
+﻿import { Navigate } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import AddDiaryNoteModal from '../add-diary-note-modal/add-diary-note-modal'
 import AppFooter from '../app-footer/app-footer'
 import AppHeader from '../app-header/app-header'
 import AddPetModal from '../add-pet-modal/add-pet-modal'
-import ConfirmActionModal from '../confirm-action-modal/confirm-action-modal'
 import EditPetModal from '../edit-pet-modal/edit-pet-modal'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
+import PetAppointmentHistory from '../pet-appointment-history/pet-appointment-history'
 import PetDiary from '../pet-diary/pet-diary'
 import PetGallery from '../pet-gallery/pet-gallery'
+import PetMedicalCard from '../pet-medical-card/pet-medical-card'
 import PetOverview from '../pet-overview/pet-overview'
 import { PetSectionTabs } from '../pet-section-tabs/pet-section-tabs'
 import PetsSidebar from '../pets-sidebar/pets-sidebar'
-import VetHistory from '../vet-history/vet-history'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import {
 	addDiaryNoteAction,
 	addPetPhotosAction,
-	cancelAppointmentAction,
 	createPetAction,
 	deletePetPhotoAction,
-	fetchClientAppointmentsAction,
 	fetchDiaryNotesAction,
+	fetchPetMedicalCardAction,
 	fetchPetPhotosAction,
 	fetchPetsInfoAction,
 	updatePetAction,
 } from '../../store/api-actions'
 import {
-	getClientAppointments,
-	getClientAppointmentsLoading,
 	getPetGalleryLoading,
 	getPetsInfo,
 	getPetsInfoLoading,
 	getUserData,
 } from '../../store/selectors'
-import { AddDiaryNoteFormData, AddPetFormData, PetDtoResponse } from '../../types/pet-info'
+import type { AddDiaryNoteFormData, AddPetFormData, PetDtoResponse } from '../../types/pet-info'
+import type { PetMedicalCardDto } from '../../types/pet-medical-card'
 import { isAdminUser, isDoctorUser } from '../../utils/routing'
 import './pets-page.css'
 
@@ -45,35 +43,24 @@ function PetsPage() {
 	const pets = useAppSelector(getPetsInfo)
 	const isPetsLoading = useAppSelector(getPetsInfoLoading)
 	const isPetGalleryLoading = useAppSelector(getPetGalleryLoading)
-	const clientAppointments = useAppSelector(getClientAppointments)
-	const isClientAppointmentsLoading = useAppSelector(getClientAppointmentsLoading)
+	const diaryNotes = useAppSelector((state) => state.diaryNotes)
+	const isDiaryLoading = useAppSelector((state) => state.isDiaryLoading)
+
 	const [selectedPetId, setSelectedPetId] = useState<string | null>(null)
 	const [isAddPetOpen, setIsAddPetOpen] = useState(false)
 	const [isEditPetOpen, setIsEditPetOpen] = useState(false)
 	const [isAddDiaryNoteOpen, setIsAddDiaryNoteOpen] = useState(false)
-	const [isCancelAppointmentModalOpen, setIsCancelAppointmentModalOpen] = useState(false)
-	const [cancelAppointmentId, setCancelAppointmentId] = useState<string | null>(null)
-	const [isCancelSubmitting, setIsCancelSubmitting] = useState(false)
-	const [sectionMode, setSectionMode] = useState<'diary' | 'history'>('diary')
-
-	const diaryNotes = useAppSelector((state) => state.diaryNotes)
-	const isDiaryLoading = useAppSelector((state) => state.isDiaryLoading)
+	const [sectionMode, setSectionMode] = useState<'diary' | 'medical'>('diary')
+	const [medicalCard, setMedicalCard] = useState<PetMedicalCardDto | null>(null)
+	const [isMedicalCardLoading, setIsMedicalCardLoading] = useState(false)
 
 	useEffect(() => {
 		const clientId = user?.client_id
 		if (!clientId) {
 			return
 		}
+
 		dispatch(fetchPetsInfoAction(clientId))
-	}, [dispatch, user?.client_id])
-
-	useEffect(() => {
-		const clientId = user?.client_id
-		if (!clientId) {
-			return
-		}
-
-		dispatch(fetchClientAppointmentsAction(clientId))
 	}, [dispatch, user?.client_id])
 
 	useEffect(() => {
@@ -102,95 +89,29 @@ function PetsPage() {
 		if (!petId) {
 			return
 		}
-		void dispatch(fetchDiaryNotesAction(petId))
-	}, [dispatch, activePet?.id])
 
-	const appointmentVisits = useMemo(() => {
+		void dispatch(fetchDiaryNotesAction(petId))
+	}, [activePet?.id, dispatch])
+
+	useEffect(() => {
 		const petId = activePet?.id
 		if (!petId) {
-			return []
+			setMedicalCard(null)
+			return
 		}
 
-		const statusToMeta = (statusRaw: string, isWalkIn: boolean) => {
-			const normalized = statusRaw?.toUpperCase?.() ?? String(statusRaw).toUpperCase()
-
-			if (isWalkIn) {
-				if (normalized === 'NEW' || normalized === 'CONFIRMED') {
-					return { tone: 'planned' as const, label: 'Экстренный' }
+		setIsMedicalCardLoading(true)
+		dispatch(fetchPetMedicalCardAction({ petId }))
+			.then((resultAction) => {
+				if (fetchPetMedicalCardAction.fulfilled.match(resultAction)) {
+					setMedicalCard(resultAction.payload)
+					return
 				}
-				if (normalized === 'COMPLETED') {
-					return { tone: 'completed' as const, label: 'Экстренный' }
-				}
-				if (normalized === 'CANCELLED') {
-					return { tone: 'cancelled' as const, label: 'Экстренный' }
-				}
-			}
 
-			if (normalized === 'NEW' || normalized === 'CONFIRMED') {
-				return { tone: 'planned' as const, label: 'Запланирован' }
-			}
-			if (normalized === 'COMPLETED') {
-				return { tone: 'completed' as const, label: 'Завершен' }
-			}
-			if (normalized === 'CANCELLED') {
-				return { tone: 'cancelled' as const, label: 'Отменен' }
-			}
-			return { tone: 'unknown' as const, label: normalized || 'Неизвестно' }
-		}
-
-		return clientAppointments
-			.filter((appointment) => appointment.pet_id === petId)
-			.map((appointment) => {
-				const meta = statusToMeta(appointment.status, Boolean(appointment.walk_in))
-				const date = new Date(appointment.datetime)
-				const datetimeMs = Number.isNaN(date.getTime()) ? undefined : date.getTime()
-
-				const dateLabel = datetimeMs
-					? date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-					: appointment.datetime
-
-				const vetName = `${appointment.doctor_last_name} ${appointment.doctor_first_name}`.trim() || '-'
-
-				return {
-					id: appointment.id,
-					date: dateLabel,
-					vetName,
-					notes: appointment.visit_reason,
-					statusLabel: meta.label,
-					statusTone: meta.tone,
-					datetimeMs,
-				}
+				setMedicalCard(null)
 			})
-			.sort((a, b) => (b.datetimeMs ?? 0) - (a.datetimeMs ?? 0))
-	}, [activePet?.id, clientAppointments])
-
-	const handleCancelAppointment = (appointmentId: string) => {
-		setCancelAppointmentId(appointmentId)
-		setIsCancelAppointmentModalOpen(true)
-	}
-
-	const handleCancelAppointmentConfirm = async () => {
-		if (!cancelAppointmentId) {
-			return
-		}
-
-		const clientId = user?.client_id
-		if (!clientId) {
-			return
-		}
-
-		setIsCancelSubmitting(true)
-		try {
-			const resultAction = await dispatch(cancelAppointmentAction({ appointmentId: cancelAppointmentId }))
-			if (cancelAppointmentAction.fulfilled.match(resultAction)) {
-				setIsCancelAppointmentModalOpen(false)
-				setCancelAppointmentId(null)
-				dispatch(fetchClientAppointmentsAction(clientId))
-			}
-		} finally {
-			setIsCancelSubmitting(false)
-		}
-	}
+			.finally(() => setIsMedicalCardLoading(false))
+	}, [activePet?.id, dispatch])
 
 	if (!user || isPetsLoading) {
 		return <LoadingSpinner />
@@ -291,10 +212,12 @@ function PetsPage() {
 							onSelectPet={setSelectedPetId}
 							onAddPet={() => setIsAddPetOpen(true)}
 						/>
+
 						{activePet ? (
 							<section className="pets-page__content">
 								<PetOverview pet={activePet} onEditPet={() => setIsEditPetOpen(true)} />
 								<PetSectionTabs mode={sectionMode} onModeChange={setSectionMode} />
+
 								{sectionMode === 'diary' ? (
 									<div className="pets-page__bottom">
 										<PetDiary
@@ -313,11 +236,17 @@ function PetsPage() {
 										/>
 									</div>
 								) : (
-									<VetHistory
-										visits={appointmentVisits}
-										isLoading={isClientAppointmentsLoading}
-										onCancelVisit={handleCancelAppointment}
-									/>
+									<div className="pets-page__medical">
+										<PetMedicalCard
+											visits={medicalCard?.visits ?? []}
+											vaccinations={medicalCard?.vaccinations ?? []}
+											isLoading={isMedicalCardLoading}
+										/>
+										<PetAppointmentHistory
+											history={medicalCard?.history ?? []}
+											isLoading={isMedicalCardLoading}
+										/>
+									</div>
 								)}
 							</section>
 						) : (
@@ -328,8 +257,10 @@ function PetsPage() {
 						)}
 					</div>
 				</main>
+
 				<AddPetModal open={isAddPetOpen} onOpenChange={setIsAddPetOpen} onSubmit={handleAddPetSubmit} />
-				{activePet && (
+
+				{activePet ? (
 					<EditPetModal
 						key={`${activePet.id}-${isEditPetOpen ? 'open' : 'closed'}`}
 						open={isEditPetOpen}
@@ -337,29 +268,16 @@ function PetsPage() {
 						onOpenChange={setIsEditPetOpen}
 						onSubmit={handleEditPetSubmit}
 					/>
-				)}
-				{activePet && (
+				) : null}
+
+				{activePet ? (
 					<AddDiaryNoteModal
 						open={isAddDiaryNoteOpen}
 						onOpenChange={setIsAddDiaryNoteOpen}
 						onSubmit={handleAddDiaryNoteSubmit}
 					/>
-				)}
-				<ConfirmActionModal
-					open={isCancelAppointmentModalOpen}
-					onOpenChange={(open) => {
-						setIsCancelAppointmentModalOpen(open)
-						if (!open) {
-							setCancelAppointmentId(null)
-						}
-					}}
-					title="Отменить запись?"
-					description="Вы уверены, что хотите отменить запись на прием?"
-					confirmText="Отменить запись"
-					cancelText="Назад"
-					isLoading={isCancelSubmitting}
-					onConfirm={handleCancelAppointmentConfirm}
-				/>
+				) : null}
+
 				<AppFooter />
 			</div>
 		</div>

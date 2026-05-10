@@ -1,7 +1,9 @@
 package com.example.animed.controller.admin;
 
+import com.example.animed.dto.admin.AdminDashboardStatsDto;
 import com.example.animed.dto.doctor.DoctorSlotDtoResponse;
 import com.example.animed.dto.doctor.GenerateDoctorSlotsRequest;
+import com.example.animed.service.admin.AdminStatisticsService;
 import com.example.animed.service.doctor.DoctorSlotService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,12 @@ import java.util.UUID;
 public class AdminController {
 
     private final DoctorSlotService doctorSlotService;
+    private final AdminStatisticsService adminStatisticsService;
+
+    @GetMapping("/statistics")
+    public ResponseEntity<AdminDashboardStatsDto> getDashboardStats() {
+        return ResponseEntity.ok(adminStatisticsService.getDashboardStats());
+    }
 
     @PostMapping("/doctors/{doctorId}/generate-slots")
     public ResponseEntity<List<DoctorSlotDtoResponse>> generateSlots(

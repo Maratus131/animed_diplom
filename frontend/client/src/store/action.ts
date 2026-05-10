@@ -7,11 +7,16 @@ import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/docto
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 import { ServiceCatalogDto } from "../types/service";
+import { AdminDashboardStatsDto } from "../types/admin-statistics";
 import type { ChatServiceRecommendation } from "../types/chat";
 import type { ChatAction } from "../types/chat";
 
 const setError = createAction('setError', (error: string | null) => ({
     payload: error
+}));
+
+const setNotice = createAction('setNotice', (notice: string | null) => ({
+    payload: notice
 }));
 
 const setAuthorizationStatus = createAction(
@@ -49,6 +54,8 @@ const setDoctorScheduleOverrides = createAction<DoctorScheduleOverrideDto[]>('do
 const setDoctorScheduleOverridesLoading = createAction<boolean>('doctors/setDoctorScheduleOverridesLoading');
 const setAdminUsers = createAction<AdminUserOption[]>('admin/setAdminUsers');
 const setAdminUsersLoading = createAction<boolean>('admin/setAdminUsersLoading');
+const setAdminDashboardStats = createAction<AdminDashboardStatsDto | null>('admin/setAdminDashboardStats');
+const setAdminDashboardStatsLoading = createAction<boolean>('admin/setAdminDashboardStatsLoading');
 const setSpecializations = createAction<SpecializationOption[]>('admin/setSpecializations');
 const setSpecializationsLoading = createAction<boolean>('admin/setSpecializationsLoading');
 const setServices = createAction<ServiceCatalogDto[]>('services/setServices');
@@ -82,6 +89,7 @@ export type ChatItem =
 export {
     setAuthorizationStatus,
     setError,
+    setNotice,
     setUserData,
     setClientInfo,
     setClientInfoLoading,
@@ -107,6 +115,8 @@ export {
     setDoctorScheduleOverridesLoading,
     setAdminUsers,
     setAdminUsersLoading,
+    setAdminDashboardStats,
+    setAdminDashboardStatsLoading,
     setSpecializations,
     setSpecializationsLoading,
     setServices,

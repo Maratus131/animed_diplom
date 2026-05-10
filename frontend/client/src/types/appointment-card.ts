@@ -26,6 +26,7 @@ export type AppointmentCardDto = {
 	appointment_datetime: string
 	appointment_status: string
 	appointment_visit_reason: string
+	service_name: string | null
 
 	bot_summary: string | null
 	complaints: string | null
@@ -34,6 +35,7 @@ export type AppointmentCardDto = {
 	recommendations: string | null
 	treatment: string | null
 	doctor_notes: string | null
+	vaccine_name: string | null
 }
 
 export type UpdateAppointmentCardPayload = {
@@ -43,4 +45,5 @@ export type UpdateAppointmentCardPayload = {
 	recommendations?: string | null
 	treatment?: string | null
 	doctor_notes?: string | null
+	vaccine_name?: string | null
 }

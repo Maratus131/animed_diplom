@@ -1,5 +1,4 @@
-﻿import { useState } from 'react'
-import { APIRoute } from '../../const'
+import { useState } from 'react'
 import AppFooter from '../../components/app-footer/app-footer'
 import AppHeader from '../../components/app-header/app-header'
 import ChatBotWidget from '../../components/chat-bot-widget/chat-bot-widget'
@@ -7,16 +6,18 @@ import GuestAppointmentRequestModal, { GuestAppointmentRequestPayload } from '..
 import FeaturesSection from '../../components/sections/features-section'
 import HeroSection from '../../components/sections/hero-section'
 import ServicesSection from '../../components/sections/services-section'
-import { api } from '../../services/api'
+import { useAppDispatch } from '../../hooks'
+import { createGuestAppointmentRequestAction } from '../../store/api-actions'
 
 function MainPage() {
+	const dispatch = useAppDispatch()
 	const [isRequestModalOpen, setIsRequestModalOpen] = useState(false)
 
 	const handleGuestRequestSubmit = async (payload: GuestAppointmentRequestPayload) => {
-		await api.post(APIRoute.GuestAppointmentRequests, {
+		await dispatch(createGuestAppointmentRequestAction({
 			full_name: payload.fullName,
 			phone_number: payload.phoneNumber,
-		})
+		}))
 	}
 
 	return (
@@ -45,3 +46,4 @@ function MainPage() {
 }
 
 export default MainPage
+

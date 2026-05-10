@@ -29,12 +29,14 @@ public record AppointmentCardDtoResponse(
         LocalDateTime appointmentDatetime,
         String appointmentStatus,
         String appointmentVisitReason,
+        String serviceName,
         String botSummary,
         String complaints,
         String inspectionResult,
         String diagnosis,
         String recommendations,
         String treatment,
-        String doctorNotes
+        String doctorNotes,
+        String vaccineName
 ) {
 }

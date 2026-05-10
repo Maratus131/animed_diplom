@@ -1,7 +1,7 @@
 import { createReducer } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { AuthorizationStatus } from "../const";
-import { resetAppState, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setDoctorInfo, setDoctorInfoLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
+import { resetAppState, setAdminDashboardStats, setAdminDashboardStatsLoading, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setDoctorInfo, setDoctorInfoLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
 import { AppointmentDto, DoctorSlotDto } from "../types/appointment";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { UserData } from "../types/user-data";
@@ -9,6 +9,7 @@ import { ClientInfo } from "../types/client-info";
 import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 import { ServiceCatalogDto } from "../types/service";
+import { AdminDashboardStatsDto } from "../types/admin-statistics";
 import type { ChatItem } from "./action";
 import {
   addChatItem,
@@ -19,10 +20,12 @@ import {
   setChatSending,
   setChatSessionId,
 } from "./action";
+import { setNotice } from "./action";
 
 export type InitialState = {
   authorizationStatus: AuthorizationStatusType;
   error: string | null;
+  notice: string | null;
   userData: UserData | null;
   clientInfo: ClientInfo | null;
   isClientInfoLoading: boolean;
@@ -47,6 +50,8 @@ export type InitialState = {
   isDoctorScheduleOverridesLoading: boolean;
   adminUsers: AdminUserOption[];
   isAdminUsersLoading: boolean;
+  adminDashboardStats: AdminDashboardStatsDto | null;
+  isAdminDashboardStatsLoading: boolean;
   specializations: SpecializationOption[];
   isSpecializationsLoading: boolean;
   services: ServiceCatalogDto[];
@@ -61,6 +66,7 @@ export type InitialState = {
 const initialState: InitialState = {
   authorizationStatus: AuthorizationStatus.Unknown,
   error: null,
+  notice: null,
   userData: null,
   clientInfo: null,
   isClientInfoLoading: false,
@@ -85,6 +91,8 @@ const initialState: InitialState = {
   isDoctorScheduleOverridesLoading: false,
   adminUsers: [],
   isAdminUsersLoading: false,
+  adminDashboardStats: null,
+  isAdminDashboardStatsLoading: false,
   specializations: [],
   isSpecializationsLoading: false,
   services: [],
@@ -101,6 +109,9 @@ const reducer = createReducer(initialState, (builder) => {
     .addCase(resetAppState, () => initialState)
     .addCase(setError, (state, action) => {
       state.error = action.payload;
+    })
+    .addCase(setNotice, (state, action) => {
+      state.notice = action.payload;
     })
     .addCase(setAuthorizationStatus, (state, action) => {
       state.authorizationStatus = action.payload;
@@ -186,6 +197,12 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setAdminUsersLoading, (state, action) => {
       state.isAdminUsersLoading = action.payload;
+    })
+    .addCase(setAdminDashboardStats, (state, action) => {
+      state.adminDashboardStats = action.payload;
+    })
+    .addCase(setAdminDashboardStatsLoading, (state, action) => {
+      state.isAdminDashboardStatsLoading = action.payload;
     })
     .addCase(setSpecializations, (state, action) => {
       state.specializations = action.payload;
