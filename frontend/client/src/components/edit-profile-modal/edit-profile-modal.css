@@ -48,20 +48,9 @@
     color: rgb(49, 72, 99);
 }
 
-.edit-profile-modal__field input {
+.edit-profile-modal__field .app-field-input {
     height: 42px;
-    border: 1px solid #cbd5e1;
     border-radius: 10px;
-    padding: 0 12px;
-    font-size: 14px;
-    color: rgb(49, 72, 99);
-    background: #fff;
-}
-
-.edit-profile-modal__field input:focus {
-    border-color: rgb(49, 72, 99);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    outline: none;
 }
 
 .edit-profile-modal__actions {

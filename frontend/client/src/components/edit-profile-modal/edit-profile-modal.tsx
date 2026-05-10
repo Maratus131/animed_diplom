@@ -49,22 +49,22 @@ function EditProfileModal({
                     <form className="edit-profile-modal__form" onSubmit={handleSubmit}>
                         <label className="edit-profile-modal__field">
                             <span>Имя</span>
-                            <input name="first_name" defaultValue={first_name} placeholder="Имя" />
+                            <input className="app-field-input" name="first_name" defaultValue={first_name} placeholder="Имя" />
                         </label>
 
                         <label className="edit-profile-modal__field">
                             <span>Фамилия</span>
-                            <input name="last_name" defaultValue={last_name} placeholder="Фамилия" />
+                            <input className="app-field-input" name="last_name" defaultValue={last_name} placeholder="Фамилия" />
                         </label>
 
                         <label className="edit-profile-modal__field">
                             <span>Email</span>
-                            <input name="email" type="email" defaultValue={email} placeholder="Email" />
+                            <input className="app-field-input" name="email" type="email" defaultValue={email} placeholder="Email" />
                         </label>
 
                         <label className="edit-profile-modal__field">
                             <span>Телефон</span>
-                            <input name="phone_number" defaultValue={phone} placeholder="Телефон" />
+                            <input className="app-field-input" name="phone_number" defaultValue={phone} placeholder="Телефон" />
                         </label>
 
                         <div className="edit-profile-modal__actions">

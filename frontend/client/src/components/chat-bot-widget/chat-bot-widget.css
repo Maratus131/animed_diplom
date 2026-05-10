@@ -67,6 +67,7 @@
   transform: translateY(10px) scale(0.94);
   transition: opacity 180ms ease, transform 180ms ease;
   pointer-events: none;
+  font-family: inherit;
 }
 
 .chat-bot-widget__panel--open {
@@ -291,6 +292,7 @@
   font-size: 14px;
   line-height: 1.35;
   outline: none;
+  font-family: inherit;
 }
 
 .chat-bot-widget__input:focus {
