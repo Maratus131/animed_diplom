@@ -23,11 +23,17 @@ public class IntentService {
     private final JsonHelper jsonHelper;
 
     public IntentResult detect(String message) {
+        return detect(message, message, false);
+    }
+
+    public IntentResult detect(String message, String dialogContext, boolean isAuthenticated) {
 
         String template = promptService.load("intent.txt");
 
         String prompt = promptService.apply(template, Map.of(
-                "message", message
+                "message", safe(message),
+                "dialog_context", safe(dialogContext),
+                "auth_state", isAuthenticated ? "authenticated" : "guest"
         ));
 
         String raw = gigaChatService.ask(prompt, "");
@@ -58,5 +64,9 @@ public class IntentService {
                     "Unknown intent: " + result.getIntent()
             );
         }
+    }
+
+    private String safe(String value) {
+        return value == null ? "" : value;
     }
 }

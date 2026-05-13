@@ -169,6 +169,7 @@ function AdminShell({ title, subtitle, children }: AdminShellProps) {
     { label: 'Клиенты', to: AppRoute.AdminClients, icon: <SidebarIconClients /> },
     { label: 'Приемы', to: AppRoute.AdminAppointments, icon: <SidebarIconAppointments /> },
     { label: 'Запись', to: AppRoute.AdminBooking, icon: <SidebarIconAppointments /> },
+    { label: 'Заявки', to: AppRoute.AdminGuestRequests, icon: <SidebarIconAppointments /> },
   ]
 
   // const financeItems: SidebarItem[] = [

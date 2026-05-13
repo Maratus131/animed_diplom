@@ -1,0 +1,187 @@
+.admin-guest-requests-page {
+	display: contents;
+}
+
+.admin-guest-requests-page__summary {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 14px;
+}
+
+.admin-guest-requests-page__summary-card,
+.admin-guest-requests-page__panel,
+.admin-guest-requests-page__card,
+.admin-guest-requests-page__empty {
+	border: 1px solid rgba(15, 23, 42, 0.08);
+	background: #ffffff;
+	box-shadow: 0 16px 34px rgba(15, 23, 42, 0.07);
+}
+
+.admin-guest-requests-page__summary-card {
+	border-radius: 20px;
+	padding: 18px;
+	display: grid;
+	gap: 8px;
+}
+
+.admin-guest-requests-page__summary-card span,
+.admin-guest-requests-page__panel-head p,
+.admin-guest-requests-page__meta,
+.admin-guest-requests-page__comment span,
+.admin-guest-requests-page__empty p,
+.admin-guest-requests-page__processed-text {
+	color: #6b7280;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.admin-guest-requests-page__summary-card strong {
+	color: #314863;
+	font-size: 30px;
+	line-height: 1;
+}
+
+.admin-guest-requests-page__panel {
+	border-radius: 24px;
+	padding: 22px;
+	display: grid;
+	gap: 18px;
+}
+
+.admin-guest-requests-page__panel-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.admin-guest-requests-page__panel-head h2,
+.admin-guest-requests-page__empty h3 {
+	margin: 0;
+	color: #314863;
+}
+
+.admin-guest-requests-page__panel-head p,
+.admin-guest-requests-page__empty p {
+	margin: 6px 0 0;
+}
+
+.admin-guest-requests-page__list {
+	display: grid;
+	gap: 14px;
+}
+
+.admin-guest-requests-page__card {
+	border-radius: 18px;
+	padding: 18px;
+	display: grid;
+	gap: 14px;
+}
+
+.admin-guest-requests-page__card--processed {
+	background: #fbfcfd;
+}
+
+.admin-guest-requests-page__person {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.admin-guest-requests-page__person strong {
+	color: #314863;
+	font-size: 18px;
+}
+
+.admin-guest-requests-page__meta {
+	margin: 5px 0 0;
+}
+
+.admin-guest-requests-page__badge {
+	border-radius: 999px;
+	padding: 5px 10px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.admin-guest-requests-page__badge--new {
+	background: rgba(238, 125, 60, 0.14);
+	color: #c65e25;
+}
+
+.admin-guest-requests-page__badge--processed {
+	background: rgba(34, 197, 94, 0.14);
+	color: #15803d;
+}
+
+.admin-guest-requests-page__comment {
+	display: grid;
+	gap: 8px;
+}
+
+.admin-guest-requests-page__comment textarea {
+	width: 100%;
+	min-height: 92px;
+	resize: vertical;
+}
+
+.admin-guest-requests-page__actions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.admin-guest-requests-page__empty {
+	border-radius: 18px;
+	padding: 24px;
+	text-align: center;
+}
+
+html[data-theme='dark'] .admin-guest-requests-page__summary-card,
+html[data-theme='dark'] .admin-guest-requests-page__panel,
+html[data-theme='dark'] .admin-guest-requests-page__card,
+html[data-theme='dark'] .admin-guest-requests-page__empty {
+	background: #1d2433;
+	border-color: rgba(154, 166, 190, 0.18);
+	box-shadow: none;
+}
+
+html[data-theme='dark'] .admin-guest-requests-page__card--processed {
+	background: #18202e;
+}
+
+html[data-theme='dark'] .admin-guest-requests-page__summary-card span,
+html[data-theme='dark'] .admin-guest-requests-page__panel-head p,
+html[data-theme='dark'] .admin-guest-requests-page__meta,
+html[data-theme='dark'] .admin-guest-requests-page__comment span,
+html[data-theme='dark'] .admin-guest-requests-page__empty p,
+html[data-theme='dark'] .admin-guest-requests-page__processed-text {
+	color: #aeb7cc;
+}
+
+html[data-theme='dark'] .admin-guest-requests-page__summary-card strong,
+html[data-theme='dark'] .admin-guest-requests-page__panel-head h2,
+html[data-theme='dark'] .admin-guest-requests-page__empty h3,
+html[data-theme='dark'] .admin-guest-requests-page__person strong {
+	color: #f5f7ff;
+}
+
+html[data-theme='dark'] .admin-guest-requests-page__badge--new {
+	background: rgba(238, 125, 60, 0.18);
+	color: #ffbe98;
+}
+
+html[data-theme='dark'] .admin-guest-requests-page__badge--processed {
+	background: rgba(34, 197, 94, 0.18);
+	color: #bbf7d0;
+}
+
+@media (max-width: 760px) {
+	.admin-guest-requests-page__panel-head {
+		flex-direction: column;
+	}
+
+	.admin-guest-requests-page__panel-head .admin-page__button {
+		width: 100%;
+	}
+}

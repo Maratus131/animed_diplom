@@ -30,6 +30,9 @@ public class GuestAppointmentRequest {
     @Column(name = "phone_number", nullable = false, length = 32)
     private String phoneNumber;
 
+    @Column(name = "admin_comment", length = 1000)
+    private String adminComment;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private GuestAppointmentRequestStatus status;

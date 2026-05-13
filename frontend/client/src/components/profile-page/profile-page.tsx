@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import AppFooter from '../app-footer/app-footer'
 import AppHeader from '../app-header/app-header'
+import ConfirmActionModal from '../confirm-action-modal/confirm-action-modal'
 import EditProfileModal from '../edit-profile-modal/edit-profile-modal'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
 import ProfileBaseInfo from './profile-base-info/profile-base-info'
@@ -12,7 +13,7 @@ import ProfileSidebar from './profile-sidebar/profile-sidebar'
 import ProfileToolbar from './profile-toolbar/profile-toolbar'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchDoctorInfoAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-actions'
+import { cancelAppointmentAction, fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchDoctorInfoAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-actions'
 import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getDoctorInfo, getPetsInfo, getUserData } from '../../store/selectors'
 import { AppointmentDto } from '../../types/appointment'
 import { EditClientFormData } from '../../types/edit-info'
@@ -55,6 +56,8 @@ function ProfilePage() {
 	const isLoadingProfile = useAppSelector((state) => state.isClientInfoLoading)
 
 	const [isEditOpen, setIsEditOpen] = useState(false)
+	const [appointmentToCancel, setAppointmentToCancel] = useState<AppointmentDto | null>(null)
+	const [cancellingAppointmentId, setCancellingAppointmentId] = useState<string | null>(null)
 	const isDoctor = user?.roles.includes('Doctor') ?? false
 	const canEditClientProfile = Boolean(user?.client_id)
 	const doctorId = user?.doctor_id ?? null
@@ -257,6 +260,26 @@ function ProfilePage() {
 		}
 	}
 
+	const handleCancelAppointment = async () => {
+		const clientId = user?.client_id
+		if (!clientId || !appointmentToCancel) {
+			return
+		}
+
+		setCancellingAppointmentId(appointmentToCancel.id)
+		const resultAction = await dispatch(cancelAppointmentAction({
+			appointmentId: appointmentToCancel.id,
+		}))
+		setCancellingAppointmentId(null)
+
+		if (!cancelAppointmentAction.fulfilled.match(resultAction)) {
+			return
+		}
+
+		setAppointmentToCancel(null)
+		dispatch(fetchClientAppointmentsAction(clientId))
+	}
+
 	return (
 		<div className="page profile-page">
 			<div className="page__container profile-page__container">
@@ -298,6 +321,11 @@ function ProfilePage() {
 									clientId={user.client_id}
 									isLoading={isClientAppointmentsLoading}
 									groups={upcomingClientAppointmentsByPet}
+									cancellingAppointmentId={cancellingAppointmentId}
+									onCancelAppointment={(appointmentId) => {
+										const appointment = upcomingClientAppointments.find((item) => item.id === appointmentId) ?? null
+										setAppointmentToCancel(appointment)
+									}}
 								/>
 							)}
 
@@ -326,6 +354,28 @@ function ProfilePage() {
 					/>
 				)}
 
+				<ConfirmActionModal
+					open={Boolean(appointmentToCancel)}
+					onOpenChange={(open) => {
+						if (!open && !cancellingAppointmentId) {
+							setAppointmentToCancel(null)
+						}
+					}}
+					title="Отменить запись?"
+					description={appointmentToCancel
+						? `Запись на ${new Date(appointmentToCancel.datetime).toLocaleString('ru-RU', {
+							day: '2-digit',
+							month: '2-digit',
+							year: 'numeric',
+							hour: '2-digit',
+							minute: '2-digit',
+						})} будет отменена.`
+						: undefined}
+					confirmText="Отменить запись"
+					isLoading={Boolean(cancellingAppointmentId)}
+					onConfirm={handleCancelAppointment}
+				/>
+
 				<AppFooter />
 			</div>
 		</div>
@@ -333,4 +383,3 @@ function ProfilePage() {
 }
 
 export default ProfilePage
-

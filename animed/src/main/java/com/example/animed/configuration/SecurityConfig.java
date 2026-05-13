@@ -57,6 +57,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/chat/message").permitAll()
                         .requestMatchers(HttpMethod.POST, "/guest-appointment-requests").permitAll()
                         .requestMatchers(HttpMethod.GET, "/guest-appointment-requests/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/guest-appointment-requests/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/specializations/**").hasRole("ADMIN")

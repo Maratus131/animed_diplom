@@ -43,6 +43,7 @@ const AppRoute = {
     AdminClients: '/admin/clients',
     AdminAppointments: '/admin/appointments',
     AdminBooking: '/admin/booking',
+    AdminGuestRequests: '/admin/requests',
     AdminBot: '/admin/bot',
     AdminPrompts: '/admin/prompts',
     ResetPassword: '/reset-password',

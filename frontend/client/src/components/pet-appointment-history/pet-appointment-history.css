@@ -1,0 +1,96 @@
+.pet-appointment-history {
+	display: grid;
+	gap: 12px;
+	padding: 18px 20px;
+	border-radius: 20px;
+	background: #f5f1ea;
+	border: 1px solid rgba(49, 72, 99, 0.08);
+}
+
+.pet-appointment-history__toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	border: none;
+	background: transparent;
+	padding: 0;
+	cursor: pointer;
+	font-size: 18px;
+	font-weight: 700;
+	color: #314863;
+}
+
+.pet-appointment-history__list {
+	display: grid;
+	gap: 10px;
+}
+
+.pet-appointment-history__item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 14px;
+	border-radius: 16px;
+	background: rgba(255, 255, 255, 0.72);
+}
+
+.pet-appointment-history__date {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: #314863;
+}
+
+.pet-appointment-history__meta {
+	margin: 4px 0 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: rgba(49, 72, 99, 0.75);
+}
+
+.pet-appointment-history__status {
+	flex-shrink: 0;
+	padding: 6px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.pet-appointment-history__status--planned {
+	background: rgba(37, 99, 235, 0.12);
+	color: #2563eb;
+}
+
+.pet-appointment-history__status--completed {
+	background: rgba(22, 163, 74, 0.12);
+	color: #15803d;
+}
+
+.pet-appointment-history__status--cancelled {
+	background: rgba(220, 38, 38, 0.12);
+	color: #b91c1c;
+}
+
+.pet-appointment-history__empty {
+	margin: 0;
+	padding: 14px;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.55);
+	font-size: 14px;
+	color: rgba(49, 72, 99, 0.75);
+}
+
+@media (max-width: 760px) {
+	.pet-appointment-history {
+		padding: 16px;
+	}
+
+	.pet-appointment-history__item {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+

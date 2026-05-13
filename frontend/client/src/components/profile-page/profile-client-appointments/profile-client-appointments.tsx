@@ -11,6 +11,8 @@ type ProfileClientAppointmentsProps = {
 	clientId?: string
 	isLoading: boolean
 	groups: ClientAppointmentGroup[]
+	cancellingAppointmentId?: string | null
+	onCancelAppointment?: (appointmentId: string) => void
 }
 
 function formatDateTime(value: string): string {
@@ -27,6 +29,8 @@ function ProfileClientAppointments({
 	clientId,
 	isLoading,
 	groups,
+	cancellingAppointmentId,
+	onCancelAppointment,
 }: ProfileClientAppointmentsProps) {
 	return (
 		<section
@@ -51,25 +55,37 @@ function ProfileClientAppointments({
 							<ul className="profile-client-appointments__list">
 								{group.items.map((appointment) => (
 									<li key={appointment.id} className="profile-client-appointments__item">
-										<div className="profile-client-appointments__item-main">
-											<span className="profile-client-appointments__datetime">
-												{formatDateTime(appointment.datetime)}
-											</span>
-											<span className="profile-client-appointments__doctor">
-												Врач: {appointment.doctor_last_name} {appointment.doctor_first_name}
-											</span>
-											{appointment.service_name && (
-												<span className="profile-client-appointments__service">
-													Услуга: {appointment.service_name}
-													{appointment.duration_minutes != null && (
-														<span> ({appointment.duration_minutes} мин)</span>
-													)}
+										<div className="profile-client-appointments__item-head">
+											<div className="profile-client-appointments__item-main">
+												<span className="profile-client-appointments__datetime">
+													{formatDateTime(appointment.datetime)}
 												</span>
-											)}
-											{appointment.walk_in ? (
-												<span className="profile-client-appointments__service">
-													Экстренный
+												<span className="profile-client-appointments__doctor">
+													Врач: {appointment.doctor_last_name} {appointment.doctor_first_name}
 												</span>
+												{appointment.service_name && (
+													<span className="profile-client-appointments__service">
+														Услуга: {appointment.service_name}
+														{appointment.duration_minutes != null && (
+															<span> ({appointment.duration_minutes} мин)</span>
+														)}
+													</span>
+												)}
+												{appointment.walk_in ? (
+													<span className="profile-client-appointments__service">
+														Экстренный
+													</span>
+												) : null}
+											</div>
+											{onCancelAppointment ? (
+												<button
+													className="profile-client-appointments__cancel"
+													type="button"
+													onClick={() => onCancelAppointment(appointment.id)}
+													disabled={cancellingAppointmentId === appointment.id}
+												>
+													{cancellingAppointmentId === appointment.id ? 'Отмена...' : 'Отменить'}
+												</button>
 											) : null}
 										</div>
 										{appointment.visit_reason ? (

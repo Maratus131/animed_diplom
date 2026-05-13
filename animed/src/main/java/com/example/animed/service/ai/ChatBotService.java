@@ -12,8 +12,8 @@ import com.example.animed.service.feature.FeatureService;
 import com.example.animed.service.giga.GigaChatService;
 import com.example.animed.service.prompt.PromptService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -42,19 +42,22 @@ public class ChatBotService {
 
         sessionStore.appendUser(actualSessionId, message);
 
-        IntentResult intent = intentService.detect(message);
+        boolean isAuthenticated = isAuthenticatedUser(authentication);
+        String dialogContext = sessionStore.getUserTextHistory(actualSessionId);
+
+        IntentResult intent = intentService.detect(message, dialogContext, isAuthenticated);
 
         return switch (intent.getIntent()) {
-            case "symptoms" -> handleSymptoms(actualSessionId, message, authentication);
-            case "question" -> handleQuestion(actualSessionId, message, authentication);
+            case "symptoms" -> handleSymptoms(actualSessionId, message, dialogContext, authentication);
+            case "question" -> handleQuestion(actualSessionId, message);
             default -> handleFallback(actualSessionId, authentication);
         };
     }
 
-    private ChatMessageResponse handleSymptoms(String sessionId, String message, Authentication authentication) {
+    private ChatMessageResponse handleSymptoms(String sessionId, String message, String dialogContext, Authentication authentication) {
         String catalog = featureService.buildCatalog();
 
-        ExtractResult extracted = extractService.extract(message, catalog);
+        ExtractResult extracted = extractService.extract(message, dialogContext, catalog);
         ServiceCatalog service = decisionService.decide(extracted);
         String summary = summaryService.build(extracted);
 
@@ -64,17 +67,23 @@ public class ChatBotService {
             List<ServiceCatalog> suggestions = decisionService.suggest(extracted, 3);
             ServiceCatalog top = suggestions.isEmpty() ? null : suggestions.getFirst();
 
-            String responseText = buildNoExactMatchResponseText(extracted, suggestions, isAuthenticated);
+            String responseText = buildNoExactMatchResponseText(suggestions, isAuthenticated);
             sessionStore.appendAssistant(sessionId, responseText);
+
+            ChatAction action = top == null
+                    ? ChatAction.FALLBACK
+                    : isAuthenticated
+                    ? ChatAction.OFFER_BOOKING_AUTH
+                    : ChatAction.OFFER_LEAVE_CONTACTS_GUEST;
 
             return new ChatMessageResponse(
                     sessionId,
-                    ChatAction.FALLBACK,
+                    action,
                     responseText,
                     toDto(top),
                     summary,
-                    false,
-                    !isAuthenticated
+                    top != null && isAuthenticated,
+                    top != null && !isAuthenticated
             );
         }
 
@@ -96,7 +105,7 @@ public class ChatBotService {
         );
     }
 
-    private ChatMessageResponse handleQuestion(String sessionId, String message, Authentication authentication) {
+    private ChatMessageResponse handleQuestion(String sessionId, String message) {
         String system = promptService.load("clinic_info.txt");
 
         ServiceCatalog mentionedService = decisionService.findMentionedService(message);
@@ -139,8 +148,8 @@ public class ChatBotService {
         boolean isAuthenticated = isAuthenticatedUser(authentication);
 
         String text = isAuthenticated
-                ? "Уточните, пожалуйста, что именно вы хотите: описать симптомы питомца или задать вопрос о клинике?"
-                : "Уточните, пожалуйста, что именно вы хотите: описать симптомы питомца или задать вопрос о клинике? Если хотите записаться, можно оставить имя и телефон — администратор свяжется с вами.";
+                ? "Уточните, пожалуйста, что вы хотите сделать: подобрать услугу, описать симптомы питомца или задать вопрос о клинике?"
+                : "Уточните, пожалуйста, что вы хотите сделать: подобрать услугу, описать симптомы питомца или задать вопрос о клинике? Если хотите записаться без аккаунта, можно оставить имя и телефон.";
 
         sessionStore.appendAssistant(sessionId, text);
         return new ChatMessageResponse(
@@ -157,8 +166,8 @@ public class ChatBotService {
     private String buildServiceResponseText(ServiceCatalog service, boolean isAuthenticated) {
         if (service == null) {
             return isAuthenticated
-                    ? "Не смог подобрать услугу по описанию. Можете уточнить симптомы и длительность?"
-                    : "Не смог подобрать услугу по описанию. Можете уточнить симптомы и длительность? Также можно оставить имя и телефон — администратор свяжется с вами.";
+                    ? "Не смог подобрать услугу по описанию. Можете уточнить, что беспокоит питомца?"
+                    : "Не смог подобрать услугу по описанию. Можете уточнить, что беспокоит питомца, или оставить имя и телефон для связи с администратором.";
         }
 
         String base = "Похоже, вам подходит услуга: " + service.getName()
@@ -171,43 +180,36 @@ public class ChatBotService {
         }
 
         return isAuthenticated
-                ? base + " Хотите записаться на приём?"
-                : base + " Хотите оставить контакты для записи? (имя и телефон)";
+                ? base + " Хотите перейти к записи?"
+                : base + " Вы можете войти в аккаунт для онлайн-записи или оставить контакты, чтобы администратор связался с вами.";
     }
 
-    private String buildNoExactMatchResponseText(ExtractResult extracted, List<ServiceCatalog> suggestions, boolean isAuthenticated) {
-        String disclaimer = "Я могу подсказать только ориентировочно и не заменяю консультацию ветеринара. "
-                + "Если состояние ухудшается или есть признаки опасности (кровь, судороги, травма, выраженная одышка) — лучше срочно обратиться к врачу.";
-
+    private String buildNoExactMatchResponseText(List<ServiceCatalog> suggestions, boolean isAuthenticated) {
         if (suggestions == null || suggestions.isEmpty()) {
-            return (isAuthenticated
-                    ? "Не смог сопоставить симптомы с услугой. " + disclaimer + " Можете уточнить симптомы и длительность?"
-                    : "Не смог сопоставить симптомы с услугой. " + disclaimer + " Можете уточнить симптомы и длительность? Также можно оставить имя и телефон — администратор свяжется с вами."
-            );
+            return isAuthenticated
+                    ? "Пока не смог подобрать услугу. Уточните, пожалуйста, что нужно питомцу или какие симптомы вы заметили."
+                    : "Пока не смог подобрать услугу. Уточните, пожалуйста, что нужно питомцу, или оставьте имя и телефон для связи с администратором.";
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("Точного совпадения по симптомам не нашёл. ").append(disclaimer).append(" ");
-        sb.append("Ближе всего могут подойти: ");
+        StringBuilder response = new StringBuilder("Могу предложить такие услуги: ");
 
         for (int i = 0; i < suggestions.size(); i++) {
-            ServiceCatalog s = suggestions.get(i);
-            if (s == null) {
+            ServiceCatalog service = suggestions.get(i);
+            if (service == null) {
                 continue;
             }
             if (i > 0) {
-                sb.append("; ");
+                response.append("; ");
             }
-            sb.append(s.getName()).append(" (").append(s.getPrice()).append(" ₽)");
-        }
-        sb.append(". ");
-        sb.append("Подскажите, пожалуйста: сколько лет питомцу и как давно началось?");
-
-        if (!isAuthenticated) {
-            sb.append(" Если хотите, можете оставить имя и телефон — администратор свяжется с вами.");
+            response.append(service.getName()).append(" (").append(service.getPrice()).append(" ₽)");
         }
 
-        return sb.toString();
+        response.append(". ");
+        response.append(isAuthenticated
+                ? "Можно перейти к записи и выбрать удобное время."
+                : "Для онлайн-записи войдите в аккаунт или оставьте контакты, чтобы администратор связался с вами.");
+
+        return response.toString();
     }
 
     private String buildServiceInfoText(ServiceCatalog service) {

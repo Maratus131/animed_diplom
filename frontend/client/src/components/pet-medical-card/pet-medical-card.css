@@ -1,0 +1,170 @@
+.pet-medical-card {
+	display: grid;
+	gap: 18px;
+	padding: 22px 24px;
+	border-radius: 24px;
+	background: linear-gradient(180deg, #f7f3ec 0%, #efe7db 100%);
+	border: 1px solid rgba(49, 72, 99, 0.08);
+}
+
+.pet-medical-card__header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.pet-medical-card__title {
+	margin: 0;
+	font-size: 28px;
+	line-height: 1.2;
+	color: #314863;
+}
+
+.pet-medical-card__subtitle {
+	margin: 8px 0 0;
+	font-size: 14px;
+	line-height: 1.5;
+	color: rgba(49, 72, 99, 0.8);
+}
+
+.pet-medical-card__tabs {
+	display: inline-flex;
+	padding: 4px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.72);
+}
+
+.pet-medical-card__tab {
+	border: none;
+	background: transparent;
+	padding: 10px 16px;
+	border-radius: 999px;
+	color: #314863;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.pet-medical-card__tab.is-active {
+	background: #314863;
+	color: #fff;
+}
+
+.pet-medical-card__list {
+	display: grid;
+	gap: 12px;
+}
+
+.pet-medical-card__item {
+	border-radius: 18px;
+	background: rgba(255, 255, 255, 0.72);
+	border: 1px solid rgba(49, 72, 99, 0.08);
+	overflow: hidden;
+}
+
+.pet-medical-card__summary {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 18px;
+	border: none;
+	background: transparent;
+	text-align: left;
+	cursor: pointer;
+}
+
+.pet-medical-card__summary--static {
+	cursor: default;
+}
+
+.pet-medical-card__item-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+	color: #314863;
+}
+
+.pet-medical-card__meta {
+	margin: 6px 0 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: rgba(49, 72, 99, 0.75);
+}
+
+.pet-medical-card__chevron {
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: rgba(242, 142, 75, 0.14);
+	color: #f28e4b;
+	font-size: 22px;
+	line-height: 1;
+}
+
+.pet-medical-card__details {
+	display: grid;
+	gap: 10px;
+	padding: 0 18px 18px;
+}
+
+.pet-medical-card__details p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.6;
+	color: rgba(0, 0, 0, 0.72);
+}
+
+.pet-medical-card__empty {
+	margin: 0;
+	padding: 22px;
+	border-radius: 18px;
+	background: rgba(255, 255, 255, 0.58);
+	color: rgba(49, 72, 99, 0.78);
+	font-size: 15px;
+}
+
+.pet-medical-card__badge {
+	flex-shrink: 0;
+	padding: 8px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.pet-medical-card__badge--active {
+	background: rgba(22, 163, 74, 0.12);
+	color: #15803d;
+}
+
+.pet-medical-card__badge--warning {
+	background: rgba(245, 158, 11, 0.14);
+	color: #b45309;
+}
+
+.pet-medical-card__badge--danger {
+	background: rgba(220, 38, 38, 0.12);
+	color: #b91c1c;
+}
+
+@media (max-width: 760px) {
+	.pet-medical-card {
+		padding: 18px;
+	}
+
+	.pet-medical-card__title {
+		font-size: 24px;
+	}
+
+	.pet-medical-card__summary {
+		padding: 14px 16px;
+	}
+}
+

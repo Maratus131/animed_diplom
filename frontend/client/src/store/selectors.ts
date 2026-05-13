@@ -7,6 +7,7 @@ import { PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule.ts";
 import { ServiceCatalogDto } from "../types/service.ts";
 import { AdminDashboardStatsDto } from "../types/admin-statistics";
+import { GuestAppointmentRequestDto } from "../types/guest-appointment-request";
 import type { ChatItem } from "./action";
 
 export const getAuthorizationStatus = (state: State): AuthorizationStatusType => state.authorizationStatus;
@@ -33,6 +34,8 @@ export const getAdminUsers = (state: State): AdminUserOption[] => state.adminUse
 export const getAdminUsersLoading = (state: State): boolean => state.isAdminUsersLoading;
 export const getAdminDashboardStats = (state: State): AdminDashboardStatsDto | null => state.adminDashboardStats;
 export const getAdminDashboardStatsLoading = (state: State): boolean => state.isAdminDashboardStatsLoading;
+export const getGuestAppointmentRequests = (state: State): GuestAppointmentRequestDto[] => state.guestAppointmentRequests;
+export const getGuestAppointmentRequestsLoading = (state: State): boolean => state.isGuestAppointmentRequestsLoading;
 export const getSpecializations = (state: State): SpecializationOption[] => state.specializations;
 export const getSpecializationsLoading = (state: State): boolean => state.isSpecializationsLoading;
 export const getServices = (state: State): ServiceCatalogDto[] => state.services;

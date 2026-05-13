@@ -1,7 +1,7 @@
 import { createReducer } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { AuthorizationStatus } from "../const";
-import { resetAppState, setAdminDashboardStats, setAdminDashboardStatsLoading, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setDoctorInfo, setDoctorInfoLoading, setError, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updatePetInfo } from "./action";
+import { resetAppState, setAdminDashboardStats, setAdminDashboardStatsLoading, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setDoctorInfo, setDoctorInfoLoading, setError, setGuestAppointmentRequests, setGuestAppointmentRequestsLoading, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updateGuestAppointmentRequest, updatePetInfo } from "./action";
 import { AppointmentDto, DoctorSlotDto } from "../types/appointment";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { UserData } from "../types/user-data";
@@ -10,6 +10,7 @@ import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 import { ServiceCatalogDto } from "../types/service";
 import { AdminDashboardStatsDto } from "../types/admin-statistics";
+import { GuestAppointmentRequestDto } from "../types/guest-appointment-request";
 import type { ChatItem } from "./action";
 import {
   addChatItem,
@@ -52,6 +53,8 @@ export type InitialState = {
   isAdminUsersLoading: boolean;
   adminDashboardStats: AdminDashboardStatsDto | null;
   isAdminDashboardStatsLoading: boolean;
+  guestAppointmentRequests: GuestAppointmentRequestDto[];
+  isGuestAppointmentRequestsLoading: boolean;
   specializations: SpecializationOption[];
   isSpecializationsLoading: boolean;
   services: ServiceCatalogDto[];
@@ -93,6 +96,8 @@ const initialState: InitialState = {
   isAdminUsersLoading: false,
   adminDashboardStats: null,
   isAdminDashboardStatsLoading: false,
+  guestAppointmentRequests: [],
+  isGuestAppointmentRequestsLoading: false,
   specializations: [],
   isSpecializationsLoading: false,
   services: [],
@@ -203,6 +208,22 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setAdminDashboardStatsLoading, (state, action) => {
       state.isAdminDashboardStatsLoading = action.payload;
+    })
+    .addCase(setGuestAppointmentRequests, (state, action) => {
+      state.guestAppointmentRequests = action.payload;
+    })
+    .addCase(setGuestAppointmentRequestsLoading, (state, action) => {
+      state.isGuestAppointmentRequestsLoading = action.payload;
+    })
+    .addCase(updateGuestAppointmentRequest, (state, action) => {
+      const requestIndex = state.guestAppointmentRequests.findIndex((request) => request.id === action.payload.id);
+
+      if (requestIndex === -1) {
+        state.guestAppointmentRequests.unshift(action.payload);
+        return;
+      }
+
+      state.guestAppointmentRequests[requestIndex] = action.payload;
     })
     .addCase(setSpecializations, (state, action) => {
       state.specializations = action.payload;

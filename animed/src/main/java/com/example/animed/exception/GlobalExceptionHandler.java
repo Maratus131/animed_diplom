@@ -2,6 +2,7 @@ package com.example.animed.exception;
 
 import com.example.animed.exception.appointment.AppointmentCardNotFoundException;
 import com.example.animed.exception.appointment.AppointmentNotFoundException;
+import com.example.animed.exception.appointment.GuestAppointmentRequestNotFoundException;
 import com.example.animed.exception.client.ClientNotFoundException;
 import com.example.animed.exception.client.PhoneNumberAlreadyExistsException;
 import com.example.animed.exception.doctor.*;
@@ -58,6 +59,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AppointmentCardNotFoundException.class)
     public ProblemDetail handleAppointmentCardNotFound(AppointmentCardNotFoundException exception) {
+        return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(GuestAppointmentRequestNotFoundException.class)
+    public ProblemDetail handleGuestAppointmentRequestNotFound(GuestAppointmentRequestNotFoundException exception) {
         return buildProblemDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 

@@ -24,12 +24,17 @@ public class ExtractService {
     private final FeatureRepository featureRepository;
 
     public ExtractResult extract(String message, String featureCatalog) {
+        return extract(message, message, featureCatalog);
+    }
+
+    public ExtractResult extract(String message, String dialogContext, String featureCatalog) {
 
         String template = promptService.load("extract.txt");
 
         String prompt = promptService.apply(template, Map.of(
-                "message", message,
-                "feature_catalog", featureCatalog
+                "message", safe(message),
+                "dialog_context", safe(dialogContext),
+                "feature_catalog", safe(featureCatalog)
         ));
 
         String raw = giga.ask(prompt, "");
@@ -56,12 +61,20 @@ public class ExtractService {
                 .map(Feature::getCode)
                 .collect(Collectors.toSet());
 
-        List<String> filtered = result.getFeatures()
+        List<String> features = result.getFeatures() == null
+                ? List.of()
+                : result.getFeatures();
+
+        List<String> filtered = features
                 .stream()
                 .filter(validCodes::contains)
                 .toList();
 
         result.setFeatures(filtered);
+    }
+
+    private String safe(String value) {
+        return value == null ? "" : value;
     }
 }
 

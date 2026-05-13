@@ -8,6 +8,7 @@ import { DiaryNoteDto, PetDtoResponse } from "../types/pet-info";
 import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule";
 import { ServiceCatalogDto } from "../types/service";
 import { AdminDashboardStatsDto } from "../types/admin-statistics";
+import { GuestAppointmentRequestDto } from "../types/guest-appointment-request";
 import type { ChatServiceRecommendation } from "../types/chat";
 import type { ChatAction } from "../types/chat";
 
@@ -56,6 +57,9 @@ const setAdminUsers = createAction<AdminUserOption[]>('admin/setAdminUsers');
 const setAdminUsersLoading = createAction<boolean>('admin/setAdminUsersLoading');
 const setAdminDashboardStats = createAction<AdminDashboardStatsDto | null>('admin/setAdminDashboardStats');
 const setAdminDashboardStatsLoading = createAction<boolean>('admin/setAdminDashboardStatsLoading');
+const setGuestAppointmentRequests = createAction<GuestAppointmentRequestDto[]>('admin/setGuestAppointmentRequests');
+const setGuestAppointmentRequestsLoading = createAction<boolean>('admin/setGuestAppointmentRequestsLoading');
+const updateGuestAppointmentRequest = createAction<GuestAppointmentRequestDto>('admin/updateGuestAppointmentRequest');
 const setSpecializations = createAction<SpecializationOption[]>('admin/setSpecializations');
 const setSpecializationsLoading = createAction<boolean>('admin/setSpecializationsLoading');
 const setServices = createAction<ServiceCatalogDto[]>('services/setServices');
@@ -117,6 +121,9 @@ export {
     setAdminUsersLoading,
     setAdminDashboardStats,
     setAdminDashboardStatsLoading,
+    setGuestAppointmentRequests,
+    setGuestAppointmentRequestsLoading,
+    updateGuestAppointmentRequest,
     setSpecializations,
     setSpecializationsLoading,
     setServices,

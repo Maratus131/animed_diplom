@@ -42,6 +42,15 @@ public class ChatSessionStore {
         return session.snapshot();
     }
 
+    public String getUserTextHistory(String sessionId) {
+        return getHistory(sessionId)
+                .stream()
+                .filter(message -> message.role() == ChatMessageRole.USER)
+                .map(ChatMessage::content)
+                .filter(content -> content != null && !content.isBlank())
+                .reduce("", (left, right) -> left.isBlank() ? right : left + " " + right);
+    }
+
     public void appendUser(String sessionId, String message) {
         append(sessionId, ChatMessageRole.USER, message);
     }
@@ -95,4 +104,3 @@ public class ChatSessionStore {
         }
     }
 }
-
