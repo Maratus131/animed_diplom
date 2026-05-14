@@ -3,7 +3,7 @@ import AppFooter from '../app-footer/app-footer'
 import AppHeader from '../app-header/app-header'
 import ServicesCatalog from './services-catalog/services-catalog'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { fetchServicesAction } from '../../store/api-actions'
+import { fetchServicesAction } from '../../store/api-actions/services'
 import { getServices, getServicesLoading } from '../../store/selectors'
 import './services-page.css'
 
@@ -32,4 +32,3 @@ function ServicesPage() {
 }
 
 export default ServicesPage
-

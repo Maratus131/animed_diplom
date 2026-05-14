@@ -97,6 +97,7 @@ public class DoctorSlotService {
 
     public List<DoctorSlotDtoResponse> getSlotsByDoctorAndDate(UUID doctorId, LocalDate date) {
         return doctorSlotRepository.findAllByDoctorDoctorIdAndDateOrderByStartTime(doctorId, date).stream()
+                .filter(this::isBookableSlot)
                 .map(this::mapToDto)
                 .toList();
     }
@@ -112,6 +113,7 @@ public class DoctorSlotService {
                         dateTo,
                         DoctorSlotStatus.AVAILABLE
                 ).stream()
+                .filter(this::isBookableSlot)
                 .map(DoctorSlot::getDate)
                 .distinct()
                 .toList();
@@ -120,7 +122,7 @@ public class DoctorSlotService {
     public DoctorSlot getAvailableSlot(UUID slotId) {
         DoctorSlot slot = doctorSlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Doctor slot not found"));
-        if (slot.getStatus() != DoctorSlotStatus.AVAILABLE) {
+        if (!isBookableSlot(slot)) {
             throw new DoctorSlotNotAvailableException(slotId);
         }
         return slot;
@@ -138,7 +140,7 @@ public class DoctorSlotService {
                 .orElseThrow(() -> new IllegalArgumentException("Doctor slot not found"));
 
         // Проверить, что он AVAILABLE
-        if (startSlot.getStatus() != DoctorSlotStatus.AVAILABLE) {
+        if (!isBookableSlot(startSlot)) {
             throw new DoctorSlotNotAvailableException(startSlotId);
         }
 
@@ -181,7 +183,7 @@ public class DoctorSlotService {
         // Проверить, что все слоты AVAILABLE и нет разрывов по времени
         for (int i = 0; i < slotsToReserve.size(); i++) {
             DoctorSlot slot = slotsToReserve.get(i);
-            if (slot.getStatus() != DoctorSlotStatus.AVAILABLE) {
+            if (!isBookableSlot(slot)) {
                 throw new DoctorSlotNotAvailableException(slot.getId());
             }
 
@@ -294,6 +296,19 @@ public class DoctorSlotService {
         return bookedSlots.stream().anyMatch(slot ->
                 startTime.isBefore(slot.getEndTime()) && endTime.isAfter(slot.getStartTime())
         );
+    }
+
+    private boolean isBookableSlot(DoctorSlot slot) {
+        if (slot.getStatus() != DoctorSlotStatus.AVAILABLE) {
+            return false;
+        }
+
+        LocalDate today = LocalDate.now();
+        if (slot.getDate().isBefore(today)) {
+            return false;
+        }
+
+        return !slot.getDate().isEqual(today) || slot.getStartTime().isAfter(LocalTime.now());
     }
 
     private DoctorSlotDtoResponse mapToDto(DoctorSlot slot) {

@@ -43,6 +43,9 @@ public class AppointmentCard {
     @Column(name = "vaccine_name", length = 255)
     private String vaccineName;
 
+    @Column(name = "bot_summary", length = 2000)
+    private String botSummary;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

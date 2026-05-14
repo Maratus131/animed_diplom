@@ -30,6 +30,9 @@ public class GuestAppointmentRequest {
     @Column(name = "phone_number", nullable = false, length = 32)
     private String phoneNumber;
 
+    @Column(name = "chat_summary", length = 2000)
+    private String chatSummary;
+
     @Column(name = "admin_comment", length = 1000)
     private String adminComment;
 

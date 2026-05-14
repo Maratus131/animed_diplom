@@ -48,6 +48,12 @@
 	gap: 6px;
 }
 
+.guest-appointment-request-modal__comment {
+	width: 100%;
+	min-height: 104px;
+	resize: vertical;
+}
+
 .guest-appointment-request-modal__field span {
 	font-size: 14px;
 	font-weight: 600;

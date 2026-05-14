@@ -11,7 +11,7 @@ type ProfileSidebarProps = {
 	login: string
 	isDoctor: boolean
 	avatarUrl?: string | null
-	doctorAppointmentsCount: string
+	doctorMonthlyAppointmentsCount: string
 	petVisitStats: PetVisitStat[]
 	monthlyLabel: string
 	totalMonthlyVisits: number
@@ -22,7 +22,7 @@ function ProfileSidebar({
 	login,
 	isDoctor,
 	avatarUrl,
-	doctorAppointmentsCount,
+	doctorMonthlyAppointmentsCount,
 	petVisitStats,
 	monthlyLabel,
 	totalMonthlyVisits,
@@ -46,8 +46,21 @@ function ProfileSidebar({
 								fill="none"
 								xmlns="http://www.w3.org/2000/svg"
 							>
-								<path d="M12 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-								<path d="M5 19a7 7 0 0 1 14 0" />
+								{isDoctor ? (
+									<>
+										<path d="M7 21h10" />
+										<path d="M8 21v-7a4 4 0 0 1 8 0v7" />
+										<path d="M9 5a3 3 0 0 1 6 0v3H9V5Z" />
+										<path d="M12 11v6" />
+										<path d="M9 14h6" />
+										<path d="M5 10h14" />
+									</>
+								) : (
+									<>
+										<path d="M12 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+										<path d="M5 19a7 7 0 0 1 14 0" />
+									</>
+								)}
 							</svg>
 						</div>
 					)}
@@ -95,11 +108,12 @@ function ProfileSidebar({
 
 			{isDoctor && (
 				<section className="profile-sidebar__stats" aria-label="Информация о приемах">
-					<h2 className="profile-sidebar__stats-title">Приемы</h2>
+					<h2 className="profile-sidebar__stats-title">Приемы за месяц</h2>
+					<p className="profile-sidebar__stats-subtitle">{monthlyLabel}</p>
 
 					<div className="profile-sidebar__row">
-						<div className="profile-sidebar__label">Предстоящих приемов</div>
-						<div className="profile-sidebar__value">{doctorAppointmentsCount}</div>
+						<div className="profile-sidebar__label">Проведено приемов</div>
+						<div className="profile-sidebar__value">{doctorMonthlyAppointmentsCount}</div>
 					</div>
 				</section>
 			)}

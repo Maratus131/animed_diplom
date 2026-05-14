@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../login-form/login-form.css'
 import './register-form.css'
-import { registerClientAction } from '../../store/api-actions'
+import { registerClientAction } from '../../store/api-actions/auth'
 import { useAppDispatch } from '../../hooks'
 
 const SUCCESS_REDIRECT_DELAY = 1600

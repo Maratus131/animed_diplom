@@ -5,30 +5,38 @@ import './guest-appointment-request-modal.css'
 export type GuestAppointmentRequestPayload = {
 	fullName: string
 	phoneNumber: string
+	chatSummary?: string | null
 }
 
 type GuestAppointmentRequestModalProps = {
 	open: boolean
 	onOpenChange: (open: boolean) => void
+	initialComment?: string | null
 	onSubmit?: (payload: GuestAppointmentRequestPayload) => Promise<void> | void
 }
 
 function GuestAppointmentRequestModal({
 	open,
 	onOpenChange,
+	initialComment,
 	onSubmit,
 }: GuestAppointmentRequestModalProps) {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [errorMessage, setErrorMessage] = useState('')
 	const [isSuccess, setIsSuccess] = useState(false)
+	const [comment, setComment] = useState('')
 
 	useEffect(() => {
 		if (!open) {
 			setErrorMessage('')
 			setIsSuccess(false)
 			setIsSubmitting(false)
+			setComment('')
+			return
 		}
-	}, [open])
+
+		setComment(initialComment ?? '')
+	}, [initialComment, open])
 
 	const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
 		evt.preventDefault()
@@ -39,6 +47,7 @@ function GuestAppointmentRequestModal({
 		const formData = new FormData(evt.currentTarget)
 		const fullName = String(formData.get('fullName') ?? '').trim()
 		const phoneNumber = String(formData.get('phoneNumber') ?? '').trim()
+		const chatSummary = comment.trim()
 		const digits = phoneNumber.replace(/\D/g, '')
 
 		if (!fullName) {
@@ -55,7 +64,7 @@ function GuestAppointmentRequestModal({
 		setIsSubmitting(true)
 
 		try {
-			await onSubmit?.({ fullName, phoneNumber })
+			await onSubmit?.({ fullName, phoneNumber, chatSummary })
 			setIsSuccess(true)
 		} catch (error) {
 			setErrorMessage(error instanceof Error ? error.message : '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0437\u0430\u044f\u0432\u043a\u0443.')
@@ -102,6 +111,18 @@ function GuestAppointmentRequestModal({
 									placeholder="+7 (___) ___-__-__"
 									autoComplete="tel"
 									required
+								/>
+							</label>
+
+							<label className="guest-appointment-request-modal__field">
+								<span>Комментарий</span>
+								<textarea
+									className="app-field-textarea guest-appointment-request-modal__comment"
+									name="comment"
+									placeholder="Например: нужна вакцинация или консультация по симптомам"
+									value={comment}
+									onChange={(evt) => setComment(evt.target.value)}
+									rows={4}
 								/>
 							</label>
 

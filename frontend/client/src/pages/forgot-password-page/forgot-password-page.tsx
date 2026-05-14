@@ -4,7 +4,7 @@ import { AuthLayout } from '../../components/auth-layout/auth-layout'
 import { AppRoute } from '../../const'
 import { useAppDispatch } from '../../hooks'
 import { processErrorHandle } from '../../services/process-error-handle'
-import { requestPasswordResetAction } from '../../store/api-actions'
+import { requestPasswordResetAction } from '../../store/api-actions/password'
 import './forgot-password-page.css'
 
 function ForgotPasswordPage() {

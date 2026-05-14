@@ -36,5 +36,5 @@ export type CreateAppointmentPayload = {
     doctor_id?: string;
     datetime?: string;
     visit_reason: string;
-    bot_summary?: string;
+    botSummary?: string;
 }

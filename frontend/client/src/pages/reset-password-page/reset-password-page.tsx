@@ -4,7 +4,7 @@ import { AuthLayout } from '../../components/auth-layout/auth-layout'
 import { AppRoute } from '../../const'
 import { useAppDispatch } from '../../hooks'
 import { processErrorHandle } from '../../services/process-error-handle'
-import { confirmPasswordResetAction } from '../../store/api-actions'
+import { confirmPasswordResetAction } from '../../store/api-actions/password'
 
 function getTokenFromSearch(search: string) {
 	const params = new URLSearchParams(search)
@@ -101,4 +101,3 @@ function ResetPasswordPage() {
 }
 
 export default ResetPasswordPage
-

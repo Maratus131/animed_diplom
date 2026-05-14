@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { sendChatMessageAction, createGuestAppointmentRequestAction } from '../../store/api-actions'
+import { sendChatMessageAction } from '../../store/api-actions/chat'
+import { createGuestAppointmentRequestAction } from '../../store/api-actions/guest-appointment-requests'
 import type { ChatAction, ChatMessageResponse, ChatServiceRecommendation } from '../../types/chat'
 import { AuthorizationStatus } from '../../const'
 
 import {
   addChatItem,
+  clearChatItems,
   removeChatTyping,
   setChatHasGreeted,
   setChatOpen,
@@ -85,6 +87,14 @@ function storeSessionId(sessionId: string) {
   }
 }
 
+function clearStoredSessionId() {
+  try {
+    localStorage.removeItem(SESSION_KEY)
+  } catch {
+    // ignore
+  }
+}
+
 function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
   const dispatch = useAppDispatch()
   const authorizationStatus = useAppSelector((state) => state.authorizationStatus)
@@ -96,12 +106,28 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
   const [inputValue, setInputValue] = useState('')
   const [showPulse, setShowPulse] = useState(true)
   const [isGuestModalOpen, setIsGuestModalOpen] = useState(false)
+  const [guestRequestSummary, setGuestRequestSummary] = useState<string | null>(null)
 
   const bodyRef = useRef<HTMLDivElement | null>(null)
+  const previousAuthorizationStatusRef = useRef(authorizationStatus)
   const hasAnyMessage = useMemo(
     () => items.some((item) => item.type === 'text'),
     [items],
   )
+
+  useEffect(() => {
+    const previousAuthorizationStatus = previousAuthorizationStatusRef.current
+    previousAuthorizationStatusRef.current = authorizationStatus
+
+    if (
+      authorizationStatus === AuthorizationStatus.Auth
+      && previousAuthorizationStatus !== AuthorizationStatus.Auth
+    ) {
+      clearStoredSessionId()
+      dispatch(clearChatItems())
+      setGuestRequestSummary(null)
+    }
+  }, [authorizationStatus, dispatch])
 
   useEffect(() => {
     if (!isOpen) {
@@ -232,22 +258,17 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
     if (item.action === 'OFFER_LEAVE_CONTACTS_GUEST') {
       return (
         <div className="chat-bot-widget__service-actions">
+          <span className="chat-bot-widget__hint">Оставьте контакты через форму — я подставлю описание обращения в комментарий.</span>
           <button
             type="button"
             className="chat-bot-widget__cta chat-bot-widget__cta--primary"
-            onClick={() => setIsGuestModalOpen(true)}
+            onClick={() => {
+              setGuestRequestSummary(item.summary || null)
+              setIsGuestModalOpen(true)
+            }}
           >
             Оставить контакты
           </button>
-          {item.summary && (
-            <button
-              type="button"
-              className="chat-bot-widget__cta"
-              onClick={() => navigator.clipboard?.writeText(item.summary || '')}
-            >
-              Скопировать summary
-            </button>
-          )}
         </div>
       )
     }
@@ -263,30 +284,7 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
               dispatch(setChatOpen(false))
             }}
           >
-            Выбрать услугу
-          </button>
-          {item.summary && (
-            <button
-              type="button"
-              className="chat-bot-widget__cta"
-              onClick={() => navigator.clipboard?.writeText(item.summary || '')}
-            >
-              Скопировать summary
-            </button>
-          )}
-        </div>
-      )
-    }
-
-    if (item.summary) {
-      return (
-        <div className="chat-bot-widget__service-actions">
-          <button
-            type="button"
-            className="chat-bot-widget__cta"
-            onClick={() => navigator.clipboard?.writeText(item.summary || '')}
-          >
-            Скопировать summary
+            Перейти к записи
           </button>
         </div>
       )
@@ -296,7 +294,10 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
   }
 
   const submitGuestRequest = async (payload: GuestAppointmentRequestPayload) => {
-    const resultAction = await dispatch(createGuestAppointmentRequestAction(payload))
+    const resultAction = await dispatch(createGuestAppointmentRequestAction({
+      ...payload,
+      chatSummary: payload.chatSummary ?? guestRequestSummary,
+    }))
     if (!createGuestAppointmentRequestAction.fulfilled.match(resultAction)) {
       throw new Error('Не удалось отправить заявку')
     }
@@ -373,7 +374,10 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
               <button
                 className="chat-bot-widget__appointment"
                 type="button"
-                onClick={() => setIsGuestModalOpen(true)}
+                onClick={() => {
+                  setGuestRequestSummary(null)
+                  setIsGuestModalOpen(true)
+                }}
               >
                 Записаться на приём
               </button>
@@ -416,6 +420,7 @@ function ChatBotWidget({ onRecommendService }: ChatBotWidgetProps) {
       <GuestAppointmentRequestModal
         open={isGuestModalOpen}
         onOpenChange={setIsGuestModalOpen}
+        initialComment={guestRequestSummary}
         onSubmit={submitGuestRequest}
       />
     </>

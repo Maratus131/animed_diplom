@@ -1,7 +1,7 @@
 import { createReducer } from "@reduxjs/toolkit";
 import { AuthorizationStatusType } from "../types/authorization-status";
 import { AuthorizationStatus } from "../const";
-import { resetAppState, setAdminDashboardStats, setAdminDashboardStatsLoading, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setDoctorInfo, setDoctorInfoLoading, setError, setGuestAppointmentRequests, setGuestAppointmentRequestsLoading, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updateGuestAppointmentRequest, updatePetInfo } from "./action";
+import { resetAppState, setAdminDashboardStats, setAdminDashboardStatsLoading, setAdminUsers, setAdminUsersLoading, setAuthorizationStatus, setClientAppointments, setClientAppointmentsLoading, setClientInfo, setClientInfoLoading, setDiaryLoading, setDiaryNotes, setDoctorAppointments, setDoctorAppointmentsLoading, setDoctorScheduleOverrides, setDoctorScheduleOverridesLoading, setDoctorSchedules, setDoctorSchedulesLoading, setDoctorSlots, setDoctorSlotsLoading, setDoctors, setDoctorsLoading, setDoctorInfo, setDoctorInfoLoading, setError, setGuestAppointmentRequests, setGuestAppointmentRequestsLoading, setPetGalleryLoading, setPetsInfo, setPetsInfoLoading, setServices, setServicesLoading, setSpecializations, setSpecializationsLoading, setUserData, updateGuestAppointmentRequest, removeGuestAppointmentRequest, updatePetInfo } from "./action";
 import { AppointmentDto, DoctorSlotDto } from "../types/appointment";
 import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor";
 import { UserData } from "../types/user-data";
@@ -224,6 +224,9 @@ const reducer = createReducer(initialState, (builder) => {
       }
 
       state.guestAppointmentRequests[requestIndex] = action.payload;
+    })
+    .addCase(removeGuestAppointmentRequest, (state, action) => {
+      state.guestAppointmentRequests = state.guestAppointmentRequests.filter((request) => request.id !== action.payload);
     })
     .addCase(setSpecializations, (state, action) => {
       state.specializations = action.payload;

@@ -1,4 +1,5 @@
-﻿import { useMemo, useState } from 'react'
+﻿import { Pagination } from 'antd'
+import { useEffect, useMemo, useState } from 'react'
 import type { PetMedicalCardVisitDto, PetVaccinationDto } from '../../types/pet-medical-card'
 import { formatDateTimeLong } from '../../utils/date'
 import './pet-medical-card.css'
@@ -35,12 +36,21 @@ function getVaccinationStatusClassName(status: PetVaccinationDto['status']) {
 	return 'pet-medical-card__badge pet-medical-card__badge--danger'
 }
 
+function isVaccinationVisit(visit: PetMedicalCardVisitDto) {
+	const serviceName = visit.service_name?.trim().toLowerCase()
+	return Boolean(serviceName?.includes('вакцин') || serviceName?.includes('привив'))
+}
+
 function PetMedicalCard({ visits, vaccinations, isLoading }: PetMedicalCardProps) {
 	const [activeTab, setActiveTab] = useState<MedicalTab>('visits')
 	const [expandedVisitId, setExpandedVisitId] = useState<string | null>(null)
+	const [currentPage, setCurrentPage] = useState(1)
+	const itemsPerPage = 3
 
 	const sortedVisits = useMemo(
-		() => [...visits].sort((left, right) => new Date(right.datetime).getTime() - new Date(left.datetime).getTime()),
+		() => [...visits]
+			.filter((visit) => !isVaccinationVisit(visit))
+			.sort((left, right) => new Date(right.datetime).getTime() - new Date(left.datetime).getTime()),
 		[visits],
 	)
 
@@ -49,14 +59,23 @@ function PetMedicalCard({ visits, vaccinations, isLoading }: PetMedicalCardProps
 		[vaccinations],
 	)
 
+	const activeItemsCount = activeTab === 'visits' ? sortedVisits.length : sortedVaccinations.length
+	const totalPages = Math.ceil(activeItemsCount / itemsPerPage)
+	const lastItemIndex = currentPage * itemsPerPage
+	const firstItemIndex = lastItemIndex - itemsPerPage
+	const currentVisits = sortedVisits.slice(firstItemIndex, lastItemIndex)
+	const currentVaccinations = sortedVaccinations.slice(firstItemIndex, lastItemIndex)
+
+	useEffect(() => {
+		setCurrentPage(1)
+		setExpandedVisitId(null)
+	}, [activeTab, visits, vaccinations])
+
 	return (
 		<section className="pet-medical-card">
 			<div className="pet-medical-card__header">
 				<div>
 					<h2 className="pet-medical-card__title">Медицинская карта</h2>
-					<p className="pet-medical-card__subtitle">
-						Здесь отображаются только завершённые приёмы и медицински значимые данные.
-					</p>
 				</div>
 				<div className="pet-medical-card__tabs" role="tablist" aria-label="Разделы медицинской карты">
 					<button
@@ -83,7 +102,7 @@ function PetMedicalCard({ visits, vaccinations, isLoading }: PetMedicalCardProps
 					<p className="pet-medical-card__empty">Завершённых приёмов пока нет.</p>
 				) : (
 					<div className="pet-medical-card__list">
-						{sortedVisits.map((visit) => {
+						{currentVisits.map((visit) => {
 							const isExpanded = expandedVisitId === visit.appointment_id
 
 							return (
@@ -125,7 +144,7 @@ function PetMedicalCard({ visits, vaccinations, isLoading }: PetMedicalCardProps
 				<p className="pet-medical-card__empty">Прививок пока нет.</p>
 			) : (
 				<div className="pet-medical-card__list">
-					{sortedVaccinations.map((vaccination) => (
+					{currentVaccinations.map((vaccination) => (
 						<article key={vaccination.appointment_id} className="pet-medical-card__item">
 							<div className="pet-medical-card__summary pet-medical-card__summary--static">
 								<div>
@@ -148,6 +167,18 @@ function PetMedicalCard({ visits, vaccinations, isLoading }: PetMedicalCardProps
 					))}
 				</div>
 			)}
+
+			{!isLoading && totalPages > 1 ? (
+				<div className="pet-medical-card__pagination">
+					<Pagination
+						current={currentPage}
+						total={activeItemsCount}
+						pageSize={itemsPerPage}
+						onChange={setCurrentPage}
+						showSizeChanger={false}
+					/>
+				</div>
+			) : null}
 		</section>
 	)
 }

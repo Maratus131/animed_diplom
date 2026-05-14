@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './login-form.css'
 import { useAppDispatch } from '../../hooks'
-import { checkAuthAction, loginAction } from '../../store/api-actions'
+import { checkAuthAction, loginAction } from '../../store/api-actions/auth'
 
 function LoginForm() {
   const dispatch = useAppDispatch()

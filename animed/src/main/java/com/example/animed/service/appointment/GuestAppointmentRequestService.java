@@ -25,9 +25,10 @@ public class GuestAppointmentRequestService {
         GuestAppointmentRequest entity = new GuestAppointmentRequest();
         entity.setFullName(request.fullName().trim());
         entity.setPhoneNumber(request.phoneNumber().trim());
+        entity.setChatSummary(normalizeText(request.chatSummary()));
         entity.setStatus(GuestAppointmentRequestStatus.NEW);
 
-        GuestAppointmentRequest saved = guestAppointmentRequestRepository.save(entity);
+        GuestAppointmentRequest saved = guestAppointmentRequestRepository.saveAndFlush(entity);
         return mapToDto(saved);
     }
 
@@ -50,11 +51,21 @@ public class GuestAppointmentRequestService {
         return mapToDto(saved);
     }
 
+    @Transactional
+    public void deleteRequest(UUID requestId) {
+        if (!guestAppointmentRequestRepository.existsById(requestId)) {
+            throw new GuestAppointmentRequestNotFoundException(requestId);
+        }
+
+        guestAppointmentRequestRepository.deleteById(requestId);
+    }
+
     private GuestAppointmentRequestDtoResponse mapToDto(GuestAppointmentRequest request) {
         return new GuestAppointmentRequestDtoResponse(
                 request.getId(),
                 request.getFullName(),
                 request.getPhoneNumber(),
+                request.getChatSummary(),
                 request.getAdminComment(),
                 request.getStatus().name(),
                 new Timestamp(request.getCreatedAt().getTime()).toLocalDateTime()
@@ -62,10 +73,14 @@ public class GuestAppointmentRequestService {
     }
 
     private String normalizeComment(String adminComment) {
-        if (adminComment == null || adminComment.isBlank()) {
+        return normalizeText(adminComment);
+    }
+
+    private String normalizeText(String value) {
+        if (value == null || value.isBlank()) {
             return null;
         }
 
-        return adminComment.trim();
+        return value.trim();
     }
 }

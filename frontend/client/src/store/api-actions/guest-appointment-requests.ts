@@ -8,13 +8,14 @@ import {
   setGuestAppointmentRequests,
   setGuestAppointmentRequestsLoading,
   setNotice,
+  removeGuestAppointmentRequest,
   updateGuestAppointmentRequest,
 } from '../action'
 import { clearErrorAction, clearNoticeAction } from './common'
 
 type CreateGuestAppointmentRequestPayload =
-  | { fullName: string; phoneNumber: string }
-  | { full_name: string; phone_number: string }
+  | { fullName: string; phoneNumber: string; chatSummary?: string | null }
+  | { full_name: string; phone_number: string; chat_summary?: string | null }
 
 export const fetchGuestAppointmentRequestsAction = createAsyncThunk<
   void,
@@ -49,10 +50,12 @@ export const createGuestAppointmentRequestAction = createAsyncThunk<
     try {
       const fullName = 'fullName' in payload ? payload.fullName : payload.full_name
       const phoneNumber = 'phoneNumber' in payload ? payload.phoneNumber : payload.phone_number
+      const chatSummary = 'fullName' in payload ? payload.chatSummary : payload.chat_summary
 
       await api.post(APIRoute.GuestAppointmentRequests, {
         full_name: fullName,
         phone_number: phoneNumber,
+        chat_summary: chatSummary?.trim() || null,
       })
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Не удалось отправить заявку'
@@ -81,6 +84,28 @@ export const processGuestAppointmentRequestAction = createAsyncThunk<
       return data
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Не удалось обработать заявку'
+      dispatch(setError(msg))
+      dispatch(clearErrorAction())
+      return rejectWithValue(msg)
+    }
+  },
+)
+
+export const deleteGuestAppointmentRequestAction = createAsyncThunk<
+  string,
+  { requestId: string },
+  { dispatch: AppDispatch; state: State; extra: AxiosInstance; rejectValue: string }
+>(
+  'guestAppointmentRequests/delete',
+  async ({ requestId }, { dispatch, extra: api, rejectWithValue }) => {
+    try {
+      await api.delete(`${APIRoute.GuestAppointmentRequests}/${requestId}`)
+      dispatch(removeGuestAppointmentRequest(requestId))
+      dispatch(setNotice('Заявка удалена'))
+      dispatch(clearNoticeAction())
+      return requestId
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Не удалось удалить заявку'
       dispatch(setError(msg))
       dispatch(clearErrorAction())
       return rejectWithValue(msg)

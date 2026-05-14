@@ -15,11 +15,10 @@ import { useAppDispatch, useAppSelector } from '../../hooks'
 import {
 	createAppointmentAction,
 	fetchDoctorSlotsAction,
-	fetchDoctorsByServiceAction,
-	fetchDoctorAvailableDatesAction,
-	fetchPetsInfoAction,
-	fetchServicesAction,
-} from '../../store/api-actions'
+} from '../../store/api-actions/appointments'
+import { fetchDoctorAvailableDatesAction } from '../../store/api-actions/lookups'
+import { fetchDoctorsByServiceAction, fetchServicesAction } from '../../store/api-actions/services'
+import { fetchPetsInfoAction } from '../../store/api-actions/pets'
 import {
 	getDoctorSlots,
 	getDoctorSlotsLoading,
@@ -32,6 +31,15 @@ import {
 import { DoctorDto } from '../../types/doctor'
 import { isAdminUser, isDoctorUser } from '../../utils/routing'
 import './appointments-page.css'
+
+function isFutureSlotForDate(slotStartTime: string, selectedDate: string) {
+	if (!selectedDate || !dayjs(selectedDate).isSame(dayjs(), 'day')) {
+		return true
+	}
+
+	const normalizedStartTime = slotStartTime.length === 5 ? `${slotStartTime}:00` : slotStartTime
+	return dayjs(`${selectedDate}T${normalizedStartTime}`).isAfter(dayjs())
+}
 
 function AppointmentsPage() {
 	const dispatch = useAppDispatch()
@@ -51,6 +59,7 @@ function AppointmentsPage() {
 	const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10))
 	const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null)
 	const [visitReason, setVisitReason] = useState('')
+	const [chatSummary, setChatSummary] = useState<string | null>(null)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [successMessage, setSuccessMessage] = useState<string | null>(null)
 	const [visibleMonth, setVisibleMonth] = useState(() => dayjs().format('YYYY-MM'))
@@ -167,8 +176,14 @@ function AppointmentsPage() {
 	}, [availableDatesVersion, dispatch, selectedDoctorId, visibleMonth])
 
 	const availableSlots = useMemo(
-		() => (selectedDoctorId ? doctorSlots.filter((slot) => slot.status === 'AVAILABLE') : []),
-		[doctorSlots, selectedDoctorId]
+		() => (selectedDoctorId
+			? doctorSlots.filter((slot) => (
+				slot.status === 'AVAILABLE'
+				&& slot.doctor_id === selectedDoctorId
+				&& isFutureSlotForDate(slot.start_time, selectedDate)
+			))
+			: []),
+		[doctorSlots, selectedDoctorId, selectedDate]
 	)
 
 	const selectedPet = useMemo(
@@ -190,6 +205,19 @@ function AppointmentsPage() {
 		() => availableSlots.find((slot) => slot.id === selectedSlotId) ?? null,
 		[availableSlots, selectedSlotId]
 	)
+
+	const buildAppointmentSummary = () => {
+		const lines = [
+			`Питомец: ${selectedPet?.petName ?? 'не выбран'}.`,
+			selectedService ? `Услуга: ${selectedService.name}.` : null,
+			selectedDoctor ? `Врач: ${selectedDoctor.last_name} ${selectedDoctor.first_name}.` : null,
+			selectedDate ? `Дата приема: ${selectedDate}${selectedSlot ? `, время ${selectedSlot.start_time.slice(0, 5)}` : ''}.` : null,
+			visitReason.trim() ? `Комментарий клиента: ${visitReason.trim()}` : null,
+			chatSummary?.trim() ? `Контекст чат-бота: ${chatSummary.trim()}` : null,
+		]
+
+		return lines.filter(Boolean).join('\n')
+	}
 
 	if (!user || isPetsLoading || isServicesLoading) {
 		return <LoadingSpinner />
@@ -249,6 +277,7 @@ function AppointmentsPage() {
 								setSelectedSlotId(null)
 								setSelectedDoctorId(null)
 								setAvailableSlotDates([])
+								setChatSummary(null)
 							}}
 							onDoctorChange={(doctorId) => {
 								setSelectedDoctorId(doctorId)
@@ -292,14 +321,17 @@ function AppointmentsPage() {
 											client_id: user.client_id,
 											pet_id: selectedPetId,
 											service_id: selectedServiceId,
+											doctor_id: selectedDoctorId,
 											slot_id: selectedSlotId,
 											visit_reason: visitReason.trim(),
+											botSummary: chatSummary?.trim() || undefined,
 										}))
 
 										if (createAppointmentAction.fulfilled.match(resultAction)) {
 											setSuccessMessage('Запись успешно создана. Слот забронирован.')
 											setSelectedSlotId(null)
 											setVisitReason('')
+											setChatSummary(null)
 											setAvailableDatesVersion((version) => version + 1)
 
 											if (selectedDoctorId && selectedDate) {
@@ -326,9 +358,8 @@ function AppointmentsPage() {
 						setSelectedSlotId(null)
 						setSelectedDoctorId(null)
 						setAvailableSlotDates([])
-						if (summary && summary.trim()) {
-							setVisitReason(summary.trim())
-						}
+						setChatSummary(summary?.trim() || null)
+						setVisitReason('')
 					}}
 				/>
 			</div>

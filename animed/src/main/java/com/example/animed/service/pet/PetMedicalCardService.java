@@ -20,6 +20,8 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,12 +44,14 @@ public class PetMedicalCardService {
         var pet = petRepository.findById(petId)
                 .orElseThrow(() -> new PetNotFoundException(petId));
 
-        assertCanReadPet(pet.getClient().getClientId(), login, authorities);
+        assertCanReadPet(petId, pet.getClient().getClientId(), login, authorities);
 
         List<AppointmentCard> completedCards = appointmentCardRepository.findAllByPetIdAndAppointmentStatus(
                 petId,
                 AppointmentStatus.COMPLETED
-        );
+        ).stream()
+                .sorted(Comparator.comparing((AppointmentCard card) -> toLocalDateTime(card.getAppointment())).reversed())
+                .toList();
 
         List<PetMedicalCardVisitDto> visits = completedCards.stream()
                 .map(this::mapVisit)
@@ -58,7 +62,8 @@ public class PetMedicalCardService {
                 .map(this::mapVaccination)
                 .toList();
 
-        List<PetAppointmentHistoryItemDto> history = appointmentRepository.findAllByPetPetIdOrderByDatetimeDesc(petId).stream()
+        List<PetAppointmentHistoryItemDto> history = appointmentRepository.findAllByPetPetId(petId).stream()
+                .sorted(Comparator.comparing(this::toLocalDateTime).reversed())
                 .map(this::mapHistory)
                 .toList();
 
@@ -139,20 +144,37 @@ public class PetMedicalCardService {
     }
 
     private LocalDateTime toLocalDateTime(Appointment appointment) {
-        return new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime();
+        Date datetime = appointment.getDatetime();
+        if (datetime == null) {
+            throw new IllegalStateException("Appointment datetime is not set");
+        }
+        return new Timestamp(datetime.getTime()).toLocalDateTime();
     }
 
-    private void assertCanReadPet(UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
+    private void assertCanReadPet(UUID petId, UUID clientId, String login, Iterable<? extends GrantedAuthority> authorities) {
         if (hasRole(authorities, "ROLE_ADMIN")) {
+            return;
+        }
+
+        User user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        if (hasRole(authorities, "ROLE_DOCTOR")) {
+            if (user.getDoctor() == null) {
+                throw new AccessDeniedException("Access denied");
+            }
+
+            UUID doctorId = user.getDoctor().getDoctorId();
+            boolean hasAppointmentWithPet = appointmentRepository.existsByDoctorDoctorIdAndPetPetId(doctorId, petId);
+            if (!hasAppointmentWithPet) {
+                throw new AccessDeniedException("Access denied");
+            }
             return;
         }
 
         if (!hasRole(authorities, "ROLE_CLIENT")) {
             throw new AccessDeniedException("Access denied");
         }
-
-        User user = userRepository.findByLogin(login)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         if (user.getClient() == null || !user.getClient().getClientId().equals(clientId)) {
             throw new AccessDeniedException("Access denied");

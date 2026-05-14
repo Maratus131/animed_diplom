@@ -7,7 +7,7 @@ import FeaturesSection from '../../components/sections/features-section'
 import HeroSection from '../../components/sections/hero-section'
 import ServicesSection from '../../components/sections/services-section'
 import { useAppDispatch } from '../../hooks'
-import { createGuestAppointmentRequestAction } from '../../store/api-actions'
+import { createGuestAppointmentRequestAction } from '../../store/api-actions/guest-appointment-requests'
 
 function MainPage() {
 	const dispatch = useAppDispatch()
@@ -46,4 +46,3 @@ function MainPage() {
 }
 
 export default MainPage
-

@@ -6,14 +6,16 @@ import ConfirmActionModal from '../confirm-action-modal/confirm-action-modal'
 import EditProfileModal from '../edit-profile-modal/edit-profile-modal'
 import LoadingSpinner from '../loading-spinner/loading-spinner'
 import ProfileBaseInfo from './profile-base-info/profile-base-info'
-import ProfileBlog from './profile-blog/profile-blog'
 import ProfileClientAppointments from './profile-client-appointments/profile-client-appointments'
 import ProfileDoctorAppointments from './profile-doctor-appointments/profile-doctor-appointments'
 import ProfileSidebar from './profile-sidebar/profile-sidebar'
 import ProfileToolbar from './profile-toolbar/profile-toolbar'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { cancelAppointmentAction, fetchClientAppointmentsAction, fetchClientInfoAction, fetchDoctorAppointmentsAction, fetchDoctorInfoAction, fetchPetsInfoAction, updateClientAction } from '../../store/api-actions'
+import { cancelAppointmentAction, fetchClientAppointmentsAction, fetchDoctorAppointmentsAction } from '../../store/api-actions/appointments'
+import { fetchClientInfoAction, updateClientAction } from '../../store/api-actions/client'
+import { fetchDoctorInfoAction } from '../../store/api-actions/doctors'
+import { fetchPetsInfoAction } from '../../store/api-actions/pets'
 import { getClientAppointments, getClientAppointmentsLoading, getDoctorAppointments, getDoctorAppointmentsLoading, getDoctorInfo, getPetsInfo, getUserData } from '../../store/selectors'
 import { AppointmentDto } from '../../types/appointment'
 import { EditClientFormData } from '../../types/edit-info'
@@ -171,8 +173,6 @@ function ProfilePage() {
 
 	const fullNameParts = [lastName, firstName].filter((part) => part !== DASH)
 	const fullName = fullNameParts.length > 0 ? fullNameParts.join(' ') : DASH
-	const doctorAppointmentsCount = isDoctorAppointmentsLoading ? DASH : String(upcomingDoctorAppointments.length)
-
 	const completedMonthlyAppointments = useMemo(() => {
 		if (isDoctor) {
 			return []
@@ -209,6 +209,29 @@ function ProfilePage() {
 		})
 	}, [clientAppointments, isDoctor])
 
+	const completedDoctorAppointmentsThisMonth = useMemo(() => {
+		if (!isDoctor) {
+			return []
+		}
+
+		const now = new Date()
+		const currentMonth = now.getMonth()
+		const currentYear = now.getFullYear()
+
+		return doctorAppointments.filter((appointment) => {
+			if (appointment.status !== 'COMPLETED') {
+				return false
+			}
+
+			const appointmentDate = new Date(appointment.datetime)
+			if (Number.isNaN(appointmentDate.getTime())) {
+				return false
+			}
+
+			return appointmentDate.getMonth() === currentMonth && appointmentDate.getFullYear() === currentYear
+		})
+	}, [doctorAppointments, isDoctor])
+
 	const monthlyPetVisitStats = useMemo<PetVisitStat[]>(() => {
 		const visitCountByPetId = new Map<string, number>()
 
@@ -235,6 +258,7 @@ function ProfilePage() {
 	)
 
 	const totalMonthlyVisits = completedMonthlyAppointments.length
+	const doctorMonthlyAppointmentsCount = isDoctorAppointmentsLoading ? DASH : String(completedDoctorAppointmentsThisMonth.length)
 
 	if (!user || (canEditClientProfile && isLoadingProfile)) {
 		return <LoadingSpinner />
@@ -299,7 +323,7 @@ function ProfilePage() {
 								login={login}
 								isDoctor={isDoctor}
 								avatarUrl={doctorProfile?.avatar ?? null}
-								doctorAppointmentsCount={doctorAppointmentsCount}
+								doctorMonthlyAppointmentsCount={doctorMonthlyAppointmentsCount}
 								petVisitStats={monthlyPetVisitStats}
 								monthlyLabel={monthlyLabel}
 								totalMonthlyVisits={totalMonthlyVisits}
@@ -337,7 +361,6 @@ function ProfilePage() {
 								/>
 							)}
 
-							{isDoctor && <ProfileBlog />}
 						</div>
 					</div>
 				</main>

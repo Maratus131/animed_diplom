@@ -29,6 +29,7 @@ export { fetchClientInfoAction, updateClientAction, fetchDiaryNotesAction, addDi
 export { sendChatMessageAction } from './chat'
 export {
 	createGuestAppointmentRequestAction,
+	deleteGuestAppointmentRequestAction,
 	fetchGuestAppointmentRequestsAction,
 	processGuestAppointmentRequestAction,
 } from './guest-appointment-requests'

@@ -52,13 +52,15 @@ function ProfileBaseInfo({
 
 				{isDoctor ? (
 					<div className="profile-base-info__field profile-base-info__field--full">
-						<div className="profile-base-info__icon" aria-hidden="true">
-							<svg viewBox="0 0 24 24" fill="none">
-								<path d="M12 3v18" />
-								<path d="M3 12h18" />
-								<circle cx="12" cy="12" r="8" />
-							</svg>
-						</div>
+					<div className="profile-base-info__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none">
+							<path d="M7 20h10" />
+							<path d="M8 20v-6a4 4 0 0 1 8 0v6" />
+							<path d="M9 5a3 3 0 0 1 6 0v3H9V5Z" />
+							<path d="M12 11v5" />
+							<path d="M9.5 13.5h5" />
+						</svg>
+					</div>
 						<div className="profile-base-info__meta">
 							<div className="profile-base-info__label">Специализация</div>
 							<div className="profile-base-info__value">{specialization ?? '—'}</div>

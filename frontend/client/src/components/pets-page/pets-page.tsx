@@ -16,16 +16,15 @@ import PetsSidebar from '../pets-sidebar/pets-sidebar'
 import { AppRoute } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import {
-	addDiaryNoteAction,
 	addPetPhotosAction,
 	createPetAction,
 	deletePetPhotoAction,
-	fetchDiaryNotesAction,
-	fetchPetMedicalCardAction,
 	fetchPetPhotosAction,
 	fetchPetsInfoAction,
 	updatePetAction,
-} from '../../store/api-actions'
+} from '../../store/api-actions/pets'
+import { addDiaryNoteAction, fetchDiaryNotesAction } from '../../store/api-actions/client'
+import { fetchPetMedicalCardAction } from '../../store/api-actions/pet-medical-card'
 import {
 	getPetGalleryLoading,
 	getPetsInfo,

@@ -1,15 +1,16 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { AppRoute, AuthorizationStatus } from '../../const'
 import { useAppDispatch, useAppSelector } from '../../hooks'
-import { createGuestAppointmentRequestAction, logoutAction } from '../../store/api-actions'
+import { logoutAction } from '../../store/api-actions/auth'
+import { createGuestAppointmentRequestAction } from '../../store/api-actions/guest-appointment-requests'
 import { getDoctorInfo } from '../../store/selectors'
 import { getAuthorizedHomeRoute, isAdminUser, isDoctorUser } from '../../utils/routing'
 import { useTheme } from '../../theme/theme-context'
-import GuestAppointmentRequestModal, {
-	GuestAppointmentRequestPayload,
-} from '../guest-appointment-request-modal/guest-appointment-request-modal'
+import type { GuestAppointmentRequestPayload } from '../guest-appointment-request-modal/guest-appointment-request-modal'
 import './app-header.css'
+
+const GuestAppointmentRequestModal = lazy(() => import('../guest-appointment-request-modal/guest-appointment-request-modal'))
 
 type NavigationItem = {
 	label: string
@@ -102,11 +103,15 @@ function GuestNavigation() {
 				</NavLink>
 			</div>
 
-			<GuestAppointmentRequestModal
-				open={isRequestModalOpen}
-				onOpenChange={setIsRequestModalOpen}
-				onSubmit={handleGuestRequestSubmit}
-			/>
+			{isRequestModalOpen ? (
+				<Suspense fallback={null}>
+					<GuestAppointmentRequestModal
+						open={isRequestModalOpen}
+						onOpenChange={setIsRequestModalOpen}
+						onSubmit={handleGuestRequestSubmit}
+					/>
+				</Suspense>
+			) : null}
 		</>
 	)
 }
@@ -249,4 +254,3 @@ function AppHeader() {
 }
 
 export default AppHeader
-

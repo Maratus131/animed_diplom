@@ -19,15 +19,39 @@ public interface AppointmentCardRepository extends JpaRepository<AppointmentCard
             select card
             from AppointmentCard card
             join fetch card.appointment appointment
-            join fetch appointment.doctor doctor
-            join fetch doctor.specialization
-            join fetch appointment.client client
             join fetch appointment.pet pet
+            join fetch pet.client client
+            left join fetch appointment.service service
+            left join fetch appointment.manualAppointment manual
+            left join fetch manual.doctor manualDoctor
+            left join fetch manualDoctor.specialization
+            left join fetch appointment.plannedAppointment planned
+            left join fetch planned.slot slot
+            left join fetch slot.doctor slotDoctor
+            left join fetch slotDoctor.specialization
+            left join fetch pet.breed breed
+            left join fetch breed.species
+            where appointment.id = :appointmentId
+            """)
+    Optional<AppointmentCard> findDetailedByAppointmentId(@Param("appointmentId") UUID appointmentId);
+
+    @Query("""
+            select card
+            from AppointmentCard card
+            join fetch card.appointment appointment
+            join fetch appointment.pet pet
+            join fetch pet.client client
             left join fetch pet.breed breed
             left join fetch breed.species
             left join fetch appointment.service service
+            left join fetch appointment.manualAppointment manual
+            left join fetch manual.doctor manualDoctor
+            left join fetch manualDoctor.specialization
+            left join fetch appointment.plannedAppointment planned
+            left join fetch planned.slot slot
+            left join fetch slot.doctor slotDoctor
+            left join fetch slotDoctor.specialization
             where pet.petId = :petId and appointment.status = :status
-            order by appointment.datetime desc
             """)
     List<AppointmentCard> findAllByPetIdAndAppointmentStatus(
             @Param("petId") UUID petId,

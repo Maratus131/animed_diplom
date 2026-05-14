@@ -77,11 +77,12 @@ export const createAPI = (): AxiosInstance => {
 
       const errorData = error.response?.data as { message?: string; detail?: string } | undefined
 
-      return Promise.reject(
-        new Error(
-          errorData?.message || errorData?.detail || 'Ошибка запроса',
-        ),
-      )
+      const apiError = new Error(
+        errorData?.message || errorData?.detail || 'Ошибка запроса',
+      ) as Error & { status?: number }
+      apiError.status = error.response?.status
+
+      return Promise.reject(apiError)
     },
   )
 

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,7 +33,7 @@ public class AdminStatisticsService {
     private final ServiceCatalogRepository serviceCatalogRepository;
 
     public AdminDashboardStatsDto getDashboardStats() {
-        List<Appointment> appointments = appointmentRepository.findAll();
+        List<Appointment> appointments = appointmentRepository.findAllDetailed();
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime monthStart = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
         LocalDateTime nextMonthStart = monthStart.plusMonths(1);
@@ -82,7 +83,7 @@ public class AdminStatisticsService {
                             .orElse(null);
 
                     String doctorName = sampleAppointment == null
-                            ? "Неизвестный врач"
+                            ? "РќРµРёР·РІРµСЃС‚РЅС‹Р№ РІСЂР°С‡"
                             : (sampleAppointment.getDoctor().getLastName() + " " + sampleAppointment.getDoctor().getFirstName()).trim();
 
                     return new AdminDoctorAttendanceStatsDto(entry.getKey(), doctorName, entry.getValue());
@@ -113,7 +114,11 @@ public class AdminStatisticsService {
     }
 
     private boolean isWithinMonth(Appointment appointment, LocalDateTime monthStart, LocalDateTime nextMonthStart) {
-        LocalDateTime appointmentDateTime = new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime();
+        Date datetime = appointment.getDatetime();
+        if (datetime == null) {
+            return false;
+        }
+        LocalDateTime appointmentDateTime = new Timestamp(datetime.getTime()).toLocalDateTime();
         return !appointmentDateTime.isBefore(monthStart) && appointmentDateTime.isBefore(nextMonthStart);
     }
 }

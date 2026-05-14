@@ -3,19 +3,23 @@ package com.example.animed.service.appointment;
 import com.example.animed.dto.appointment.AppointmentDtoResponse;
 import com.example.animed.dto.appointment.CreateAppointmentDtoRequest;
 import com.example.animed.entity.appointment.Appointment;
+import com.example.animed.entity.appointment.AppointmentCard;
+import com.example.animed.entity.appointment.AppointmentKind;
 import com.example.animed.entity.appointment.AppointmentStatus;
+import com.example.animed.entity.appointment.ManualAppointment;
+import com.example.animed.entity.appointment.PlannedAppointment;
 import com.example.animed.entity.client.Client;
 import com.example.animed.entity.doctor.Doctor;
 import com.example.animed.entity.doctor.DoctorSlot;
 import com.example.animed.entity.pet.Pet;
 import com.example.animed.entity.service.ServiceCatalog;
 import com.example.animed.entity.user.User;
-import com.example.animed.repository.appointment.AppointmentCardRepository;
 import com.example.animed.exception.appointment.AppointmentNotFoundException;
 import com.example.animed.exception.client.ClientNotFoundException;
 import com.example.animed.exception.doctor.DoctorNotFoundException;
 import com.example.animed.exception.pet.PetNotFoundException;
 import com.example.animed.exception.pet.PetOwnershipMismatchException;
+import com.example.animed.repository.appointment.AppointmentCardRepository;
 import com.example.animed.repository.appointment.AppointmentRepository;
 import com.example.animed.repository.client.ClientRepository;
 import com.example.animed.repository.doctor.DoctorRepository;
@@ -24,13 +28,14 @@ import com.example.animed.repository.user.UserRepository;
 import com.example.animed.service.doctor.DoctorSlotService;
 import com.example.animed.service.service.ServiceCatalogService;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -59,8 +64,14 @@ public class AppointmentService {
         DoctorSlot slot = null;
 
         if (request.slotId() != null) {
+            if (request.datetime() != null) {
+                throw new IllegalArgumentException("Appointment datetime must not be provided when slot id is selected");
+            }
             slot = doctorSlotService.getAvailableSlot(request.slotId());
             doctor = slot.getDoctor();
+            if (request.doctorId() != null && !doctor.getDoctorId().equals(request.doctorId())) {
+                throw new IllegalArgumentException("Selected slot does not belong to selected doctor");
+            }
         } else {
             if (request.doctorId() == null) {
                 throw new IllegalArgumentException("Doctor id is required when slot id is not provided");
@@ -79,7 +90,8 @@ public class AppointmentService {
             throw new PetOwnershipMismatchException();
         }
 
-        if (request.slotId() == null) {
+        LocalDateTime appointmentDateTime;
+        if (slot == null) {
             if (request.datetime() == null) {
                 throw new IllegalArgumentException("Appointment datetime is required when slot id is not provided");
             }
@@ -87,48 +99,53 @@ public class AppointmentService {
             if (!allowPastDatetime && request.datetime().isBefore(LocalDateTime.now())) {
                 throw new IllegalArgumentException("Appointment datetime must be in the future");
             }
+
+            appointmentDateTime = request.datetime();
+        } else {
+            appointmentDateTime = slot.getDate().atTime(slot.getStartTime());
         }
 
-        // Validate service has durationMinutes
         if (service.getDurationMinutes() == null || service.getDurationMinutes() <= 0) {
             throw new IllegalArgumentException("Service must have valid duration in minutes");
         }
 
         Appointment appointment = new Appointment();
-        appointment.setDoctor(doctor);
-        appointment.setClient(client);
         appointment.setPet(pet);
         appointment.setService(service);
-        LocalDateTime appointmentDateTime = slot != null
-                ? slot.getDate().atTime(slot.getStartTime())
-                : request.datetime();
-        appointment.setDatetime(Timestamp.valueOf(appointmentDateTime));
-        if (request.botSummary() != null && !request.botSummary().isBlank()) {
-            appointment.setBotSummary(request.botSummary().trim());
-        } else {
-            appointment.setBotSummary(null);
-        }
         appointment.setVisitReason(request.visitReason().trim());
         appointment.setStatus(AppointmentStatus.NEW);
-        appointment.setSlot(slot);
 
-        if (slot == null && allowPastDatetime && appointmentDateTime != null && !appointmentDateTime.isAfter(LocalDateTime.now())) {
+        if (slot != null) {
+            appointment.setKind(AppointmentKind.PLANNED);
+            PlannedAppointment plannedAppointment = new PlannedAppointment();
+            plannedAppointment.setAppointment(appointment);
+            plannedAppointment.setSlot(slot);
+            appointment.setPlannedAppointment(plannedAppointment);
+        } else {
+            appointment.setKind(AppointmentKind.MANUAL);
+            ManualAppointment manualAppointment = new ManualAppointment();
+            manualAppointment.setAppointment(appointment);
+            manualAppointment.setDoctor(doctor);
+            manualAppointment.setDatetime(Timestamp.valueOf(appointmentDateTime));
+            appointment.setManualAppointment(manualAppointment);
+        }
+
+        if (slot == null && allowPastDatetime && !appointmentDateTime.isAfter(LocalDateTime.now())) {
             appointment.setStatus(AppointmentStatus.COMPLETED);
         }
 
         Appointment saved = appointmentRepository.saveAndFlush(appointment);
-        
+
         if (slot != null) {
-            // Reserve multiple slots based on service duration
             List<DoctorSlot> reservedSlots = doctorSlotService.reserveSlots(
                     slot.getId(),
                     service.getDurationMinutes()
             );
-            // Set the first slot as the appointment's main slot
-            saved.setSlot(reservedSlots.get(0));
+            saved.getPlannedAppointment().setSlot(reservedSlots.get(0));
             saved = appointmentRepository.saveAndFlush(saved);
         }
-        
+
+        saveBotSummary(saved, request.botSummary());
         return mapToAppointmentDtoResponse(saved);
     }
 
@@ -191,10 +208,6 @@ public class AppointmentService {
         Integer durationMinutes = appointment.getService() != null ? appointment.getService().getDurationMinutes() : null;
         appointment.setStatus(AppointmentStatus.CANCELLED);
 
-        if (slot != null) {
-            appointment.setSlot(null);
-        }
-
         Appointment saved = appointmentRepository.saveAndFlush(appointment);
 
         if (slot != null) {
@@ -210,7 +223,7 @@ public class AppointmentService {
     }
 
     public Appointment getAppointmentEntityById(UUID appointmentId) {
-        return appointmentRepository.findById(appointmentId)
+        return appointmentRepository.findDetailedById(appointmentId)
                 .orElseThrow(() -> new AppointmentNotFoundException(appointmentId));
     }
 
@@ -219,8 +232,8 @@ public class AppointmentService {
         Appointment appointment = getAppointmentEntityById(appointmentId);
         assertCanManageAppointmentAsDoctorOrAdmin(appointment, login, isAdmin);
 
-        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
-            throw new IllegalArgumentException("Cancelled appointment cannot be completed");
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED || appointment.getStatus() == AppointmentStatus.NO_SHOW) {
+            throw new IllegalArgumentException("Cancelled or no-show appointment cannot be completed");
         }
 
         if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
@@ -231,13 +244,16 @@ public class AppointmentService {
                 .orElseThrow(() -> new IllegalArgumentException("Appointment card is required to complete appointment"));
 
         var missingFields = new java.util.ArrayList<String>();
-        if (!hasText(card.getComplaints())) missingFields.add("complaints");
         if (!hasText(card.getInspectionResult())) missingFields.add("inspection_result");
-        if (!hasText(card.getDiagnosis())) missingFields.add("diagnosis");
         if (!hasText(card.getRecommendations())) missingFields.add("recommendations");
-        if (!hasText(card.getTreatment())) missingFields.add("treatment");
         if (!hasText(card.getDoctorNotes())) missingFields.add("doctor_notes");
-        if (isVaccinationService(appointment) && !hasText(card.getVaccineName())) missingFields.add("vaccine_name");
+        if (isVaccinationService(appointment)) {
+            if (!hasText(card.getVaccineName())) missingFields.add("vaccine_name");
+        } else {
+            if (!hasText(card.getComplaints())) missingFields.add("complaints");
+            if (!hasText(card.getDiagnosis())) missingFields.add("diagnosis");
+            if (!hasText(card.getTreatment())) missingFields.add("treatment");
+        }
 
         if (!missingFields.isEmpty()) {
             throw new IllegalArgumentException("Appointment card is incomplete: " + String.join(", ", missingFields));
@@ -253,7 +269,7 @@ public class AppointmentService {
         Appointment appointment = getAppointmentEntityById(appointmentId);
         assertCanManageAppointmentAsDoctorOrAdmin(appointment, login, isAdmin);
 
-        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED || appointment.getStatus() == AppointmentStatus.NO_SHOW) {
             return mapToAppointmentDtoResponse(appointment);
         }
 
@@ -266,7 +282,7 @@ public class AppointmentService {
             throw new IllegalArgumentException("Appointment cannot be marked as no-show before it happens");
         }
 
-        appointment.setStatus(AppointmentStatus.CANCELLED);
+        appointment.setStatus(AppointmentStatus.NO_SHOW);
         Appointment saved = appointmentRepository.saveAndFlush(appointment);
         return mapToAppointmentDtoResponse(saved);
     }
@@ -386,7 +402,7 @@ public class AppointmentService {
         }
 
         String serviceName = appointment.getService().getName().trim().toLowerCase();
-        return serviceName.contains("вакцин") || serviceName.contains("привив");
+        return serviceName.contains("РІР°РєС†РёРЅ") || serviceName.contains("РїСЂРёРІРёРІ");
     }
 
     private AppointmentDtoResponse mapToAppointmentDtoResponse(Appointment appointment) {
@@ -424,7 +440,35 @@ public class AppointmentService {
         );
     }
 
+    private void saveBotSummary(Appointment appointment, String botSummary) {
+        String normalizedSummary = trimToNull(botSummary);
+        if (normalizedSummary == null) {
+            return;
+        }
+
+        AppointmentCard appointmentCard = appointmentCardRepository.findByAppointmentId(appointment.getId())
+                .orElseGet(() -> {
+                    AppointmentCard card = new AppointmentCard();
+                    card.setAppointment(appointment);
+                    return card;
+                });
+
+        appointmentCard.setBotSummary(normalizedSummary);
+        appointmentCardRepository.save(appointmentCard);
+    }
+
+    private String trimToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+
     private LocalDateTime toLocalDateTime(Appointment appointment) {
-        return new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime();
+        Date datetime = appointment.getDatetime();
+        if (datetime == null) {
+            throw new IllegalStateException("Appointment datetime is not set");
+        }
+        return new Timestamp(datetime.getTime()).toLocalDateTime();
     }
 }

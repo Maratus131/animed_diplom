@@ -228,6 +228,13 @@
   flex-wrap: wrap;
 }
 
+.chat-bot-widget__hint {
+  flex-basis: 100%;
+  color: rgba(49, 72, 99, 0.72);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .chat-bot-widget__cta {
   height: 34px;
   padding: 0 12px;
@@ -379,6 +386,10 @@ html[data-theme='dark'] .chat-bot-widget__service-name {
 html[data-theme='dark'] .chat-bot-widget__subtitle,
 html[data-theme='dark'] .chat-bot-widget__online,
 html[data-theme='dark'] .chat-bot-widget__service-meta {
+  color: rgba(232, 239, 248, 0.72);
+}
+
+html[data-theme='dark'] .chat-bot-widget__hint {
   color: rgba(232, 239, 248, 0.72);
 }
 

@@ -22,4 +22,3 @@ export type ChatMessageResponse = {
   suggest_booking: boolean
   suggest_leave_contacts: boolean
 }
-

@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useAppDispatch } from '../../hooks'
-import { fetchBreedOptionsAction, fetchSpeciesOptionsAction } from '../../store/api-actions'
+import { fetchBreedOptionsAction, fetchSpeciesOptionsAction } from '../../store/api-actions/lookups'
 import { AddPetFormData, BreedOption, PetDtoResponse, SpeciesOption } from '../../types/pet-info'
 import { applyPetImageFallback, DEFAULT_PET_IMAGE } from '../../utils/images'
 import './edit-pet-modal.css'
@@ -355,4 +355,3 @@ function EditPetModal({ open, pet, onOpenChange, onSubmit }: EditPetModalProps) 
 }
 
 export default EditPetModal
-

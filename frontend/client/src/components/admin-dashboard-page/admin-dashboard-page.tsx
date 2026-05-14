@@ -13,6 +13,7 @@ const STATUS_LABELS: Record<string, string> = {
 	NEW: 'Новые',
 	CONFIRMED: 'Подтверждённые',
 	COMPLETED: 'Завершённые',
+	NO_SHOW: 'Неявки',
 	CANCELLED: 'Отменённые',
 }
 

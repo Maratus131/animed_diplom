@@ -5,7 +5,7 @@ import { Provider } from 'react-redux'
 import { store } from './store'
 import { ErrorMessage } from "./components/error-message/error-message";
 import { NoticeMessage } from "./components/notice-message/notice-message";
-import { checkAuthAction } from "./store/api-actions";
+import { checkAuthAction } from "./store/api-actions/auth";
 import './styles/form-controls.css'
 import './styles/theme.css'
 import { ThemeProvider } from './theme/theme-context'

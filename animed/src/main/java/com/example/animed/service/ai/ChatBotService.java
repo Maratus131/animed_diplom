@@ -58,7 +58,10 @@ public class ChatBotService {
         String catalog = featureService.buildCatalog();
 
         ExtractResult extracted = extractService.extract(message, dialogContext, catalog);
-        ServiceCatalog service = decisionService.decide(extracted);
+        ServiceCatalog mentionedService = decisionService.findMentionedService(message);
+        ServiceCatalog service = mentionedService != null
+                ? mentionedService
+                : decisionService.decide(extracted);
         String summary = summaryService.build(extracted);
 
         boolean isAuthenticated = isAuthenticatedUser(authentication);

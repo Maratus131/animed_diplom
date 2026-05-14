@@ -4,6 +4,7 @@ import com.example.animed.dto.appointment.AppointmentCardDtoResponse;
 import com.example.animed.dto.appointment.UpdateAppointmentCardRequest;
 import com.example.animed.entity.appointment.Appointment;
 import com.example.animed.entity.appointment.AppointmentCard;
+import com.example.animed.entity.appointment.AppointmentStatus;
 import com.example.animed.exception.appointment.AppointmentCardNotFoundException;
 import com.example.animed.exception.appointment.AppointmentNotFoundException;
 import com.example.animed.repository.appointment.AppointmentCardRepository;
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
+import java.util.Date;
 import java.util.UUID;
 
 @Service
@@ -24,11 +26,12 @@ public class AppointmentCardService {
 
     @Transactional
     public AppointmentCardDtoResponse createCard(UUID appointmentId) {
-        return mapToDto(getOrCreateCard(appointmentId));
+        getOrCreateCard(appointmentId);
+        return getCardByAppointmentId(appointmentId);
     }
 
     public AppointmentCardDtoResponse getCardByAppointmentId(UUID appointmentId) {
-        AppointmentCard card = appointmentCardRepository.findByAppointmentId(appointmentId)
+        AppointmentCard card = appointmentCardRepository.findDetailedByAppointmentId(appointmentId)
                 .orElseThrow(() -> new AppointmentCardNotFoundException(appointmentId));
         return mapToDto(card);
     }
@@ -36,6 +39,11 @@ public class AppointmentCardService {
     @Transactional
     public AppointmentCardDtoResponse updateCard(UUID appointmentId, UpdateAppointmentCardRequest request) {
         AppointmentCard card = getOrCreateCard(appointmentId);
+        if (card.getAppointment().getStatus() == AppointmentStatus.COMPLETED
+                || card.getAppointment().getStatus() == AppointmentStatus.NO_SHOW
+                || card.getAppointment().getStatus() == AppointmentStatus.CANCELLED) {
+            throw new IllegalArgumentException("Finished appointment card cannot be edited");
+        }
         card.setComplaints(trimToNull(request.complaints()));
         card.setInspectionResult(trimToNull(request.inspectionResult()));
         card.setDiagnosis(trimToNull(request.diagnosis()));
@@ -43,11 +51,12 @@ public class AppointmentCardService {
         card.setTreatment(trimToNull(request.treatment()));
         card.setDoctorNotes(trimToNull(request.doctorNotes()));
         card.setVaccineName(trimToNull(request.vaccineName()));
-        return mapToDto(appointmentCardRepository.save(card));
+        appointmentCardRepository.save(card);
+        return getCardByAppointmentId(appointmentId);
     }
 
     private AppointmentCard getOrCreateCard(UUID appointmentId) {
-        Appointment appointment = appointmentRepository.findById(appointmentId)
+        Appointment appointment = appointmentRepository.findDetailedById(appointmentId)
                 .orElseThrow(() -> new AppointmentNotFoundException(appointmentId));
 
         return appointmentCardRepository.findByAppointmentId(appointmentId)
@@ -69,7 +78,7 @@ public class AppointmentCardService {
                 appointment.getDoctor().getDoctorId(),
                 appointment.getDoctor().getFirstName(),
                 appointment.getDoctor().getLastName(),
-                appointment.getDoctor().getSpecialization().getName(),
+                appointment.getDoctor().getSpecialization() == null ? null : appointment.getDoctor().getSpecialization().getName(),
                 appointment.getClient().getClientId(),
                 appointment.getClient().getFirstName(),
                 appointment.getClient().getLastName(),
@@ -82,11 +91,11 @@ public class AppointmentCardService {
                 appointment.getPet().getBreed().getBreedId(),
                 appointment.getPet().getBreed().getName(),
                 appointment.getPet().getBreed().getSpecies().getSpeciesId(),
-                new Timestamp(appointment.getDatetime().getTime()).toLocalDateTime(),
+                toLocalDateTime(appointment),
                 appointment.getStatus().name(),
                 appointment.getVisitReason(),
                 appointment.getService() == null ? null : appointment.getService().getName(),
-                appointment.getBotSummary(),
+                card.getBotSummary(),
                 card.getComplaints(),
                 card.getInspectionResult(),
                 card.getDiagnosis(),
@@ -95,6 +104,14 @@ public class AppointmentCardService {
                 card.getDoctorNotes(),
                 card.getVaccineName()
         );
+    }
+
+    private java.time.LocalDateTime toLocalDateTime(Appointment appointment) {
+        Date datetime = appointment.getDatetime();
+        if (datetime == null) {
+            throw new IllegalStateException("Appointment datetime is not set");
+        }
+        return new Timestamp(datetime.getTime()).toLocalDateTime();
     }
 
     private String trimToNull(String value) {

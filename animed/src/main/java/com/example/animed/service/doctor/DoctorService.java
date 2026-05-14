@@ -136,7 +136,7 @@ public class DoctorService {
             throw new DoctorDeletionNotAllowedException(doctorId);
         }
 
-        List<AppointmentStatus> archiveStatuses = List.of(AppointmentStatus.CANCELLED, AppointmentStatus.COMPLETED);
+        List<AppointmentStatus> archiveStatuses = List.of(AppointmentStatus.CANCELLED, AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW);
         appointmentRepository.deleteAll(appointmentRepository.findAllByDoctorDoctorIdAndStatusIn(doctorId, archiveStatuses));
         doctorSlotRepository.deleteAll(doctorSlotRepository.findAllByDoctorDoctorId(doctorId));
         doctorScheduleRepository.deleteAll(doctorScheduleRepository.findAllByDoctorDoctorIdOrderByDayOfWeek(doctorId));

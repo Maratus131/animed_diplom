@@ -18,7 +18,8 @@ const fetchAppointmentCardAction = createAsyncThunk<
 		const { data } = await api.get<AppointmentCardDto>(`${APIRoute.Appointments}/${appointmentId}/card`)
 		return data
 	} catch (error) {
-		const status = (error as { response?: { status?: number } } | null)?.response?.status
+		const status = (error as { status?: number; response?: { status?: number } } | null)?.status
+			?? (error as { response?: { status?: number } } | null)?.response?.status
 		const message = error instanceof Error ? error.message : 'Не удалось загрузить карточку приёма'
 		return rejectWithValue({ message, status })
 	}

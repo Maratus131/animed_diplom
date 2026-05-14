@@ -60,6 +60,7 @@ const setAdminDashboardStatsLoading = createAction<boolean>('admin/setAdminDashb
 const setGuestAppointmentRequests = createAction<GuestAppointmentRequestDto[]>('admin/setGuestAppointmentRequests');
 const setGuestAppointmentRequestsLoading = createAction<boolean>('admin/setGuestAppointmentRequestsLoading');
 const updateGuestAppointmentRequest = createAction<GuestAppointmentRequestDto>('admin/updateGuestAppointmentRequest');
+const removeGuestAppointmentRequest = createAction<string>('admin/removeGuestAppointmentRequest');
 const setSpecializations = createAction<SpecializationOption[]>('admin/setSpecializations');
 const setSpecializationsLoading = createAction<boolean>('admin/setSpecializationsLoading');
 const setServices = createAction<ServiceCatalogDto[]>('services/setServices');
@@ -124,6 +125,7 @@ export {
     setGuestAppointmentRequests,
     setGuestAppointmentRequestsLoading,
     updateGuestAppointmentRequest,
+    removeGuestAppointmentRequest,
     setSpecializations,
     setSpecializationsLoading,
     setServices,

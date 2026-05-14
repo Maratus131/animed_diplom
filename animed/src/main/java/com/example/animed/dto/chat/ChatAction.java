@@ -7,4 +7,3 @@ public enum ChatAction {
     OFFER_LEAVE_CONTACTS_GUEST,
     FALLBACK
 }
-
