@@ -1,5 +1,7 @@
 package com.example.animed.controller.doctor;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.doctor.DoctorDtoResponse;
 import com.example.animed.dto.doctor.DoctorScheduleDtoResponse;
 import com.example.animed.dto.doctor.DoctorScheduleOverrideDtoResponse;
@@ -29,6 +31,7 @@ public class DoctorController {
     private final DoctorScheduleOverrideService doctorScheduleOverrideService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<DoctorDtoResponse> createDoctor(
             @RequestParam("first_name") String firstName,
             @RequestParam("last_name") String lastName,
@@ -43,16 +46,19 @@ public class DoctorController {
     }
 
     @GetMapping
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"ADMIN", "DOCTOR", "CLIENT"})
     public ResponseEntity<List<DoctorDtoResponse>> getAllDoctors() {
         return ResponseEntity.ok(doctorService.getAllDoctors());
     }
 
     @GetMapping("/{doctorId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"ADMIN", "DOCTOR", "CLIENT"})
     public ResponseEntity<DoctorDtoResponse> getDoctorById(@PathVariable UUID doctorId) {
         return ResponseEntity.ok(doctorService.getDoctorById(doctorId));
     }
 
     @PutMapping(value = "/{doctorId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<DoctorDtoResponse> updateDoctor(
              @PathVariable UUID doctorId,
             @RequestParam("first_name") String firstName,
@@ -64,17 +70,20 @@ public class DoctorController {
     }
 
     @DeleteMapping("/{doctorId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<Void> deleteDoctor(@PathVariable UUID doctorId) {
         doctorService.deleteDoctor(doctorId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{doctorId}/schedule")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"ADMIN", "DOCTOR", "CLIENT"})
     public ResponseEntity<List<DoctorScheduleDtoResponse>> getDoctorSchedule(@PathVariable UUID doctorId) {
         return ResponseEntity.ok(doctorScheduleService.getDoctorSchedules(doctorId));
     }
 
     @PutMapping("/{doctorId}/schedule")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<DoctorScheduleDtoResponse> upsertDoctorSchedule(
             @PathVariable UUID doctorId,
             @Valid @RequestBody DoctorScheduleRequest request) {
@@ -82,11 +91,13 @@ public class DoctorController {
     }
 
     @GetMapping("/{doctorId}/schedule/overrides")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"ADMIN", "DOCTOR", "CLIENT"})
     public ResponseEntity<List<DoctorScheduleOverrideDtoResponse>> getDoctorScheduleOverrides(@PathVariable UUID doctorId) {
         return ResponseEntity.ok(doctorScheduleOverrideService.getDoctorScheduleOverrides(doctorId));
     }
 
     @PutMapping("/{doctorId}/schedule/overrides")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<DoctorScheduleOverrideDtoResponse> upsertDoctorScheduleOverride(
             @PathVariable UUID doctorId,
             @Valid @RequestBody DoctorScheduleOverrideRequest request) {
@@ -94,6 +105,7 @@ public class DoctorController {
     }
 
     @DeleteMapping("/{doctorId}/schedule/overrides/{overrideId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<Void> deleteDoctorScheduleOverride(
             @PathVariable UUID doctorId,
             @PathVariable UUID overrideId) {

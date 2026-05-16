@@ -1,5 +1,7 @@
 package com.example.animed.controller.user;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.user.PasswordResetConfirmRequest;
 import com.example.animed.dto.user.PasswordResetRequest;
 import com.example.animed.service.user.PasswordResetService;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/auth/password-reset")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.PUBLIC)
 public class PasswordResetController {
 
     private final PasswordResetService passwordResetService;

@@ -1,6 +1,8 @@
 package com.example.animed.controller.admin;
 
 import com.example.animed.dto.admin.AdminDashboardStatsDto;
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.doctor.DoctorSlotDtoResponse;
 import com.example.animed.dto.doctor.GenerateDoctorSlotsRequest;
 import com.example.animed.service.admin.AdminStatisticsService;
@@ -17,6 +19,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
 public class AdminController {
 
     private final DoctorSlotService doctorSlotService;

@@ -1,5 +1,7 @@
 package com.example.animed.controller.appointment;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.appointment.CreateGuestAppointmentRequestDto;
 import com.example.animed.dto.appointment.GuestAppointmentRequestDtoResponse;
 import com.example.animed.dto.appointment.ProcessGuestAppointmentRequestDto;
@@ -26,6 +28,7 @@ public class GuestAppointmentRequestController {
     private final GuestAppointmentRequestService guestAppointmentRequestService;
 
     @PostMapping
+    @ApiAccess(type = ApiAccessType.PUBLIC)
     public ResponseEntity<GuestAppointmentRequestDtoResponse> createRequest(
             @Valid @RequestBody CreateGuestAppointmentRequestDto request
     ) {
@@ -33,11 +36,13 @@ public class GuestAppointmentRequestController {
     }
 
     @GetMapping
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<List<GuestAppointmentRequestDtoResponse>> getAllRequests() {
         return ResponseEntity.ok(guestAppointmentRequestService.getAllRequests());
     }
 
     @PatchMapping("/{requestId}/process")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<GuestAppointmentRequestDtoResponse> processRequest(
             @PathVariable UUID requestId,
             @Valid @RequestBody ProcessGuestAppointmentRequestDto request
@@ -46,6 +51,7 @@ public class GuestAppointmentRequestController {
     }
 
     @DeleteMapping("/{requestId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
     public ResponseEntity<Void> deleteRequest(@PathVariable UUID requestId) {
         guestAppointmentRequestService.deleteRequest(requestId);
         return ResponseEntity.noContent().build();

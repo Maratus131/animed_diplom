@@ -1,5 +1,7 @@
 package com.example.animed.controller.user;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.configuration.AuthCookieHelper;
 import com.example.animed.dto.user.CurrentUserResponse;
 import com.example.animed.dto.user.LoginRequest;
@@ -25,6 +27,7 @@ public class AuthController {
     private final AuthCookieHelper authCookieHelper;
 
     @PostMapping("/login")
+    @ApiAccess(type = ApiAccessType.PUBLIC)
     public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         var authResponse = authService.login(request);
         authCookieHelper.setAuthCookies(response, authResponse.accessToken(), authResponse.refreshToken());
@@ -32,6 +35,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
+    @ApiAccess(type = ApiAccessType.PUBLIC)
     public ResponseEntity<Void> refresh(
             @RequestBody(required = false) RefreshTokenRequest request,
             HttpServletRequest httpRequest,
@@ -53,12 +57,14 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @ApiAccess(type = ApiAccessType.AUTHENTICATED)
     public ResponseEntity<Void> logout(HttpServletResponse response) {
         authCookieHelper.clearAuthCookies(response);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")
+    @ApiAccess(type = ApiAccessType.AUTHENTICATED)
     public ResponseEntity<CurrentUserResponse> getCurrentUser(Authentication authentication) {
         return ResponseEntity.ok(authService.getCurrentUser(authentication.getName()));
     }

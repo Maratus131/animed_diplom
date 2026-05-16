@@ -1,5 +1,7 @@
 package com.example.animed.controller.doctor;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.doctor.DoctorSlotDtoResponse;
 import com.example.animed.service.doctor.DoctorSlotService;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +16,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/slots")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.ROLES, roles = {"ADMIN", "DOCTOR", "CLIENT"})
 public class DoctorSlotController {
 
     private final DoctorSlotService doctorSlotService;

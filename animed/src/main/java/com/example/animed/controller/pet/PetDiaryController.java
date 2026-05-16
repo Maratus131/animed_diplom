@@ -1,5 +1,7 @@
 package com.example.animed.controller.pet;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.pet.AddDiaryNoteRequest;
 import com.example.animed.dto.pet.DiaryNoteDto;
 import com.example.animed.service.pet.PetDiaryService;
@@ -15,6 +17,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/pets/{petId}/diary")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "DOCTOR", "ADMIN"})
 public class PetDiaryController {
 
     private final PetDiaryService petDiaryService;

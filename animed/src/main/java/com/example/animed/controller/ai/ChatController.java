@@ -1,5 +1,7 @@
 package com.example.animed.controller.ai;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.chat.ChatMessageRequest;
 import com.example.animed.dto.chat.ChatMessageResponse;
 import com.example.animed.service.ai.ChatBotService;
@@ -20,6 +22,7 @@ public class ChatController {
     private final ChatBotService chatBotService;
 
     @PostMapping("/message")
+    @ApiAccess(type = ApiAccessType.PUBLIC, note = "Если передан JWT, бот может использовать контекст пользователя.")
     public ResponseEntity<ChatMessageResponse> message(
             @Valid @RequestBody ChatMessageRequest request,
             Authentication authentication
@@ -27,4 +30,3 @@ public class ChatController {
         return ResponseEntity.ok(chatBotService.handle(request.sessionId(), request.message(), authentication));
     }
 }
-

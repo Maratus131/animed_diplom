@@ -1,5 +1,7 @@
 package com.example.animed.controller.appointment;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.appointment.AppointmentCardDtoResponse;
 import com.example.animed.dto.appointment.UpdateAppointmentCardRequest;
 import com.example.animed.service.appointment.AppointmentCardService;
@@ -14,6 +16,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/appointments")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.ROLES, roles = {"DOCTOR", "ADMIN"})
 public class AppointmentCardController {
 
     private final AppointmentCardService appointmentCardService;

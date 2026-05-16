@@ -1,5 +1,7 @@
 package com.example.animed.controller.appointment;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.appointment.AppointmentDtoResponse;
 import com.example.animed.dto.appointment.CreateAppointmentDtoRequest;
 import com.example.animed.service.appointment.AppointmentService;
@@ -21,6 +23,7 @@ public class AppointmentController {
     private final AppointmentService appointmentService;
 
     @PostMapping
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"})
     public ResponseEntity<AppointmentDtoResponse> createAppointment(
             @Valid @RequestBody CreateAppointmentDtoRequest request,
             Authentication authentication) {
@@ -30,6 +33,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/{appointmentId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "DOCTOR", "ADMIN"}, note = "Клиент и врач видят только связанные с ними записи.")
     public ResponseEntity<AppointmentDtoResponse> getAppointmentById(
             @PathVariable UUID appointmentId,
             Authentication authentication) {
@@ -41,6 +45,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/client/{clientId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"}, note = "Клиент видит только свои записи.")
     public ResponseEntity<List<AppointmentDtoResponse>> getAppointmentsByClientId(
             @PathVariable UUID clientId,
             Authentication authentication) {
@@ -52,6 +57,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/doctor/{doctorId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"DOCTOR", "ADMIN"}, note = "Врач видит только свои записи.")
     public ResponseEntity<List<AppointmentDtoResponse>> getAppointmentsByDoctorId(
             @PathVariable UUID doctorId,
             Authentication authentication) {
@@ -63,6 +69,7 @@ public class AppointmentController {
     }
 
     @PutMapping("/{appointmentId}/cancel")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"}, note = "Клиент может отменить только свою запись.")
     public ResponseEntity<AppointmentDtoResponse> cancelAppointment(
             @PathVariable UUID appointmentId,
             Authentication authentication
@@ -76,6 +83,7 @@ public class AppointmentController {
     }
 
     @PutMapping("/{appointmentId}/complete")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"DOCTOR", "ADMIN"})
     public ResponseEntity<AppointmentDtoResponse> completeAppointment(
             @PathVariable UUID appointmentId,
             Authentication authentication
@@ -89,6 +97,7 @@ public class AppointmentController {
     }
 
     @PutMapping("/{appointmentId}/no-show")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"DOCTOR", "ADMIN"})
     public ResponseEntity<AppointmentDtoResponse> markAppointmentNoShow(
             @PathVariable UUID appointmentId,
             Authentication authentication

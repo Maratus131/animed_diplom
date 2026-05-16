@@ -1,5 +1,7 @@
 package com.example.animed.controller.pet;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.pet.AddPetDtoRequest;
 import com.example.animed.dto.pet.PetMedicalCardDto;
 import com.example.animed.dto.pet.PetDtoResponse;
@@ -27,6 +29,7 @@ public class PetController {
     private final PetMedicalCardService petMedicalCardService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"}, note = "CLIENT может создавать питомцев только для своего профиля.")
     public ResponseEntity<PetDtoResponse> addPet(
             @Valid @ModelAttribute AddPetDtoRequest request,
             @RequestPart(required = false) MultipartFile avatar,
@@ -36,6 +39,7 @@ public class PetController {
     }
 
     @GetMapping("/{petId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "DOCTOR", "ADMIN"}, note = "CLIENT и DOCTOR видят только доступных им питомцев.")
     public ResponseEntity<PetDtoResponse> getPetById(
             @PathVariable UUID petId,
             Authentication authentication) {
@@ -43,6 +47,7 @@ public class PetController {
     }
 
     @GetMapping("/{petId}/medical-card")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "DOCTOR", "ADMIN"}, note = "CLIENT и DOCTOR видят только доступные им медицинские карты.")
     public ResponseEntity<PetMedicalCardDto> getPetMedicalCard(
             @PathVariable UUID petId,
             Authentication authentication
@@ -55,6 +60,7 @@ public class PetController {
     }
 
     @GetMapping("/client/{clientId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "DOCTOR", "ADMIN"}, note = "CLIENT видит только своих питомцев, DOCTOR — питомцев своих пациентов.")
     public ResponseEntity<List<PetDtoResponse>> getPetsByClientId(
             @PathVariable UUID clientId,
             Authentication authentication) {
@@ -62,6 +68,7 @@ public class PetController {
     }
 
     @PutMapping(value = "/{petId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"}, note = "CLIENT может обновить только своего питомца.")
     public ResponseEntity<PetDtoResponse> updatePet(
             @PathVariable UUID petId,
             @Valid @ModelAttribute UpdatePetDtoRequest request,
@@ -71,12 +78,14 @@ public class PetController {
     }
 
     @DeleteMapping("/{petId}")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"}, note = "CLIENT может удалить только своего питомца.")
     public ResponseEntity<Void> deletePet(@PathVariable UUID petId, Authentication authentication) {
         petService.deletePet(petId, authentication.getName(), authentication.getAuthorities());
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping(value = "/{petId}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"}, note = "CLIENT может менять фотографии только своего питомца.")
     public ResponseEntity<List<String>> addPetPhotos(
             @PathVariable UUID petId,
             @RequestPart("photos") List<MultipartFile> photos,
@@ -86,6 +95,7 @@ public class PetController {
     }
 
     @DeleteMapping("/{petId}/photos")
+    @ApiAccess(type = ApiAccessType.ROLES, roles = {"CLIENT", "ADMIN"}, note = "CLIENT может менять фотографии только своего питомца.")
     public ResponseEntity<List<String>> deletePetPhoto(
             @PathVariable UUID petId,
             @RequestParam String photoUrl,

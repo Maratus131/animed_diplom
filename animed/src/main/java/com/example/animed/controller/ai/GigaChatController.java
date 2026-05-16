@@ -1,5 +1,7 @@
 package com.example.animed.controller.ai;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.ai.GigaChatMessageRequest;
 import com.example.animed.dto.ai.GigaChatMessageResponse;
 import com.example.animed.service.giga.GigaChatService;
@@ -17,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/gigachat")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.PUBLIC)
 public class GigaChatController {
 
     private final GigaChatService gigaChatService;
@@ -38,4 +41,3 @@ public class GigaChatController {
         return ResponseEntity.ok(new GigaChatMessageResponse(content, usedModel));
     }
 }
-

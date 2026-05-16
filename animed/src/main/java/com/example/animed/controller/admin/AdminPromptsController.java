@@ -1,5 +1,7 @@
 package com.example.animed.controller.admin;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.prompt.PromptContentDto;
 import com.example.animed.dto.prompt.PromptFileDto;
 import com.example.animed.dto.prompt.UpdatePromptRequest;
@@ -16,6 +18,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/admin/prompts")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
 public class AdminPromptsController {
 
     private final PromptService promptService;

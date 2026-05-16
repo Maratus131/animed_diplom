@@ -1,5 +1,7 @@
 package com.example.animed.controller.admin;
 
+import com.example.animed.configuration.ApiAccess;
+import com.example.animed.configuration.ApiAccessType;
 import com.example.animed.dto.bot.FeatureDto;
 import com.example.animed.dto.bot.FeatureUpsertRequest;
 import com.example.animed.dto.bot.ServiceFeatureWeightDto;
@@ -15,6 +17,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/admin/bot")
 @RequiredArgsConstructor
+@ApiAccess(type = ApiAccessType.ROLES, roles = "ADMIN")
 public class AdminBotController {
 
     private final BotConfigService botConfigService;
@@ -57,4 +60,3 @@ public class AdminBotController {
         return ResponseEntity.noContent().build();
     }
 }
-
