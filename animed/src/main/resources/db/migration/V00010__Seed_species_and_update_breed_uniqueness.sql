@@ -1,0 +1,25 @@
+ALTER TABLE breed
+DROP CONSTRAINT IF EXISTS breed_name_key;
+
+ALTER TABLE breed
+ADD CONSTRAINT uk_breed_name_species UNIQUE (name, species_id);
+
+INSERT INTO species (name)
+SELECT 'RODENT'
+WHERE NOT EXISTS (SELECT 1 FROM species WHERE name = 'RODENT');
+
+INSERT INTO species (name)
+SELECT 'RABBIT'
+WHERE NOT EXISTS (SELECT 1 FROM species WHERE name = 'RABBIT');
+
+INSERT INTO species (name)
+SELECT 'FERRET'
+WHERE NOT EXISTS (SELECT 1 FROM species WHERE name = 'FERRET');
+
+INSERT INTO species (name)
+SELECT 'HORSE'
+WHERE NOT EXISTS (SELECT 1 FROM species WHERE name = 'HORSE');
+
+INSERT INTO species (name)
+SELECT 'FARM_ANIMAL'
+WHERE NOT EXISTS (SELECT 1 FROM species WHERE name = 'FARM_ANIMAL');

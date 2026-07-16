@@ -1,0 +1,163 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: 'Inter', sans-serif;
+	background: #fdf9f3;
+	color: #202020;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+}
+
+.page {
+	min-height: 100vh;
+	padding: 1.5% 0;
+}
+
+.page__container {
+	margin-top: 1%;
+	max-width: 1200px;
+	margin: 0 auto;
+	background: #fdf9f3;
+	border: 1px solid rgba(0, 0, 0, 0.08);
+	border-radius: 40px;
+}
+
+.additional_sections {
+	margin: 0 32px;
+	padding: 24px 36px 40px;
+	background: #fffef8;
+	border: 1px solid rgba(0, 0, 0, 0.18);
+	border-radius: 22px;
+}
+
+@media (max-width: 1279px) {
+	.page__container {
+		border: none;
+	}
+
+	.header,
+	.hero,
+	.footer {
+		padding-left: 24px;
+		padding-right: 24px;
+	}
+
+	.additional_sections {
+		margin-left: 24px;
+		margin-right: 24px;
+		padding-left: 24px;
+		padding-right: 24px;
+	}
+}
+
+@media (max-width: 1100px) {
+	.hero {
+		grid-template-columns: 1fr;
+		gap: 24px;
+	}
+
+	.hero__image-wrapper {
+		height: min(56vw, 388px);
+	}
+
+	.features__grid,
+	.services__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+
+	.features__title,
+	.services__title {
+		font-size: 34px;
+	}
+
+	.footer__brand-text {
+		font-size: 28px;
+	}
+}
+
+@media (max-width: 760px) {
+	.header {
+		padding-top: 18px;
+		padding-bottom: 18px;
+		min-height: auto;
+	}
+
+	.header__right {
+		justify-content: flex-start;
+	}
+
+	.header__nav-list {
+		gap: 18px;
+	}
+
+	.header__nav-link {
+		font-size: 16px;
+	}
+
+	.hero {
+		padding-top: 28px;
+	}
+
+	.hero__title {
+		font-size: 30px;
+	}
+
+	.hero__subtitle {
+		font-size: 24px;
+	}
+
+	.hero__description {
+		font-size: 16px;
+	}
+
+	.additional_sections {
+		padding-top: 22px;
+		padding-bottom: 24px;
+	}
+
+	.features__title,
+	.services__title {
+		font-size: 28px;
+	}
+
+	.features__grid,
+	.services__grid {
+		grid-template-columns: 1fr;
+	}
+
+	.services__item {
+		height: auto;
+	}
+
+	.footer {
+		padding-top: 18px;
+	}
+
+	.footer__brand-text {
+		font-size: 24px;
+	}
+
+	.footer__bottom {
+		flex-direction: column-reverse;
+		align-items: flex-start;
+	}
+}

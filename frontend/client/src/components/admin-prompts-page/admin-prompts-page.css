@@ -1,0 +1,100 @@
+.admin-prompts-page__layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.admin-prompts-page__list {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+}
+
+.admin-prompts-page__list-item {
+  width: 100%;
+  padding: 12px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+
+.admin-prompts-page__list-item:hover {
+  background: rgba(238, 125, 60, 0.10);
+}
+
+.admin-prompts-page__list-item--active {
+  background: rgba(238, 125, 60, 0.14);
+}
+
+.admin-prompts-page__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 800;
+  color: #314863;
+}
+
+.admin-prompts-page__badge {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(238, 125, 60, 0.45);
+  color: #9a3f12;
+  background: rgba(238, 125, 60, 0.10);
+  white-space: nowrap;
+}
+
+.admin-prompts-page__editor {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  display: grid;
+}
+
+.admin-prompts-page__editor-head {
+  padding: 12px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-prompts-page__editor-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: #314863;
+}
+
+.admin-prompts-page__textarea {
+  width: 100%;
+  min-height: 520px;
+  padding: 12px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #0f172a;
+  background: transparent;
+}
+
+@media (max-width: 980px) {
+  .admin-prompts-page__layout {
+    grid-template-columns: 1fr;
+  }
+  .admin-prompts-page__textarea {
+    min-height: 420px;
+  }
+}

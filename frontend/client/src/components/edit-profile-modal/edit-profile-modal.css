@@ -1,0 +1,119 @@
+.edit-profile-modal__overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 9998;
+}
+
+.edit-profile-modal__content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    transform: translate(-50%, -50%);
+    background: #fdf9f3;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(2, 6, 23, 0.28);
+    padding: 24px;
+    z-index: 9999;
+    outline: none;
+}
+
+.edit-profile-modal__title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: rgb(49, 72, 99);
+}
+
+.edit-profile-modal__description {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: rgb(49, 72, 99, 0.8);
+}
+
+.edit-profile-modal__form {
+    margin-top: 18px;
+    display: grid;
+    gap: 12px;
+}
+
+.edit-profile-modal__field {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    color: rgb(49, 72, 99);
+}
+
+.edit-profile-modal__field .app-field-input {
+    height: 42px;
+    border-radius: 10px;
+}
+
+.edit-profile-modal__actions {
+    margin-top: 4px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.edit-profile-modal__button {
+    height: 40px;
+    border-radius: 10px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-profile-modal__button--ghost {
+    background: #fff;
+    color: rgb(49, 72, 99);
+    border-color: rgb(49, 72, 99);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.edit-profile-modal__button--ghost:hover {
+    background: rgb(49, 72, 99);
+    color: #fff;
+}
+
+.edit-profile-modal__button--primary {
+    background: #ee7d3c;
+    color: #fff;
+    transition: background-color 0.2s ease;
+}
+
+.edit-profile-modal__button--primary:hover {
+    background: #e06f2d;
+}
+
+.edit-profile-modal__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #0f172a;
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.edit-profile-modal__close:hover {
+    background: #e2e8f0;
+}
+
+@media (max-width: 640px) {
+    .edit-profile-modal__content {
+        padding: 16px;
+        border-radius: 12px;
+    }
+}

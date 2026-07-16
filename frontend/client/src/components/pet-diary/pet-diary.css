@@ -1,0 +1,208 @@
+.pet-diary {
+	display: grid;
+	gap: 14px;
+}
+
+.pet-diary__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.pet-diary__title {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: #314863;
+}
+
+.pet-diary__sort-wrap {
+	flex-shrink: 0;
+	min-width: 220px;
+}
+
+.pet-diary__sort {
+	width: 100%;
+}
+
+.pet-diary__list {
+	display: grid;
+	gap: 12px;
+}
+
+.pet-diary__item {
+	background: #f0ece6;
+	border-radius: 16px;
+	padding: 14px 17px;
+	border: 1px solid transparent;
+	transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.pet-diary__item:hover {
+	box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+}
+
+.pet-diary__item--new {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	border: 1.5px dashed rgba(238, 125, 60, 0.48);
+	background: rgba(240, 236, 230, 0.55);
+	cursor: pointer;
+	text-align: left;
+}
+
+.pet-diary__item--new:hover,
+.pet-diary__item--new:focus-visible {
+	border-color: #ee7d3c;
+	background: rgba(240, 236, 230, 0.9);
+	transform: translateY(-1px);
+	outline: none;
+}
+
+.pet-diary__new-icon {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(238, 125, 60, 0.14);
+	color: #ee7d3c;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.pet-diary__new-content {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.pet-diary__new-title {
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: #314863;
+}
+
+.pet-diary__new-subtitle {
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: rgba(0, 0, 0, 0.45);
+}
+
+.pet-diary__date {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: #ee7d3c;
+}
+
+.pet-diary__text {
+	margin: 6px 0 0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: rgba(0, 0, 0, 0.55);
+}
+
+.pet-diary__empty,
+.pet-diary__status {
+	margin: 0;
+	padding: 14px 17px;
+	border-radius: 16px;
+	background: rgba(240, 236, 230, 0.55);
+	color: rgba(0, 0, 0, 0.55);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.pet-diary__pagination {
+	display: flex;
+	justify-content: center;
+	margin-top: 2px;
+	padding-top: 16px;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.pet-diary__pagination .ant-pagination {
+	margin: 0;
+}
+
+.pet-diary__pagination .ant-pagination-item {
+	border-color: #d9d9d9;
+	min-width: 32px;
+	height: 32px;
+	line-height: 30px;
+}
+
+.pet-diary__pagination .ant-pagination-item a {
+	color: #314863;
+}
+
+.pet-diary__pagination .ant-pagination-item-active {
+	background-color: #314863;
+	border-color: #314863;
+}
+
+.pet-diary__pagination .ant-pagination-item-active a {
+	color: #fff;
+}
+
+.pet-diary__pagination .ant-pagination-item:hover {
+	border-color: #314863;
+}
+
+.pet-diary__pagination .ant-pagination-item:hover a {
+	color: #314863;
+}
+
+.pet-diary__pagination .ant-pagination-prev,
+.pet-diary__pagination .ant-pagination-next {
+	display: inline-flex;
+	align-items: center;
+}
+
+.pet-diary__pagination .ant-pagination-prev button,
+.pet-diary__pagination .ant-pagination-next button {
+	color: #314863;
+	border-color: #d9d9d9;
+	min-width: 32px;
+	height: 32px;
+}
+
+.pet-diary__pagination .ant-pagination-prev:not(.ant-pagination-disabled) button:hover,
+.pet-diary__pagination .ant-pagination-next button:hover {
+	color: #314863;
+	border-color: #314863;
+}
+
+.pet-diary__pagination .ant-pagination-disabled button {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+	.pet-diary__header {
+		align-items: stretch;
+	}
+
+	.pet-diary__sort-wrap {
+		width: fit-content;
+	}
+
+	.pet-diary__item,
+	.pet-diary__empty,
+	.pet-diary__status {
+		padding: 13px 14px;
+	}
+}

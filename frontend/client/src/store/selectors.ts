@@ -1,0 +1,48 @@
+import { State } from "../types/state.ts";
+import { AuthorizationStatusType } from "../types/authorization-status";
+import { AppointmentDto, DoctorSlotDto } from "../types/appointment.ts";
+import { AdminUserOption, DoctorDto, SpecializationOption } from "../types/doctor.ts";
+import { UserData } from "../types/user-data";
+import { PetDtoResponse } from "../types/pet-info";
+import { DoctorScheduleDto, DoctorScheduleOverrideDto } from "../types/schedule.ts";
+import { ServiceCatalogDto } from "../types/service.ts";
+import { AdminDashboardStatsDto } from "../types/admin-statistics";
+import { GuestAppointmentRequestDto } from "../types/guest-appointment-request";
+import type { ChatItem } from "./action";
+
+export const getAuthorizationStatus = (state: State): AuthorizationStatusType => state.authorizationStatus;
+
+export const getUserData = (state: State): UserData | null => state.userData;
+export const getPetsInfo = (state: State): PetDtoResponse[] => state.petsInfo;
+export const getPetsInfoLoading = (state: State): boolean => state.isPetsInfoLoading;
+export const getPetGalleryLoading = (state: State): boolean => state.isPetGalleryLoading;
+export const getDoctors = (state: State): DoctorDto[] => state.doctors;
+export const getDoctorsLoading = (state: State): boolean => state.isDoctorsLoading;
+export const getDoctorInfo = (state: State): DoctorDto | null => state.doctorInfo;
+export const getDoctorInfoLoading = (state: State): boolean => state.isDoctorInfoLoading;
+export const getDoctorSlots = (state: State): DoctorSlotDto[] => state.doctorSlots;
+export const getDoctorSlotsLoading = (state: State): boolean => state.isDoctorSlotsLoading;
+export const getDoctorAppointments = (state: State): AppointmentDto[] => state.doctorAppointments;
+export const getDoctorAppointmentsLoading = (state: State): boolean => state.isDoctorAppointmentsLoading;
+export const getClientAppointments = (state: State): AppointmentDto[] => state.clientAppointments;
+export const getClientAppointmentsLoading = (state: State): boolean => state.isClientAppointmentsLoading;
+export const getDoctorSchedules = (state: State): DoctorScheduleDto[] => state.doctorSchedules;
+export const getDoctorSchedulesLoading = (state: State): boolean => state.isDoctorSchedulesLoading;
+export const getDoctorScheduleOverrides = (state: State): DoctorScheduleOverrideDto[] => state.doctorScheduleOverrides;
+export const getDoctorScheduleOverridesLoading = (state: State): boolean => state.isDoctorScheduleOverridesLoading;
+export const getAdminUsers = (state: State): AdminUserOption[] => state.adminUsers;
+export const getAdminUsersLoading = (state: State): boolean => state.isAdminUsersLoading;
+export const getAdminDashboardStats = (state: State): AdminDashboardStatsDto | null => state.adminDashboardStats;
+export const getAdminDashboardStatsLoading = (state: State): boolean => state.isAdminDashboardStatsLoading;
+export const getGuestAppointmentRequests = (state: State): GuestAppointmentRequestDto[] => state.guestAppointmentRequests;
+export const getGuestAppointmentRequestsLoading = (state: State): boolean => state.isGuestAppointmentRequestsLoading;
+export const getSpecializations = (state: State): SpecializationOption[] => state.specializations;
+export const getSpecializationsLoading = (state: State): boolean => state.isSpecializationsLoading;
+export const getServices = (state: State): ServiceCatalogDto[] => state.services;
+export const getServicesLoading = (state: State): boolean => state.isServicesLoading;
+
+export const getChatIsOpen = (state: State): boolean => state.chatIsOpen;
+export const getChatIsSending = (state: State): boolean => state.chatIsSending;
+export const getChatSessionId = (state: State): string | null => state.chatSessionId;
+export const getChatHasGreeted = (state: State): boolean => state.chatHasGreeted;
+export const getChatItems = (state: State): ChatItem[] => state.chatItems;

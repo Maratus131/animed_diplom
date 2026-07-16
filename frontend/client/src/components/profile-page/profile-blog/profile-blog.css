@@ -1,0 +1,26 @@
+.profile-blog {
+	background: #f8f5ef;
+	border-radius: 27px;
+	padding: 18px 22px 18px;
+	border: 1px solid rgba(49, 72, 99, 0.25);
+}
+
+.profile-blog__title {
+	margin: 0 0 18px;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 24px;
+	color: #314863;
+}
+
+.profile-blog__content {
+	display: grid;
+	gap: 18px;
+}
+
+.profile-blog__text {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.6;
+	color: rgba(49, 72, 99, 0.8);
+}

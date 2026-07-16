@@ -1,0 +1,27 @@
+.appointments-unavailable {
+	background: #f8f5ef;
+	border-radius: 24px;
+	padding: 22px 24px;
+}
+
+.appointments-unavailable__title {
+	margin: 0;
+	font-size: 34px;
+	font-weight: 600;
+	line-height: 1.25;
+	color: #314863;
+}
+
+.appointments-unavailable__subtitle {
+	margin: 8px 0 0;
+	max-width: 720px;
+	font-size: 16px;
+	line-height: 1.6;
+	color: rgba(49, 72, 99, 0.78);
+}
+
+@media (max-width: 760px) {
+	.appointments-unavailable__title {
+		font-size: 28px;
+	}
+}

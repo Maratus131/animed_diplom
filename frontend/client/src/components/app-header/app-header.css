@@ -1,0 +1,343 @@
+.header {
+  position: relative;
+  width: 100%;
+  min-height: 124px;
+  background: #fdf9f3;
+  border-bottom: 1px solid rgba(31, 41, 55, 0.12);
+}
+
+.header__inner {
+  width: min(1280px, 100%);
+  min-height: 124px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #314863;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.header__brand-image {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.header__brand-title {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: #314863;
+}
+
+.header__content {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  flex-wrap: wrap;
+  margin-right: auto;
+}
+
+.header__nav-link {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.45;
+  display: inline-flex;
+  align-items: center;
+  letter-spacing: -0.01em;
+  color: #314863;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.header__nav-link:hover {
+  color: #ee7d3c;
+}
+
+.header__nav-link--active {
+  color: #ee7d3c;
+}
+
+.header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.header__session-link {
+  height: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #1f2937;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.header__session-link:hover {
+  border-color: rgba(238, 125, 60, 0.5);
+  color: #d96a2f;
+}
+
+.header__appointment-button {
+  min-width: 192px;
+  height: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 999px;
+  background: #ee7d3c;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.header__appointment-button:hover {
+  background: #d96a2f;
+}
+
+.header__theme-toggle {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  padding: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.header__theme-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.header__theme-toggle:hover {
+  color: #d96a2f;
+  border-color: rgba(238, 125, 60, 0.5);
+  background: rgba(238, 125, 60, 0.08);
+}
+
+.header__account {
+  position: relative;
+}
+
+.header__account-summary {
+  list-style: none;
+  min-height: 42px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  padding: 5px 8px 5px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.header__account-summary::-webkit-details-marker {
+  display: none;
+}
+
+.header__account-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(238, 125, 60, 0.16);
+  color: #d96a2f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.header__account-meta {
+  display: grid;
+  gap: 1px;
+}
+
+.header__account-meta strong {
+  color: #314863;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.header__account-meta small {
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.header__account-chevron,
+.header__account-chevron svg {
+  width: 16px;
+  height: 16px;
+  color: #6b7280;
+}
+
+.header__account-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 160px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 12px 24px rgba(17, 24, 39, 0.12);
+  padding: 6px;
+  display: grid;
+  gap: 3px;
+  z-index: 20;
+}
+
+.header__account-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  border-radius: 12px;
+  color: #1f2937;
+  font-size: 14px;
+  line-height: 1.3;
+  padding: 8px 9px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.header__account-item:hover {
+  background: rgba(238, 125, 60, 0.12);
+}
+
+.header--guest .header__inner {
+  gap: 88px;
+}
+
+.header--guest .header__nav {
+  gap: 30px;
+}
+
+.header--guest .header__session-link {
+  border: 1px solid #314863;
+  background: #ffffff;
+  color: #314863;
+}
+
+.header--guest .header__session-link:hover {
+  border-color: #314863;
+  background: #314863;
+  color: #ffffff;
+}
+
+.header--authorized .header__inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 24px;
+}
+
+.header--authorized .header__nav {
+  gap: 20px;
+  margin-right: 0;
+  justify-self: center;
+}
+
+.header--authorized .header__actions {
+  justify-self: end;
+}
+
+@media (max-width: 1100px) {
+  .header__inner {
+    padding: 20px;
+  }
+
+  .header--guest .header__inner {
+    gap: 36px;
+  }
+}
+
+@media (max-width: 860px) {
+  .header__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .header--authorized .header__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header__nav,
+  .header--authorized .header__nav {
+    width: 100%;
+    justify-content: center;
+    margin-right: 0;
+  }
+
+  .header__actions,
+  .header--authorized .header__actions {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .header__content {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}

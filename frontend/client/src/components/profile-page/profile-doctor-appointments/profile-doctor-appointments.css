@@ -1,0 +1,43 @@
+.profile-doctor-appointments {
+	background: #f8f5ef;
+	border-radius: 27px;
+	padding: 18px 22px 18px;
+	border: 1px solid rgba(49, 72, 99, 0.25);
+}
+
+.profile-doctor-appointments__title {
+	margin: 0 0 18px;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 24px;
+	color: #314863;
+}
+
+.profile-doctor-appointments__text {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.6;
+	color: rgba(49, 72, 99, 0.8);
+}
+
+.profile-doctor-appointments__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.profile-doctor-appointments__item {
+	padding: 8px 12px;
+	border-radius: 999px;
+	border: 1px solid rgba(49, 72, 99, 0.24);
+	background: rgba(49, 72, 99, 0.04);
+}
+
+.profile-doctor-appointments__time {
+	font-size: 14px;
+	font-weight: 600;
+	color: #314863;
+}

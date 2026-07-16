@@ -1,0 +1,10 @@
+.notice-message {
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  z-index: 11000;
+  padding: 10px;
+  background-color: #26a269;
+  color: white;
+  border-radius: 5px;
+}

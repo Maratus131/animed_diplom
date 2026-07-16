@@ -1,0 +1,44 @@
+.admin-bot-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-bot-page__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-bot-page__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.admin-bot-page__toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin-bot-page__muted {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.admin-bot-page__inline-button {
+  height: 32px;
+  padding: 0 10px;
+}
+
+.admin-bot-page__weights-table .ant-input-number {
+  width: 120px;
+}
+
+html[data-theme='dark'] .admin-bot-page__muted {
+  color: rgba(232, 239, 248, 0.72);
+}
